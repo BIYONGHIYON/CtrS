@@ -23,7 +23,11 @@ def main():
     parser.add_argument("--data", type=Path, required=True, help="WV2 RR H5 file")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--limit", type=int, choices=range(1, 21), default=20)
+    parser.add_argument("--save-predictions", type=Path, help="Folder for per-scene MAT predictions")
     args = parser.parse_args()
+
+    if args.save_predictions is not None:
+        from scipy.io import savemat
 
     device = torch.device(args.device)
     if args.model == "cannet" and (device.type != "cuda" or torch.cuda.device_count() != 1):
@@ -64,6 +68,10 @@ def main():
             if output.shape != lms.shape or not torch.isfinite(output).all():
                 raise RuntimeError(f"Invalid {name} output at scene {index}")
             prediction = output[0].double().numpy() * scale
+            if args.save_predictions is not None:
+                folder = args.save_predictions / f"{args.model}_author-{name}_WV2_rr"
+                folder.mkdir(parents=True, exist_ok=True)
+                savemat(folder / f"output_mulExm_{index}.mat", {"sr": prediction.transpose(1, 2, 0)})
             rows[name].append(dict(scene=index, **evaluation.rr_metrics(scene["gt"], prediction)))
         print(f"Scene {index + 1}/{args.limit} done", flush=True)
 
