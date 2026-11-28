@@ -50,4 +50,26 @@ WV2 RR test 20장 평균에서 다섯 모델 모두 두 보정을 함께 적용�
 
 기존 저자 가중치를 재사용했으며, 이번 실험에서 생성한 체크포인트와 Release 자산은 없습니다.
 
+<!-- wv2-calibration-prediction-releases -->
+
+| Release | Asset | SHA-256 |
+|---|---|---|
+| `predictions-benchmarks-adwm-author-brightness` | [adwm_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-adwm-author-brightness/adwm_author-brightness_WV2_rr.zip) | `79bb22761b998ebfd69e0fe1af6485cb0ce6b080d6020a733bd3ba0974563cfe` |
+| `predictions-benchmarks-adwm-author-projection` | [adwm_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-adwm-author-projection/adwm_author-projection_WV2_rr.zip) | `f08f4430f1b685d4060fc7eef6f316e10b2dca04e99322952e619f6bd76503c2` |
+| `predictions-benchmarks-adwm-author-both` | [adwm_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-adwm-author-both/adwm_author-both_WV2_rr.zip) | `12934e88344333710040423893276f2569225b8cddaa9b789cd4756c779a125d` |
+| `predictions-benchmarks-arconv-author-brightness` | [arconv_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-arconv-author-brightness/arconv_author-brightness_WV2_rr.zip) | `8f1d470bc3f9e080fdb4859605794f5fa9d210042aede583fe4a1ee9cd684495` |
+| `predictions-benchmarks-arconv-author-projection` | [arconv_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-arconv-author-projection/arconv_author-projection_WV2_rr.zip) | `8ea559b37db0a1d2caa43a991b4e5f90f9c9e2518c894b4e456bd38d89e2128f` |
+| `predictions-benchmarks-arconv-author-both` | [arconv_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-arconv-author-both/arconv_author-both_WV2_rr.zip) | `9f9a2c1e10a991f93bf4d9fdca294c36640d34953750d72feb71d090bd14daed` |
+| `predictions-benchmarks-cannet-author-brightness` | [cannet_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-cannet-author-brightness/cannet_author-brightness_WV2_rr.zip) | `4d10d8208af5aab7de3d552cdab12c5b3ef1d6040019b3122b50c39ce03c035e` |
+| `predictions-benchmarks-cannet-author-projection` | [cannet_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-cannet-author-projection/cannet_author-projection_WV2_rr.zip) | `313d0c76ee39ba8f65c3f62a7ac27f68699dba2b2f89abee237d34e5e567a3ae` |
+| `predictions-benchmarks-cannet-author-both` | [cannet_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-cannet-author-both/cannet_author-both_WV2_rr.zip) | `14d000d07a6db7a897e8a2f602441715c50c298d12b834ce4f22c3561bd142b4` |
+| `predictions-benchmarks-fusionnet-author-brightness` | [fusionnet_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-fusionnet-author-brightness/fusionnet_author-brightness_WV2_rr.zip) | `03e04fce16c3d9c3cbd19f4dae660587d8fb7c474f36491277d1ee395a467cda` |
+| `predictions-benchmarks-fusionnet-author-projection` | [fusionnet_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-fusionnet-author-projection/fusionnet_author-projection_WV2_rr.zip) | `d14abe51dc7405df5c06cc70db4680d1388311795d77aec051e03c3e85a63a42` |
+| `predictions-benchmarks-fusionnet-author-both` | [fusionnet_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-fusionnet-author-both/fusionnet_author-both_WV2_rr.zip) | `b8b8cbc27ba2068756a472e5d4f8a27e5441abf9aadf2926e8e9ca384a6306a3` |
+| `predictions-benchmarks-u2net-author-brightness` | [u2net_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-u2net-author-brightness/u2net_author-brightness_WV2_rr.zip) | `0c566f66dbd95ffa668c5aa6f66ccbfdc0d70e55c07e98cd60918415e946c33f` |
+| `predictions-benchmarks-u2net-author-projection` | [u2net_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-u2net-author-projection/u2net_author-projection_WV2_rr.zip) | `c69f72cbb003ad87fc5e07ac4c440e5064a68e406e99975b72fe38936e4f3dc6` |
+| `predictions-benchmarks-u2net-author-both` | [u2net_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-u2net-author-both/u2net_author-both_WV2_rr.zip) | `b28f61ad233090949751666feaa7a5f7614587d29deb09839f9fed1195ac0ba9` |
+
+CANNet validation exception: all 80 saved MAT predictions passed rescoring. All 12 means differed from the archived experiment at four decimal places. Against the existing author Release, 13/20 original scenes exceeded 0.001 dB; maximum 0.049442652 dB (scene 3). Input and weights SHA-256 matched. The historical Release used upstream run_test; this run used the CtrS adapter. An upstream rerun still exceeded the threshold on two scenes, and historical upstream repeats also varied. K-means variability is a possible contributor; the precise cause of the discrepancies was not isolated.
+
 </details>
