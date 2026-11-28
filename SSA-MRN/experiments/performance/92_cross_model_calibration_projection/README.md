@@ -52,24 +52,26 @@ WV2 보정 예측 ZIP 15개는 아래 Release에 보관했습니다.
 
 <!-- wv2-calibration-prediction-releases -->
 
-| Model | Condition | Asset |
+| 모델 | 보정 조건 | 예측 ZIP |
 |---|---|---|
-| adwm | brightness | [adwm_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-adwm-author-brightness/adwm_author-brightness_WV2_rr.zip) |
-| adwm | projection | [adwm_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-adwm-author-projection/adwm_author-projection_WV2_rr.zip) |
-| adwm | both | [adwm_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-adwm-author-both/adwm_author-both_WV2_rr.zip) |
-| arconv | brightness | [arconv_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-arconv-author-brightness/arconv_author-brightness_WV2_rr.zip) |
-| arconv | projection | [arconv_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-arconv-author-projection/arconv_author-projection_WV2_rr.zip) |
-| arconv | both | [arconv_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-arconv-author-both/arconv_author-both_WV2_rr.zip) |
-| cannet | brightness | [cannet_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-cannet-author-brightness/cannet_author-brightness_WV2_rr.zip) |
-| cannet | projection | [cannet_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-cannet-author-projection/cannet_author-projection_WV2_rr.zip) |
-| cannet | both | [cannet_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-cannet-author-both/cannet_author-both_WV2_rr.zip) |
-| fusionnet | brightness | [fusionnet_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-fusionnet-author-brightness/fusionnet_author-brightness_WV2_rr.zip) |
-| fusionnet | projection | [fusionnet_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-fusionnet-author-projection/fusionnet_author-projection_WV2_rr.zip) |
-| fusionnet | both | [fusionnet_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-fusionnet-author-both/fusionnet_author-both_WV2_rr.zip) |
-| u2net | brightness | [u2net_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-u2net-author-brightness/u2net_author-brightness_WV2_rr.zip) |
-| u2net | projection | [u2net_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-u2net-author-projection/u2net_author-projection_WV2_rr.zip) |
-| u2net | both | [u2net_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-u2net-author-both/u2net_author-both_WV2_rr.zip) |
+| ADWM | 밝기 보정 | [adwm_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-adwm-author-brightness/adwm_author-brightness_WV2_rr.zip) |
+| ADWM | 관측 일치 사영 | [adwm_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-adwm-author-projection/adwm_author-projection_WV2_rr.zip) |
+| ADWM | 두 보정 모두 | [adwm_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-adwm-author-both/adwm_author-both_WV2_rr.zip) |
+| ARConv | 밝기 보정 | [arconv_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-arconv-author-brightness/arconv_author-brightness_WV2_rr.zip) |
+| ARConv | 관측 일치 사영 | [arconv_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-arconv-author-projection/arconv_author-projection_WV2_rr.zip) |
+| ARConv | 두 보정 모두 | [arconv_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-arconv-author-both/arconv_author-both_WV2_rr.zip) |
+| CANNet | 밝기 보정 | [cannet_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-cannet-author-brightness/cannet_author-brightness_WV2_rr.zip) |
+| CANNet | 관측 일치 사영 | [cannet_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-cannet-author-projection/cannet_author-projection_WV2_rr.zip) |
+| CANNet | 두 보정 모두 | [cannet_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-cannet-author-both/cannet_author-both_WV2_rr.zip) |
+| FusionNet | 밝기 보정 | [fusionnet_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-fusionnet-author-brightness/fusionnet_author-brightness_WV2_rr.zip) |
+| FusionNet | 관측 일치 사영 | [fusionnet_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-fusionnet-author-projection/fusionnet_author-projection_WV2_rr.zip) |
+| FusionNet | 두 보정 모두 | [fusionnet_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-fusionnet-author-both/fusionnet_author-both_WV2_rr.zip) |
+| U2Net | 밝기 보정 | [u2net_author-brightness_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-u2net-author-brightness/u2net_author-brightness_WV2_rr.zip) |
+| U2Net | 관측 일치 사영 | [u2net_author-projection_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-u2net-author-projection/u2net_author-projection_WV2_rr.zip) |
+| U2Net | 두 보정 모두 | [u2net_author-both_WV2_rr.zip](https://github.com/BIYONGHIYON/CtrS/releases/download/predictions-benchmarks-u2net-author-both/u2net_author-both_WV2_rr.zip) |
 
-CANNet validation exception: all 80 saved MAT predictions passed rescoring. All 12 means differed from the archived experiment at four decimal places. Against the existing author Release, 13/20 original scenes exceeded 0.001 dB; maximum 0.049442652 dB (scene 3). Input and weights SHA-256 matched. The historical Release used upstream run_test; this run used the CtrS adapter. An upstream rerun still exceeded the threshold on two scenes, and historical upstream repeats also varied. K-means variability is a possible contributor; the precise cause of the discrepancies was not isolated.
+CANNet 예측 MAT 80개는 모두 재채점 검증을 통과했습니다. 기존 실험 92와 비교하면 네 조건의 평균 지표 12개가 소수 넷째 자리까지 일치하지 않았습니다. 기존 Release의 보정 전 예측과 비교했을 때 20장 중 13장이 PSNR 차이 기준인 0.001 dB를 넘었으며, 최대 차이는 장면 3의 0.049442652 dB였습니다.
+
+입력 데이터와 가중치의 SHA-256은 기존 기록과 일치했습니다. 기존 Release는 저자 공식 테스트 코드(`run_test`), 이번 보정 예측은 CtrS 어댑터로 생성했습니다. 공식 코드로 다시 실행했을 때도 두 장이 기준을 넘었고, 기존 공식 코드 반복 실행에서도 차이가 있었습니다. k-means의 실행 간 변동은 가능한 원인이며, 정확한 원인은 확인되지 않았습니다.
 
 </details>
