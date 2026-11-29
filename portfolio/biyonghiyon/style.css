@@ -426,21 +426,6 @@ h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size:
 .journey.in li:nth-child(4) { transition-delay: .36s; } .journey.in li:nth-child(5) { transition-delay: .48s; }
 .journey.in li:nth-child(6) { transition-delay: .6s; } .journey.in li:nth-child(7) { transition-delay: .72s; }
 
-/* 계획 대비 수행 · 피드백 */
-.plan td:first-child { font-weight: 700; }
-.plan td:first-child small { font-weight: 500; }
-.plan td.o { color: var(--orange); font-weight: 800; }
-.chip { display: inline-block; padding: 2px 12px; border-radius: 999px; background: var(--teal); color: #fff; font-size: 13px; font-weight: 800; font-style: normal; white-space: nowrap; }
-.chip.o { background: #fff; color: var(--orange); border: 1.5px solid var(--orange); }
-.fbk { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 88px; }
-.fbk-h { margin: 0 0 6px; padding-bottom: 12px; border-bottom: 2px solid var(--teal); font-size: 17px; font-weight: 800; color: var(--teal); }
-.fbk-h.o { color: var(--orange); border-bottom-color: var(--orange); }
-.fbk ul { list-style: none; margin: 0; padding: 0; }
-.fbk li { padding: 14px 0; border-bottom: 1px solid var(--line); }
-.fbk li b { display: block; font-size: 16px; }
-.fbk li span { display: block; margin-top: 2px; font-size: 14.5px; color: var(--soft); line-height: 1.7; }
-.fbk li span::before { content: "→ "; color: var(--teal); font-weight: 800; }
-
 /* 독창성 막대 */
 .pbars { margin-top: 32px; max-width: 860px; }
 .pb { display: grid; grid-template-columns: 150px 1fr 64px; align-items: center; gap: 14px; height: 48px; }
@@ -497,7 +482,7 @@ h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size:
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 48px; }
   .stats { grid-template-columns: 1fr 1fr; }
-  .cols2, .split, .split.wide, .calib, .vs, .site, .fbk { grid-template-columns: 1fr; gap: 32px; }
+  .cols2, .split, .split.wide, .calib, .vs, .site { grid-template-columns: 1fr; gap: 32px; }
   .split { margin-top: 72px; }
   .merge { grid-template-columns: 1fr 24px 1fr; }
   .merge .m-op:nth-of-type(2) { display: none; }
@@ -535,13 +520,6 @@ h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size:
   .psv .g span { font-size: 12px; }
   .pb { grid-template-columns: 112px 1fr 48px; gap: 8px; }
   .pb b { font-size: 12.5px; white-space: normal; line-height: 1.35; }
-  .fbk { margin-top: 64px; }
-  .plan th, .plan td { padding: 10px 6px; }
-  .plan th { white-space: normal; }
-  .plan td { font-size: 14px; }
-  .plan td:first-child { white-space: nowrap; }
-  .plan td:first-child small { display: block; line-height: 1.3; }
-  .chip { padding: 2px 8px; font-size: 12px; }
   .calib, .smfig, .ocp, .w2, .ds, .pipe { padding: 18px; }
   .cal-bars { height: 200px; }
   .imp .ic, .imp .ic.main { grid-column: span 12; }
