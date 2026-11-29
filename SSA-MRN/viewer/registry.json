@@ -1,5 +1,34 @@
 {
   "description": "결과 비교 사이트에 올릴 데이터셋과 모델 목록입니다. group은 original(원본 SSA-MRN)·baseline(개선 모델)·ours(우리 다른 모델)·benchmark(다른 연구 모델)·generative(생성형 이미지 모델, RGB 3밴드만)이며, 화면은 개선 모델과 나머지 중 고른 비교군 하나를 함께 보여 줍니다. 모델을 추가한 뒤 python SSA-MRN/viewer/export.py --models <id>로 예측을 만듭니다.",
+  "corrections": {
+    "experiment": "성능 92번",
+    "options": [
+      {
+        "id": "brightness",
+        "label": "밴드별 밝기 보정"
+      },
+      {
+        "id": "projection",
+        "label": "관측 일치 보정"
+      }
+    ],
+    "conditions": {
+      "brightness": "밝기 보정",
+      "projection": "관측 일치",
+      "both": "두 보정",
+      "original": "보정 실험 실행"
+    },
+    "note": "비교 모델에 우리 방법(밴드별 밝기 보정 · 관측 일치 보정)을 붙인 결과입니다(성능 92번, 재학습 없음). 발표된 방식이 아니므로 판정에 쓰지 않습니다.",
+    "same_run": {
+      "label": "보정 전도 같은 실행 예측으로",
+      "title": "보정을 끈 상태의 비교 모델 열도 보정 예측과 같은 실행(성능 92번)에서 저장한 예측으로 바꿉니다",
+      "note": "성능 92번 보정 실험과 같은 실행에서 저장한 보정 전 예측입니다(우리 방법 없음). 공식 비교값이 아니므로 판정에 쓰지 않습니다.",
+      "tip": "보정 효과를 같은 실행끼리 비교하려면 표시 설정에서 \"보정 전도 같은 실행 예측으로\"를 켭니다.",
+      "notes": {
+        "cannet": "CANNet 공식 예측과 보정 실험 실행은 장면별 PSNR이 최대 약 0.05 dB 다릅니다."
+      }
+    }
+  },
   "datasets": [
     {
       "id": "WV2",
@@ -182,6 +211,20 @@
         "GF2": "experiments/performance/54_multi_sensor_scale_mixed_training/checkpoints/C0_GF2_s42/best.pt",
         "WV3": "experiments/performance/54_multi_sensor_scale_mixed_training/checkpoints/C0_WV3_s42/best.pt",
         "WV2": "experiments/performance/54_multi_sensor_scale_mixed_training/checkpoints/C0_WV3_s42/best.pt"
+      },
+      "corrections": {
+        "WV2": {
+          "brightness": {
+            "calibrate_from": "WV3"
+          },
+          "projection": {
+            "project": true
+          },
+          "both": {
+            "calibrate_from": "WV3",
+            "project": true
+          }
+        }
       }
     },
     {
@@ -229,6 +272,14 @@
           "WV3",
           "WV2"
         ]
+      },
+      "corrections": {
+        "WV2": {
+          "brightness": "author-brightness",
+          "projection": "author-projection",
+          "both": "author-both",
+          "original": "author-original"
+        }
       }
     },
     {
@@ -248,6 +299,13 @@
           "WV3",
           "WV2"
         ]
+      },
+      "corrections": {
+        "WV2": {
+          "brightness": "author-brightness",
+          "projection": "author-projection",
+          "both": "author-both"
+        }
       }
     },
     {
@@ -273,6 +331,13 @@
           "WV3",
           "WV2"
         ]
+      },
+      "corrections": {
+        "WV2": {
+          "brightness": "author-brightness",
+          "projection": "author-projection",
+          "both": "author-both"
+        }
       }
     },
     {
@@ -300,6 +365,13 @@
           "WV3",
           "WV2"
         ]
+      },
+      "corrections": {
+        "WV2": {
+          "brightness": "author-brightness",
+          "projection": "author-projection",
+          "both": "author-both"
+        }
       }
     },
     {
@@ -327,6 +399,13 @@
           "WV3",
           "WV2"
         ]
+      },
+      "corrections": {
+        "WV2": {
+          "brightness": "author-brightness",
+          "projection": "author-projection",
+          "both": "author-both"
+        }
       }
     },
     {
