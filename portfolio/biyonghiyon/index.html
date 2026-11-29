@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300..900&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -17,7 +17,7 @@
  <div class="hd-in">
   <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="26" height="26"><span>CtrS</span></a>
   <nav aria-label="페이지 목차">
-   <a href="#problem">문제</a><a href="#smoc">SMOC</a><a href="#results">결과</a><a href="#impact">활용</a>
+   <a href="#problem">문제</a><a href="#smoc">SMOC</a><a href="#results">결과</a><a href="#review">수행</a><a href="#impact">활용</a>
   </nav>
   <a class="back" href="https://biyonghiyon.github.io/portfolio/">← 포트폴리오</a>
  </div>
@@ -476,7 +476,7 @@
 
   <div class="sub" data-r>
    <h3>국토위성 1호에도 재학습 없이</h3>
-   <p class="body">국토위성 1호가 2026년 5월에 찍은 서울 동국대 일대(1.28 km × 1.34 km)에 QB로 학습한 SMOC를 그대로 적용했습니다. 받은 자료는 0.5 m 흑백 PAN과 네 밴드가 따로 담긴 2 m MS입니다. 두 영상의 어긋난 위치를 맞추고 밴드별 밝기 보정과 관측 일치 보정을 붙여, 512픽셀 타일 100장을 처리해 이어 붙였습니다.</p>
+   <p class="body">국토위성 1호가 2026년 5월 22일에 찍은 서울 동국대 일대(1.28 km × 1.34 km)에 WV3로 학습한 SMOC를 재학습 없이 적용했습니다. 받은 자료는 0.5 m 흑백 PAN과 네 밴드가 따로 담긴 2 m MS입니다. 두 영상의 어긋난 위치를 맞추고 밴드별 밝기 보정과 관측 일치 보정을 붙여, 512픽셀 타일 100장을 처리해 이어 붙였습니다.</p>
   </div>
   <div class="cas" data-r>
    <div class="cas-in">
@@ -484,46 +484,106 @@
     <figure class="bands"><div><img src="assets/deck/cas_in_ms_B.jpg" alt="파랑 밴드"><i>B</i></div><div><img src="assets/deck/cas_in_ms_G.jpg" alt="초록 밴드"><i>G</i></div><div><img src="assets/deck/cas_in_ms_R.jpg" alt="빨강 밴드"><i>R</i></div><div><img src="assets/deck/cas_in_ms_N.jpg" alt="근적외선 밴드"><i>NIR</i></div><figcaption>MS 4밴드 · 2 m</figcaption></figure>
     <figure><img src="assets/deck/cas_in_ms_rgb.jpg" alt="MS 밴드를 합친 흐린 컬러"><figcaption>MS 컬러 · 2 m</figcaption></figure>
    </div>
-   <p class="cas-arrow"><b>SMOC</b><span>QB로 학습 · 재학습 없음</span></p>
-   <figure class="cas-out"><img src="assets/deck/cas_result_overview.jpg" alt="SMOC로 만든 0.5 m 컬러 결과 전체"><figcaption class="t">SMOC 결과 · 컬러 0.5 m</figcaption></figure>
+   <p class="cas-arrow"><b>SMOC</b><span>WV3로 학습 · 재학습 없음</span></p>
+   <figure class="cas-out"><img src="assets/deck/cas_result_overview.jpg?v=2" alt="SMOC로 만든 0.5 m 컬러 결과 전체"><figcaption class="t">SMOC 결과 · 컬러 0.5 m</figcaption></figure>
   </div>
   <figure class="trio cas-zoom" data-r>
    <div><img src="assets/deck/cas_zoom_ms.jpg" alt="확대한 입력 컬러, 흐림"><figcaption>MS 컬러</figcaption></div>
    <div><img src="assets/deck/cas_zoom_pan.jpg" alt="확대한 입력 흑백, 선명"><figcaption>PAN</figcaption></div>
-   <div><img src="assets/deck/cas_zoom_smoc.jpg" alt="확대한 SMOC 결과, 선명한 컬러"><figcaption class="t">SMOC 결과</figcaption></div>
+   <div><img src="assets/deck/cas_zoom_smoc.jpg?v=2" alt="확대한 SMOC 결과, 선명한 컬러"><figcaption class="t">SMOC 결과</figcaption></div>
    <p class="cap">동국대 팔정도 128 m × 128 m 확대. 컬러는 뭉개지고 흑백은 색이 없지만, 결과는 흑백의 윤곽에 색이 입혀졌습니다. MS에서는 보이지 않던 코끼리상 위의 '전법' 글자도 결과에서 보입니다.</p>
   </figure>
 
+  <div class="sub" data-r>
+   <h3>국토지리정보원 PS와 비교: 선명도는 조금 낮아도, 색은 더 정확합니다</h3>
+   <p class="body">국토지리정보원이 제공하는 국토위성 공식 팬샤프닝 영상(PS)과도 비교했습니다. 색의 기준은 입력 컬러입니다. 공사 중인 로터스관의 보라색 천부터 SMOC가 입력 색에 더 가깝습니다. 본관과 팔정도를 확대하면 PS는 선명하지만 파란 지붕이 하늘색으로 바랬고 연등은 약 18% 어두워졌습니다. SMOC는 입력 색을 그대로 지킵니다.</p>
+  </div>
+  <figure class="psv" data-r>
+   <div class="gen-tabs" role="group" aria-label="보기"><button type="button" class="on" data-zoom="0">전체</button><button type="button" data-zoom="1">본관·팔정도 2배 확대</button></div>
+   <div class="psv-row">
+    <div class="g"><div class="zb"><img src="assets/deck/ps_ms.jpg" alt="입력 컬러 MS, 흐리지만 원래 색: 동국대 대운동장, 파란 지붕 본관, 팔정도의 노란 연등과 공사 중인 로터스관"><i class="ring n fr" style="left:72.6%;top:40.2%;width:26.3%"></i></div><b>입력 컬러</b><span>색 기준 · 2 m</span></div>
+    <div class="g"><div class="zb"><img src="assets/deck/ps_ngii.jpg" alt="국토지리정보원 공식 팬샤프닝 PS, 선명하지만 파란 지붕이 옅은 하늘색으로 바래고 노란 연등이 어두워짐"><i class="ring fr" style="left:72.6%;top:40.2%;width:26.3%"></i><i class="ring zr" style="left:6.6%;top:57.6%;width:26.3%"></i><i class="ring zr" style="left:40%;top:61.8%;width:28.9%"></i></div><b>국토지리정보원 PS</b><span class="o">선명하지만 색이 바뀜</span></div>
+    <div class="g"><div class="zb"><img src="assets/deck/ps_smoc.jpg" alt="SMOC 결과, 파란 지붕의 진한 파랑과 노란 연등의 밝은 노랑이 입력 컬러와 같음"><i class="ring t fr" style="left:72.6%;top:40.2%;width:26.3%"></i><i class="ring t zr" style="left:6.6%;top:57.6%;width:26.3%"></i><i class="ring t zr" style="left:40%;top:61.8%;width:28.9%"></i></div><b class="t">SMOC</b><span>WV3로 학습 · 색 그대로</span></div>
+   </div>
+   <figcaption>국토위성 1호 · 동국대 일대. PS는 국토위성 L2G 공식 팬샤프닝 영상입니다.</figcaption>
+  </figure>
+  <p class="goal" data-r><span>색 정확도</span>네 밴드 색 오차가 PS보다 <b>약 20% 낮습니다.</b> 선명도는 PS가 조금 앞서지만, 국토위성 영상을 한 장도 학습하지 않은 결과라 국토위성으로 학습하면 선명도까지 높일 수 있을 것으로 기대합니다.</p>
+
   <a class="site" href="https://biyonghiyon.github.io/CtrS/" data-r>
    <img src="assets/deck/site.jpg" alt="결과 비교 사이트 화면: WV2 장면에서 SMOC, 원본 SSA-MRN, 정답, 오차 지도를 나란히 보여 줌" loading="lazy">
-   <div><p class="kick">결과 비교 사이트</p><h3>모든 결과를 장면별로 직접 비교</h3><p>데이터셋과 장면을 고르면 SMOC, 원본, 다른 모델, 정답과 오차 지도를 나란히 확대해 볼 수 있습니다. 정적 웹 뷰어로 만들어 GitHub Pages에 배포했습니다.</p><span class="btn pri">사이트 열기 →</span></div>
+   <div><p class="kick">결과 비교 사이트</p><h3>모든 결과를 장면별로 직접 비교</h3><p>데이터셋과 장면을 고르면 SMOC, 원본, 다른 모델, 정답과 오차 지도를 나란히 확대해 볼 수 있습니다. 정적 웹 뷰어로 만들어 GitHub Pages에 배포했습니다. 국토위성 1호 영상은 재배포 제한으로 사이트에서 제외했습니다.</p><span class="btn pri">사이트 열기 →</span></div>
   </a>
  </div>
 </section>
 
-<!-- 05 활용 -->
-<section class="sec" id="impact">
+<!-- 05 수행 -->
+<section class="sec" id="review">
  <div class="wrap">
-  <div class="sh" data-r><span class="no">05</span><p class="kick">활용</p><h2>새 위성마다 다시 학습하지 않는 팬샤프닝</h2></div>
-  <div class="biz">
-   <div data-r><p class="kick">고객</p><h4>국내 위성 영상 기업·기관</h4><p>국토위성 · 아리랑 · 민간 소형위성 영상을 처리하고 판매하는 곳</p></div>
-   <div data-r style="--d:1" class="o"><p class="kick">문제</p><h4>학습 데이터 없는 새 위성</h4><p>보안 규제로 학습용 영상이 부족하고, 컬러 해상도가 낮아 해외 위성에 밀림</p></div>
-   <div data-r style="--d:2"><p class="kick">가치</p><h4>재학습 없이 바로 적용</h4><p>처음 보는 위성에서 원본 대비 +3.4 dB, 국토위성 1호에 그대로 적용</p></div>
+  <div class="sh" data-r><span class="no">05</span><p class="kick">계획 대비 수행 · 피드백 반영</p><h2>중간발표 목표 다섯 중 넷을 달성했습니다</h2></div>
+  <div class="tblwrap" data-r>
+   <table class="tbl plan">
+    <thead><tr><th>항목</th><th>중간발표 목표</th><th>최종 결과 (SMOC)</th><th>판정</th></tr></thead>
+    <tbody>
+     <tr><td><small>일반화 · </small>WV2 PSNR</td><td>29.41 dB 유지</td><td class="t">32.01 dB</td><td><em class="chip">달성</em></td></tr>
+     <tr><td><small>일반화 · </small>WV2 SAM</td><td>5.5° 이하</td><td class="t">4.95°</td><td><em class="chip">달성</em></td></tr>
+     <tr><td><small>정확도 · </small>QB PSNR</td><td>38.50 dB 이상</td><td class="o">38.36 dB</td><td><em class="chip o">근소 미달</em></td></tr>
+     <tr><td><small>정확도 · </small>QB SAM</td><td>4.5° 이하</td><td class="t">4.50°</td><td><em class="chip">달성</em></td></tr>
+     <tr><td><small>크기 · </small>파라미터</td><td>200만 개 이하</td><td class="t">187만 개</td><td><em class="chip">달성</em></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="note" data-r>목표치는 최신 모델들의 논문값을 근거로 정했습니다. QB PSNR은 0.14 dB 모자랐습니다. 계획 외로 다른 모델 7종(최신 딥러닝 모델 5종 · 생성형 AI 2종)과의 비교와 결과 비교 사이트를 더했습니다.</p>
+
+  <div class="fbk">
+   <div data-r>
+    <p class="fbk-h">교수님 멘토링 · 9-11월, 5회</p>
+    <ul>
+     <li><b>기존 연구의 성능을 높이는 쪽으로 (1·3차)</b><span>논문 4편을 분석·재현한 뒤, 재현이 확인된 SSA-MRN 개선에 집중</span></li>
+     <li><b>RR 지표로 평가하고 다른 연구와 비교 (4차)</b><span>PSNR·SAM·ERGAS 3시드 평균, 최신 모델도 같은 환경에서 평가</span></li>
+     <li><b>바꾸기 전에 원인부터 분석 (4차)</b><span>SAM이 높음 → 분광 손실, 입력과 어긋남 → 관측 일치 보정</span></li>
+     <li><b>메인 기술 기여를 하나로 (5차)</b><span>처음 보는 위성에서의 일반화를 핵심으로 정리</span></li>
+    </ul>
+   </div>
+   <div data-r style="--d:1">
+    <p class="fbk-h o">기업 멘토링 · 11월 20일</p>
+    <ul>
+     <li><b>위성영상이 왜, 어디에 필요한지</b><span>쓰임새별 필요 품질과 국내 위성 현실로 도입부를 다시 구성</span></li>
+     <li><b>목표치는 근거와 함께</b><span>최신 모델 논문값을 기준으로 목표를 고치고 달성 여부를 제시</span></li>
+     <li><b>생성형 AI와 실제로 비교</b><span>GPT Image 2.6 · Nano Banana 2.1로 측정해 녹지·길이 사라지는 것을 확인</span></li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 06 독창성과 활용 -->
+<section class="sec alt" id="impact">
+ <div class="wrap">
+  <div class="sh" data-r><span class="no">06</span><p class="kick">기술의 독창성 · 특허</p><h2>밴드별 밝기 보정과 관측 일치 보정, 두 단계의 결합</h2></div>
+  <div class="cols2">
+   <p class="body" data-r>기술의 독창성은 두 보정의 결합에 있습니다. 다른 연구팀 모델 5종(ADWM · ARConv · CANNet · FusionNet · U2Net)의 저자 공개 가중치에 재학습 없이 붙여 WV3에서 WV2로 옮겼더니, 원본 대비 평균 PSNR이 관측 일치 보정만으로 0.44, 밝기 보정만으로 2.02, 함께 쓰면 2.19 dB 올랐습니다.</p>
+   <p class="body" data-r style="--d:1">함께 쓸 때 다섯 모델 모두 PSNR·SAM·ERGAS가 네 조건 중 가장 좋아, 모델 구조와 상관없이 효과가 있었습니다. 하지만 이 두 보정은 팬샤프닝 연구에서 드물게 쓰이고, 처음 보는 위성을 다룬 논문과 특허도 모두 모델을 다시 학습하는 방식이었습니다.</p>
+  </div>
+  <div class="pbars" data-r>
+   <p class="hb-t">원본 대비 PSNR 향상 (dB) · 다른 연구팀 모델 5종 평균 · WV3 → WV2, RR test 20장</p>
+   <div class="pb" style="--v:0.44"><b>관측 일치 보정만</b><i></i><span>+0.44</span></div>
+   <div class="pb m" style="--v:2.02"><b>밴드별 밝기 보정만</b><i></i><span>+2.02</span></div>
+   <div class="pb me" style="--v:2.19"><b>두 보정 함께</b><i></i><span>+2.19</span></div>
   </div>
 
   <div class="sub" data-r>
-   <h3>특허 후보: 처음 보는 위성에 쓰는 절차</h3>
-   <p class="body">단계 하나하나는 알려진 기술이라, 청구 대상은 네 단계의 결합입니다. 세 가지 위성 전이 조합 모두에서 1.6-2.3 dB 올랐고(3시드), 논문과 특허 검색에서 같은 결합은 찾지 못했습니다.</p>
+   <h3>청구하려는 처리 순서</h3>
+   <p class="body">아직 출원 전이지만, 이 결합으로 특허 출원을 목표로 합니다. 핵심은 학습된 모델은 그대로 두고, 밝기 비율을 맞췄다 되돌린 뒤 입력과 어긋난 만큼을 더하는 처리 순서입니다. 정답 없이 입력만 쓰고 어떤 모델에도 붙일 수 있어, 이 순서 자체를 방법으로 청구하려 합니다.</p>
   </div>
   <ol class="steps4" data-r>
-   <li style="--d:0"><b>1</b><h4>비율 재기</h4><p>밴드 평균 ÷ PAN 평균</p></li>
-   <li style="--d:1"><b>2</b><h4>배율 곱하기</h4><p>학습 위성 비율로 맞춤</p></li>
-   <li style="--d:2"><b>3</b><h4>SMOC 복원</h4><p>재학습 없음</p></li>
-   <li style="--d:3"><b>4</b><h4>되돌리고 보정</h4><p>원래 밝기 + 관측 일치</p></li>
+   <li style="--d:0"><b>1</b><h4>밝기 비율 맞추기</h4><p>밴드/PAN 비율을 학습 위성 비율로</p></li>
+   <li style="--d:1"><b>2</b><h4>학습된 모델로 복원</h4><p>어떤 모델이든 · 재학습 없음</p></li>
+   <li style="--d:2"><b>3</b><h4>비율 되돌리기</h4><p>원래 위성의 밝기로</p></li>
+   <li style="--d:3"><b>4</b><h4>관측 일치 보정</h4><p>입력과 어긋난 만큼 더하기</p></li>
   </ol>
   <div class="vs">
    <div data-r>
-    <p class="vs-h o">선행기술 · 목표는 같지만 모두 다시 학습</p>
+    <p class="vs-h o">선행기술 · 처음 보는 위성을 다뤘지만 모두 다시 학습</p>
     <ul>
      <li><b>UniPAN</b> <small>ICCV 2025</small><span>분포를 바꾼 데이터로 처음부터 학습</span></li>
      <li><b>SWIFT</b> <small>AAAI 2026</small><span>새 위성 데이터로 일부 가중치 재학습</span></li>
@@ -532,22 +592,33 @@
     </ul>
    </div>
    <div data-r style="--d:1">
-    <p class="vs-h t">이 절차 · 이미 학습된 모델을 그대로</p>
+    <p class="vs-h t">두 단계 결합 · 학습된 모델은 그대로</p>
     <ul>
-     <li><b>재학습 없음</b><span>학습한 위성의 SMOC를 그대로 사용</span></li>
+     <li><b>재학습 없음</b><span>학습한 위성의 가중치를 그대로 사용</span></li>
      <li><b>정답 불필요</b><span>입력의 밴드/PAN 밝기 비율만 사용</span></li>
-     <li><b>입력과 일치</b><span>원래 밝기로 되돌린 뒤 관측 일치 보정</span></li>
-     <li><b class="t">+1.6-2.3 dB</b><span>처음 보는 위성 전이 3쌍 모두 · 3시드 평균</span></li>
+     <li><b>어떤 모델에도</b><span>다른 연구팀 모델 5종 모두 세 지표가 가장 좋음</span></li>
+     <li><b class="t">드문 결합</b><span>두 보정을 함께 쓴 논문·특허는 찾지 못함</span></li>
     </ul>
    </div>
   </div>
+  <p class="src" data-r>선행 조사: UniPAN · SWIFT · Google Patents (2026-11-24 기준)</p>
+
+  <div class="sub" data-r>
+   <p class="kick">사업화 가능성 · 향후 계획</p>
+   <h3>설치형 소프트웨어와 API로 국내 위성 산업을 돕겠습니다</h3>
+  </div>
+  <div class="biz">
+   <div data-r><p class="kick">고객</p><h4>국내 위성 영상 기업·기관</h4><p>국토위성 · 아리랑 · 민간 소형위성 영상을 다루는 곳</p></div>
+   <div data-r style="--d:1" class="o"><p class="kick">문제</p><h4>새 위성마다 학습 데이터 부족</h4><p>보안 규제로 학습용 영상을 모으기도 어려움</p></div>
+   <div data-r style="--d:2"><p class="kick">가치</p><h4>재학습 없이 바로 적용</h4><p>쓰던 모델에 두 보정만 더해도 효과</p></div>
+  </div>
 
   <div class="next" data-r>
-   <h3>다음 단계</h3>
+   <h3>향후 계획</h3>
    <ol>
-    <li><b>설치형 소프트웨어</b><span>인터넷 없는 보안망에서도 영상을 넣으면 바로 팬샤프닝</span></li>
-    <li><b>영상 처리 API</b><span>영상을 올리면 선명한 컬러 영상을 돌려받음, 국토위성·아리랑부터</span></li>
-    <li><b>특허 출원</b><span>첫 공개(2026.11.14)로부터 1년 안에 공지예외 주장으로 국내 출원</span></li>
+    <li><b>설치형 소프트웨어</b><span>인터넷 없는 보안망에서도 설치해 바로 사용</span></li>
+    <li><b>영상 처리 API</b><span>영상을 올리면 선명한 컬러 영상을 돌려줌</span></li>
+    <li><b>특허 출원</b><span>두 단계 결합의 처리 순서를 방법으로 청구하는 출원을 목표</span></li>
    </ol>
   </div>
  </div>
@@ -561,6 +632,6 @@
  </div>
 </footer>
 </main>
-<script src="main.js?v=2"></script>
+<script src="main.js?v=3"></script>
 </body>
 </html>

@@ -65,18 +65,17 @@
     }
   }
 
-  // 생성형 비교: 들어오면 잠시 뒤 확대
-  const gen = document.querySelector(".gen");
-  if (gen) {
-    const btns = gen.querySelectorAll("[data-zoom]");
+  // 생성형 비교·국토지리정보원 PS 비교: 들어오면 잠시 뒤 확대
+  document.querySelectorAll(".gen, .psv").forEach((fig) => {
+    const btns = fig.querySelectorAll("[data-zoom]");
     let user = false;
     const zoom = (on) => {
-      gen.classList.toggle("zoomed", on);
+      fig.classList.toggle("zoomed", on);
       btns.forEach((b) => b.classList.toggle("on", (b.dataset.zoom === "1") === on));
     };
     btns.forEach((b) => b.addEventListener("click", () => { user = true; zoom(b.dataset.zoom === "1"); }));
-    when(gen, () => setTimeout(() => { if (!user) zoom(true); }, 1600));
-  }
+    when(fig, () => setTimeout(() => { if (!user) zoom(true); }, fig.classList.contains("psv") ? 2600 : 1600));
+  });
 
   // 밴드별 밝기 보정: 단계별 재생
   const cal = document.querySelector(".calib");
