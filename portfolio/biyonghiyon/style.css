@@ -349,6 +349,15 @@ h1, h2, h3, h4 { margin: 0; letter-spacing: -.02em; line-height: 1.3; }
 .cas-arrow span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--soft); }
 .cas-out img { width: 100%; border-radius: 12px; box-shadow: 0 18px 44px rgba(21,25,30,.16); }
 .cas-zoom { margin-top: 28px; max-width: 760px; }
+.psv { margin: 28px 0 0; max-width: 960px; }
+.psv-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.psv.zoomed .zb img { transform: translate(50%, 16.667%) scale(2); }
+.ring.n { border-color: #fff; box-shadow: 0 0 0 2px rgba(21,25,30,.35); }
+.psv .ring.fr { opacity: 1; transform: none; transition-delay: 1s; }
+.psv.zoomed .ring.fr { opacity: 0; transform: scale(.7); transition-delay: 0s; }
+.psv.zoomed .ring.zr { opacity: 1; transform: none; transition-delay: 1.3s; }
+.psv figcaption { margin-top: 14px; font-size: 13.5px; color: var(--soft); }
+.psv + .goal { max-width: 960px; }
 .site { margin-top: 104px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; padding: 28px; border-radius: 20px; background: var(--card); border: 1px solid #E1E4DF; color: var(--ink); text-decoration: none; transition: box-shadow .3s, transform .3s var(--ease); }
 .site:hover { box-shadow: 0 16px 40px rgba(21,25,30,.1); transform: translateY(-3px); }
 .site img { width: 100%; border-radius: 10px; border: 1px solid #E1E4DF; }
@@ -417,7 +426,36 @@ h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size:
 .journey.in li:nth-child(4) { transition-delay: .36s; } .journey.in li:nth-child(5) { transition-delay: .48s; }
 .journey.in li:nth-child(6) { transition-delay: .6s; } .journey.in li:nth-child(7) { transition-delay: .72s; }
 
+/* 계획 대비 수행 · 피드백 */
+.plan td:first-child { font-weight: 700; }
+.plan td:first-child small { font-weight: 500; }
+.plan td.o { color: var(--orange); font-weight: 800; }
+.chip { display: inline-block; padding: 2px 12px; border-radius: 999px; background: var(--teal); color: #fff; font-size: 13px; font-weight: 800; font-style: normal; white-space: nowrap; }
+.chip.o { background: #fff; color: var(--orange); border: 1.5px solid var(--orange); }
+.fbk { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 88px; }
+.fbk-h { margin: 0 0 6px; padding-bottom: 12px; border-bottom: 2px solid var(--teal); font-size: 17px; font-weight: 800; color: var(--teal); }
+.fbk-h.o { color: var(--orange); border-bottom-color: var(--orange); }
+.fbk ul { list-style: none; margin: 0; padding: 0; }
+.fbk li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.fbk li b { display: block; font-size: 16px; }
+.fbk li span { display: block; margin-top: 2px; font-size: 14.5px; color: var(--soft); line-height: 1.7; }
+.fbk li span::before { content: "→ "; color: var(--teal); font-weight: 800; }
+
+/* 독창성 막대 */
+.pbars { margin-top: 32px; max-width: 860px; }
+.pb { display: grid; grid-template-columns: 150px 1fr 64px; align-items: center; gap: 14px; height: 48px; }
+.pb b { font-size: 14.5px; text-align: right; white-space: nowrap; }
+.pb i { position: relative; height: 30px; }
+.pb i::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) / 2.19 * 100%); border-radius: 0 6px 6px 0; background: #B9BEC4; transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.1s var(--ease); }
+.pb.m i::after { background: var(--teal2); }
+.pb.me i::after { background: var(--teal); }
+.pb.me b, .pb.me span { color: var(--teal); font-weight: 900; }
+.pb span { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pbars.in .pb i::after { transform: none; }
+.pb:nth-child(3) i::after { transition-delay: .15s; } .pb:nth-child(4) i::after { transition-delay: .3s; }
+
 /* 활용 */
+.sub + .biz { margin-top: 28px; }
 .biz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .biz > div { padding: 26px 24px; border-top: 4px solid var(--teal); background: var(--card); border-radius: 0 0 14px 14px; }
 .biz > div.o { border-top-color: var(--orange); }
@@ -459,7 +497,7 @@ h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size:
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 48px; }
   .stats { grid-template-columns: 1fr 1fr; }
-  .cols2, .split, .split.wide, .calib, .vs, .site { grid-template-columns: 1fr; gap: 32px; }
+  .cols2, .split, .split.wide, .calib, .vs, .site, .fbk { grid-template-columns: 1fr; gap: 32px; }
   .split { margin-top: 72px; }
   .merge { grid-template-columns: 1fr 24px 1fr; }
   .merge .m-op:nth-of-type(2) { display: none; }
@@ -492,11 +530,24 @@ h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size:
   .hb { grid-template-columns: 92px 1fr 56px; gap: 8px; }
   .hb b { font-size: 12.5px; }
   .hb b small, .hb span small { display: none; }
+  .psv-row { gap: 8px; }
+  .psv .g b { font-size: 13.5px; }
+  .psv .g span { font-size: 12px; }
+  .pb { grid-template-columns: 112px 1fr 48px; gap: 8px; }
+  .pb b { font-size: 12.5px; white-space: normal; line-height: 1.35; }
+  .fbk { margin-top: 64px; }
+  .plan th, .plan td { padding: 10px 6px; }
+  .plan th { white-space: normal; }
+  .plan td { font-size: 14px; }
+  .plan td:first-child { white-space: nowrap; }
+  .plan td:first-child small { display: block; line-height: 1.3; }
+  .chip { padding: 2px 8px; font-size: 12px; }
   .calib, .smfig, .ocp, .w2, .ds, .pipe { padding: 18px; }
   .cal-bars { height: 200px; }
   .imp .ic, .imp .ic.main { grid-column: span 12; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .js [data-r], .js .merge *, .js .pipe .pn, .js .ocp *, .js .chart *, .js .steps4 li, .js .journey li, .js .w2 i, .js .smfig figure { transition: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+  .js [data-r], .js .merge *, .js .pipe .pn, .js .ocp *, .js .chart *, .js .steps4 li, .js .journey li, .js .pb i::after, .js .w2 i, .js .smfig figure { transition: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+  .psv .zb img, .psv .ring { transition-duration: 0s !important; transition-delay: 0s !important; }
 }
