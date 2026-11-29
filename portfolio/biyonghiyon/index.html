@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300..900&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -17,7 +17,7 @@
  <div class="hd-in">
   <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="26" height="26"><span>CtrS</span></a>
   <nav aria-label="페이지 목차">
-   <a href="#problem">문제</a><a href="#smoc">SMOC</a><a href="#results">결과</a><a href="#review">수행</a><a href="#impact">활용</a>
+   <a href="#problem">문제</a><a href="#smoc">SMOC</a><a href="#results">결과</a><a href="#impact">활용</a>
   </nav>
   <a class="back" href="https://biyonghiyon.github.io/portfolio/">← 포트폴리오</a>
  </div>
@@ -511,55 +511,15 @@
 
   <a class="site" href="https://biyonghiyon.github.io/CtrS/" data-r>
    <img src="assets/deck/site.jpg" alt="결과 비교 사이트 화면: WV2 장면에서 SMOC, 원본 SSA-MRN, 정답, 오차 지도를 나란히 보여 줌" loading="lazy">
-   <div><p class="kick">결과 비교 사이트</p><h3>모든 결과를 장면별로 직접 비교</h3><p>데이터셋과 장면을 고르면 SMOC, 원본, 다른 모델, 정답과 오차 지도를 나란히 확대해 볼 수 있습니다. 정적 웹 뷰어로 만들어 GitHub Pages에 배포했습니다. 국토위성 1호 영상은 재배포 제한으로 사이트에서 제외했습니다.</p><span class="btn pri">사이트 열기 →</span></div>
+   <div><p class="kick">결과 비교 사이트</p><h3>모든 결과를 장면별로 직접 비교</h3><p>데이터셋과 장면을 고르면 SMOC, 원본, 다른 모델, 정답과 오차 지도를 나란히 확대해 볼 수 있습니다. 정적 웹 뷰어로 만들어 GitHub Pages에 배포했습니다.</p><span class="btn pri">사이트 열기 →</span></div>
   </a>
  </div>
 </section>
 
-<!-- 05 수행 -->
-<section class="sec" id="review">
+<!-- 05 독창성과 활용 -->
+<section class="sec" id="impact">
  <div class="wrap">
-  <div class="sh" data-r><span class="no">05</span><p class="kick">계획 대비 수행 · 피드백 반영</p><h2>중간발표 목표 다섯 중 넷을 달성했습니다</h2></div>
-  <div class="tblwrap" data-r>
-   <table class="tbl plan">
-    <thead><tr><th>항목</th><th>중간발표 목표</th><th>최종 결과 (SMOC)</th><th>판정</th></tr></thead>
-    <tbody>
-     <tr><td><small>일반화 · </small>WV2 PSNR</td><td>29.41 dB 유지</td><td class="t">32.01 dB</td><td><em class="chip">달성</em></td></tr>
-     <tr><td><small>일반화 · </small>WV2 SAM</td><td>5.5° 이하</td><td class="t">4.95°</td><td><em class="chip">달성</em></td></tr>
-     <tr><td><small>정확도 · </small>QB PSNR</td><td>38.50 dB 이상</td><td class="o">38.36 dB</td><td><em class="chip o">근소 미달</em></td></tr>
-     <tr><td><small>정확도 · </small>QB SAM</td><td>4.5° 이하</td><td class="t">4.50°</td><td><em class="chip">달성</em></td></tr>
-     <tr><td><small>크기 · </small>파라미터</td><td>200만 개 이하</td><td class="t">187만 개</td><td><em class="chip">달성</em></td></tr>
-    </tbody>
-   </table>
-  </div>
-  <p class="note" data-r>목표치는 최신 모델들의 논문값을 근거로 정했습니다. QB PSNR은 0.14 dB 모자랐습니다. 계획 외로 다른 모델 7종(최신 딥러닝 모델 5종 · 생성형 AI 2종)과의 비교와 결과 비교 사이트를 더했습니다.</p>
-
-  <div class="fbk">
-   <div data-r>
-    <p class="fbk-h">교수님 멘토링 · 9-11월, 5회</p>
-    <ul>
-     <li><b>기존 연구의 성능을 높이는 쪽으로 (1·3차)</b><span>논문 4편을 분석·재현한 뒤, 재현이 확인된 SSA-MRN 개선에 집중</span></li>
-     <li><b>RR 지표로 평가하고 다른 연구와 비교 (4차)</b><span>PSNR·SAM·ERGAS 3시드 평균, 최신 모델도 같은 환경에서 평가</span></li>
-     <li><b>바꾸기 전에 원인부터 분석 (4차)</b><span>SAM이 높음 → 분광 손실, 입력과 어긋남 → 관측 일치 보정</span></li>
-     <li><b>메인 기술 기여를 하나로 (5차)</b><span>처음 보는 위성에서의 일반화를 핵심으로 정리</span></li>
-    </ul>
-   </div>
-   <div data-r style="--d:1">
-    <p class="fbk-h o">기업 멘토링 · 11월 20일</p>
-    <ul>
-     <li><b>위성영상이 왜, 어디에 필요한지</b><span>쓰임새별 필요 품질과 국내 위성 현실로 도입부를 다시 구성</span></li>
-     <li><b>목표치는 근거와 함께</b><span>최신 모델 논문값을 기준으로 목표를 고치고 달성 여부를 제시</span></li>
-     <li><b>생성형 AI와 실제로 비교</b><span>GPT Image 2.6 · Nano Banana 2.1로 측정해 녹지·길이 사라지는 것을 확인</span></li>
-    </ul>
-   </div>
-  </div>
- </div>
-</section>
-
-<!-- 06 독창성과 활용 -->
-<section class="sec alt" id="impact">
- <div class="wrap">
-  <div class="sh" data-r><span class="no">06</span><p class="kick">기술의 독창성 · 특허</p><h2>밴드별 밝기 보정과 관측 일치 보정, 두 단계의 결합</h2></div>
+  <div class="sh" data-r><span class="no">05</span><p class="kick">기술의 독창성 · 특허</p><h2>밴드별 밝기 보정과 관측 일치 보정, 두 단계의 결합</h2></div>
   <div class="cols2">
    <p class="body" data-r>기술의 독창성은 두 보정의 결합에 있습니다. 다른 연구팀 모델 5종(ADWM · ARConv · CANNet · FusionNet · U2Net)의 저자 공개 가중치에 재학습 없이 붙여 WV3에서 WV2로 옮겼더니, 원본 대비 평균 PSNR이 관측 일치 보정만으로 0.44, 밝기 보정만으로 2.02, 함께 쓰면 2.19 dB 올랐습니다.</p>
    <p class="body" data-r style="--d:1">함께 쓸 때 다섯 모델 모두 PSNR·SAM·ERGAS가 네 조건 중 가장 좋아, 모델 구조와 상관없이 효과가 있었습니다. 하지만 이 두 보정은 팬샤프닝 연구에서 드물게 쓰이고, 처음 보는 위성을 다룬 논문과 특허도 모두 모델을 다시 학습하는 방식이었습니다.</p>
