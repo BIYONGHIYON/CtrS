@@ -8,23 +8,38 @@ import torch
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
+from common import baseline_models
 from common import benchmark_evaluate as evaluation
 from common.baseline_models import Wrapped
 
-MODELS = ("adwm", "arconv", "cannet", "fusionnet", "u2net")
+MODELS = ("adwm", "arconv", "cannet", "fusionnet", "u2net", "ssa_mrn")
 CONDITIONS = ("original", "brightness", "projection", "both")
 METRICS = ("PSNR", "SAM", "ERGAS")
+# Original SSA-MRN (reference only): the WV3 C0 seed 42 weights the results viewer uses for WV2
+SSA_MRN_WEIGHTS = ROOT / "experiments/performance/54_multi_sensor_scale_mixed_training/checkpoints/C0_WV3_s42/best.pt"
+
+
+def load_ssa_mrn(weights, sensor, device):
+    checkpoint = torch.load(weights, map_location="cpu", weights_only=False)
+    bands = evaluation.SENSORS[evaluation.TRAINING_SENSOR[sensor]][2]
+    net = baseline_models.original(bands, checkpoint["seed"], sensor).net
+    net.load_state_dict(checkpoint["model"], strict=True)
+    return net.to(device).eval()
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", choices=MODELS, required=True)
-    parser.add_argument("--weights", type=Path, required=True)
+    parser.add_argument("--weights", type=Path, help="Required except for ssa_mrn (default: experiment 54 C0_WV3_s42)")
     parser.add_argument("--data", type=Path, required=True, help="WV2 RR H5 file")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--limit", type=int, choices=range(1, 21), default=20)
     parser.add_argument("--save-predictions", type=Path, help="Folder for per-scene MAT predictions")
     args = parser.parse_args()
+    if args.weights is None:
+        if args.model != "ssa_mrn":
+            parser.error("--weights is required")
+        args.weights = SSA_MRN_WEIGHTS
 
     if args.save_predictions is not None:
         from scipy.io import savemat
@@ -35,10 +50,13 @@ def main():
 
     sensor = "WV2"
     scale = evaluation.SENSORS[sensor][1]
-    net, _ = evaluation.load_model(
-        ROOT / "benchmarks" / args.model, "author", sensor, None,
-        args.weights, str(device)
-    )
+    if args.model == "ssa_mrn":
+        net = load_ssa_mrn(args.weights, sensor, device)
+    else:
+        net, _ = evaluation.load_model(
+            ROOT / "benchmarks" / args.model, "author", sensor, None,
+            args.weights, str(device)
+        )
     ops = Wrapped(net, sensor, project=True, calibrate_from="WV3").eval()
     ops.calibration.r_train = ops.calibration.r_train.to(device)
     rows = {condition: [] for condition in CONDITIONS}
