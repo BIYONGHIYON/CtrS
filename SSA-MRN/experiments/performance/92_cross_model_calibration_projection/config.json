@@ -22,6 +22,25 @@
       "inference": "Windows CPU"
     }
   },
+  "cannet_release_run": {
+    "description": "CANNet run whose four conditions are all published as prediction Releases (predictions-benchmarks-cannet-author-original/-brightness/-projection/-both); one evaluate.py --save-predictions call",
+    "weights": "WV3 author",
+    "weights_sha256": "06566c98f6a228d74e50a5c1314a6f89919832b376e5dd61fced736a7e4ccc0b",
+    "test_file_sha256": "ccba7ddf6674eea7f3699e50fe8278ec7ba4f109a2d331a6be8f4c8f2a22a09b",
+    "inference": "Kaggle Tesla T4",
+    "evaluation_commit": "96e8b86e64bac4c12f93ac7d89d572e7f3356907",
+    "results": "results/cannet_release_run_wv2_ablation_20.json"
+  },
+  "ssa_mrn": {
+    "description": "Original SSA-MRN with the same two corrections, reference only, not used for judgement (the original SSA-MRN is compared without corrections)",
+    "weights": "experiments/performance/54_multi_sensor_scale_mixed_training/checkpoints/C0_WV3_s42/best.pt",
+    "weights_sha256": "b4ae01f752ee1c88ad9fa72f932ba03057945b7310ff1597f19eef5173e449ed",
+    "test_file_sha256": "ccba7ddf6674eea7f3699e50fe8278ec7ba4f109a2d331a6be8f4c8f2a22a09b",
+    "inference": "Windows CPU (AMD Ryzen 5 5600X), Python 3.14, torch 2.15.0+cpu",
+    "command": "evaluate.py --model ssa_mrn --data test_wv2_multiExm1.h5 --device cpu",
+    "attempts": "The first call stopped at import (scikit-image missing) before any inference; after installing it the command was run once",
+    "results": "results/ssa_mrn_wv2_ablation_20.json"
+  },
   "test_file": "test_wv2_multiExm1.h5",
   "protocol": "WV2 RR",
   "scenes": [
