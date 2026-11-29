@@ -18,12 +18,19 @@ A model is either
 Every exported model also gets "rgb": metrics on the RGB composite bands only, so the viewer can compare a full-band model
 with an RGB-only one on the same bands.
   "settings_by_dataset": {"GF2": "retrain"} overrides the setting for single datasets.
+  "corrections": {"WV2": {"both": "author-both", ...}} adds the same model with our corrections applied (experiment 92):
+  each condition is read from the predictions Release of that setting and stored as <model>.<condition> (arrays
+  s<scene>/<model>.<condition>.i16, results key "<model>.<condition>" with "base" and "correction"). The viewer shows them
+  only through the correction switches in its settings, never in the model list. A condition whose Release is not
+  uploaded yet is skipped with a message. For a model built from code the condition is instead the wrapper of
+  common/baseline_models.Wrapped, e.g. {"both": {"calibrate_from": "WV3", "project": true}}: the same network and
+  checkpoint with the experiment 82 calibration and/or the projection around it, computed here as in experiment 92.
 Datasets without an entry for a model are skipped for that model. Existing results of models that are not exported
 again are kept in index.json.
 
 Usage: python SSA-MRN/viewer/export.py [--models ssa_mrn c2ms_sp c2ms_sp_lite] [--datasets QB GF2] [--device mps|cuda|cpu]
 """
-import argparse, hashlib, importlib.util, json, sys, time
+import argparse, hashlib, importlib.util, json, subprocess, sys, time
 from pathlib import Path
 
 import h5py
@@ -79,10 +86,10 @@ def build(model, dataset, device):
     return net.to(device).eval(), dict(checkpoint=model['checkpoints'][dataset['id']], checkpoint_sha256=sha(path), best_epoch=ck.get('best_epoch') if isinstance(ck, dict) else None)
 
 
-def predictor(model, dataset, device):
+def predictor(model, dataset, device, setting=None):
     if 'benchmark' in model:
         from common import benchmark_predictions
-        b = model['benchmark']; setting = b.get('settings_by_dataset', {}).get(dataset['id'], b['setting'])
+        b = model['benchmark']; setting = setting or b.get('settings_by_dataset', {}).get(dataset['id'], b['setting'])
         pred, info = benchmark_predictions.load(b['model'], setting, dataset['id'])
         return (lambda i, a: pred[i]), dict(setting=setting, **info)
     if 'predictions' in model:
@@ -91,6 +98,10 @@ def predictor(model, dataset, device):
             pred = np.asarray(f['pred'], dtype=np.float64)
         return (lambda i, a: pred[i]), dict(predictions=model['predictions'][dataset['id']], predictions_sha256=sha(path))
     net, info = build(model, dataset, device)
+    if isinstance(setting, dict):                   # experiment 92 corrections around a code model (see "corrections")
+        from common.baseline_models import Wrapped
+        net = Wrapped(net, dataset['id'], project=bool(setting.get('project')), calibrate_from=setting.get('calibrate_from')).to(device).eval()
+        info = dict(info, wrapper=dict(project=bool(setting.get('project')), calibrate_from=setting.get('calibrate_from')))
     scale = float(dataset['scale'])
 
     def run(i, a):
@@ -105,6 +116,22 @@ def predictor(model, dataset, device):
 def available(model, dataset):
     if 'benchmark' in model: return dataset['id'] in model['benchmark']['datasets']
     return dataset['id'] in model.get('predictions', model.get('checkpoints', {}))
+
+
+def export_predictions(key, run, info, scenes, out, rgb, only_rgb, device, extra=None):
+    """Store one model's predictions under <key>.i16 and return its results entry (whole-scene metrics)."""
+    rows, rows_rgb, clipped = [], [], 0
+    for i, s in enumerate(scenes):
+        pred, gt = run(i, s), s['gt']
+        if only_rgb: gt = gt[rgb]
+        if pred.shape != gt.shape: raise ValueError(f'{key} scene {i}: shape {pred.shape} != {gt.shape}')
+        clipped += save(out / f's{i:02}/{key}.i16', pred)
+        m = rr_metrics(gt, pred); rows.append({k: float(m[k]) for k in METRICS})
+        m = m if only_rgb else rr_metrics(gt[rgb], pred[rgb]); rows_rgb.append({k: float(m[k]) for k in METRICS})
+    mean = {k: float(np.mean([r[k] for r in rows])) for k in METRICS}
+    mean_rgb = {k: float(np.mean([r[k] for r in rows_rgb])) for k in METRICS}
+    return dict(scene_metrics=rows, mean=mean, rgb=dict(bands=rgb, scene_metrics=rows_rgb, mean=mean_rgb),
+                **(dict(bands=rgb) if only_rgb else {}), **(extra or {}), clipped_values=clipped, device=device, **info)
 
 
 def main():
@@ -124,7 +151,9 @@ def main():
     for ds in reg['datasets']:
         prev = old_ds.get(ds['id'], {})
         entry = {k: v for k, v in ds.items() if k != 'rr_file'}
-        entry['results'] = {k: v for k, v in prev.get('results', {}).items() if k not in chosen and any(m['id'] == k for m in reg['models'])}
+        base = lambda k: k.split('.', 1)[0]      # "<model>.<condition>" belongs to <model>
+        redo = not a.datasets or ds['id'] in a.datasets   # results are replaced only in the datasets exported now
+        entry['results'] = {k: v for k, v in prev.get('results', {}).items() if not (redo and base(k) in chosen) and any(m['id'] == base(k) for m in reg['models'])}
         for key in ('scenes', 'size', 'ms_size', 'data_sha256', 'thumbnails'):
             if key in prev: entry[key] = prev[key]
         datasets.append(entry)
@@ -142,19 +171,18 @@ def main():
         for model in reg['models']:
             if model['id'] not in chosen or not available(model, ds): continue
             only_rgb = model.get('benchmark', {}).get('bands') == 'rgb'
-            t = time.time(); run, info = predictor(model, ds, a.device); rows, rows_rgb, clipped = [], [], 0
-            for i, s in enumerate(scenes):
-                pred, gt = run(i, s), s['gt']
-                if only_rgb: gt = gt[rgb]
-                if pred.shape != gt.shape: raise ValueError(f'{model["id"]} {ds["id"]} scene {i}: shape {pred.shape} != {gt.shape}')
-                clipped += save(out / f's{i:02}/{model["id"]}.i16', pred)
-                m = rr_metrics(gt, pred); rows.append({k: float(m[k]) for k in METRICS})
-                m = m if only_rgb else rr_metrics(gt[rgb], pred[rgb]); rows_rgb.append({k: float(m[k]) for k in METRICS})
-            mean = {k: float(np.mean([r[k] for r in rows])) for k in METRICS}
-            mean_rgb = {k: float(np.mean([r[k] for r in rows_rgb])) for k in METRICS}
-            entry['results'][model['id']] = dict(scene_metrics=rows, mean=mean, rgb=dict(bands=rgb, scene_metrics=rows_rgb, mean=mean_rgb),
-                                                 **(dict(bands=rgb) if only_rgb else {}), clipped_values=clipped, device=a.device, **info)
-            print(f'{ds["id"]} {model["id"]}: PSNR {mean["PSNR"]:.4f} SAM {mean["SAM"]:.4f} ERGAS {mean["ERGAS"]:.4f} ({time.time() - t:.0f}s, clipped {clipped})', flush=True)
+            variants = [(model['id'], None, None)] + [(f'{model["id"]}.{cond}', cond, setting) for cond, setting in model.get('corrections', {}).get(ds['id'], {}).items()]
+            for key, cond, setting in variants:
+                t = time.time()
+                try:
+                    run, info = predictor(model, ds, a.device, setting)
+                except (FileNotFoundError, subprocess.CalledProcessError) as err:   # Release or asset not uploaded yet
+                    if cond is None: raise
+                    print(f'{ds["id"]} {key}: skipped, predictions Release not found ({err})', flush=True); continue
+                r = entry['results'][key] = export_predictions(key, run, info, scenes, out, rgb, only_rgb, a.device,
+                                                               dict(base=model['id'], correction=cond) if cond else None)
+                mean = r['mean']
+                print(f'{ds["id"]} {key}: PSNR {mean["PSNR"]:.4f} SAM {mean["SAM"]:.4f} ERGAS {mean["ERGAS"]:.4f} ({time.time() - t:.0f}s, clipped {r["clipped_values"]})', flush=True)
     models = [{k: v for k, v in m.items() if k not in ('module', 'factory', 'args', 'kwargs', 'kwargs_by_dataset', 'state_key')} for m in reg['models']]
     index = dict(generated=time.strftime('%Y-%m-%d %H:%M'), storage=dict(dtype='int16 little endian', layout='CHW', factor=FACTOR),
                  metrics=dict(source='common/metrics.rr_metrics, float predictions', psnr_peak=2047), datasets=datasets, models=models)
