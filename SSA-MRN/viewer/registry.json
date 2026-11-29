@@ -15,19 +15,9 @@
     "conditions": {
       "brightness": "밝기 보정",
       "projection": "관측 일치",
-      "both": "두 보정",
-      "original": "보정 실험 실행"
+      "both": "두 보정"
     },
-    "note": "비교 모델에 우리 방법(밴드별 밝기 보정 · 관측 일치 보정)을 붙인 결과입니다(성능 92번, 재학습 없음). 발표된 방식이 아니므로 판정에 쓰지 않습니다.",
-    "same_run": {
-      "label": "보정 전도 같은 실행 예측으로",
-      "title": "보정을 끈 상태의 비교 모델 열도 보정 예측과 같은 실행(성능 92번)에서 저장한 예측으로 바꿉니다",
-      "note": "성능 92번 보정 실험과 같은 실행에서 저장한 보정 전 예측입니다(우리 방법 없음). 공식 비교값이 아니므로 판정에 쓰지 않습니다.",
-      "tip": "보정 효과를 같은 실행끼리 비교하려면 표시 설정에서 \"보정 전도 같은 실행 예측으로\"를 켭니다.",
-      "notes": {
-        "cannet": "CANNet 공식 예측과 보정 실험 실행은 장면별 PSNR이 최대 약 0.05 dB 다릅니다."
-      }
-    }
+    "note": "비교 모델에 우리 방법(밴드별 밝기 보정 · 관측 일치 보정)을 붙인 결과입니다(성능 92번, 재학습 없음). 발표된 방식이 아니므로 판정에 쓰지 않습니다."
   },
   "datasets": [
     {
@@ -262,10 +252,13 @@
       "role": "다른 모델 · 저자 가중치",
       "group": "benchmark",
       "seed": null,
-      "description": "CANNet(Duan 외, CVPR 2024)의 저자 공개 가중치로 추론한 예측입니다(재학습 없음, 시드 미공개). WV2에는 WV3 가중치를 그대로 적용했고, 사영·밴드별 보정 같은 우리 방법은 붙이지 않았습니다. 평가 보고서: benchmarks/cannet (평가자 이병현).",
+      "description": "CANNet(Duan 외, CVPR 2024)의 저자 공개 가중치로 추론한 예측입니다(재학습 없음, 시드 미공개). WV2에는 WV3 가중치를 그대로 적용했고, 사영·밴드별 보정 같은 우리 방법은 붙이지 않았습니다. WV2 예측은 성능 92번 보정 실험과 같은 실행(2026-11-29)에서 저장한 보정 전 예측이라, 전이 보정 스위치를 켜고 끈 비교가 같은 실행끼리 이뤄집니다. 평가 보고서: benchmarks/cannet (평가자 이병현).",
       "benchmark": {
         "model": "cannet",
         "setting": "author",
+        "settings_by_dataset": {
+          "WV2": "author-original"
+        },
         "datasets": [
           "QB",
           "GF2",
@@ -277,8 +270,7 @@
         "WV2": {
           "brightness": "author-brightness",
           "projection": "author-projection",
-          "both": "author-both",
-          "original": "author-original"
+          "both": "author-both"
         }
       }
     },
