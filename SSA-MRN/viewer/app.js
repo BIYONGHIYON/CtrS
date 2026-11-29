@@ -18,7 +18,7 @@ const el = (tag, attrs = {}, ...kids) => {
 const S = {
   index: null, ds: null, scene: 0, visible: [], cmp: null, ref: null, cand: null, comp: 'RGB', win: 64, x: 96, y: 96,
   errBand: 'mean', errScale: 'ref', errManual: 30, zoomScale: 'scene', zoomStretch: 'scene', inputs: false, popOpen: false, theme: 'auto',
-  cal: { brightness: false, projection: false, original: false },   // experiment 92 switches in the settings (original: same-run uncorrected predictions)
+  cal: { brightness: false, projection: false },   // experiment 92 switches in the settings
 };
 let CORR = null;              // registry "corrections": switch labels, condition names, notes
 const cache = new Map();
@@ -62,22 +62,10 @@ const COMPARE_GROUPS = [['original', '원본'], ['ours', '우리 모델'], ['ben
 const roleOf = m => (m.role_by_dataset && m.role_by_dataset[S.ds]) || m.role;
 const comparable = ds => modelsIn(ds).filter(m => COMPARE_GROUPS.some(([g]) => g === m.group));
 // Experiment 92: another model with our corrections is stored as "<model>.<condition>" (group "variant", never in the
-// model list) and replaces the chosen model while the correction switches in the settings are on. "<model>.original" is
-// the uncorrected prediction of the same run as the corrections (CANNet only, whose official Release came from another
-// run); it replaces the official one only while the same-run switch is on, so the default view keeps the official values.
-const ORIGINAL = 'original';
+// model list) and replaces the chosen model while the correction switches in the settings are on.
 const condition = () => (S.cal.brightness && S.cal.projection ? 'both' : S.cal.brightness ? 'brightness' : S.cal.projection ? 'projection' : null);
-const variantsOf = (ds, id) => Object.keys(ds.results || {}).filter(k => ds.results[k].base === id && ds.results[k].correction !== ORIGINAL);
-const hasSameRun = (ds, id) => !!(id && ds.results && ds.results[`${id}.${ORIGINAL}`]);
-const shownId = (ds, id) => {
-  for (const c of [condition(), S.cal.original && ORIGINAL]) { const v = c && `${id}.${c}`; if (v && ds.results[v]) return v; }
-  return id;
-};
-const sameRunText = () => (CORR && CORR.same_run) || {};
-const runNote = id => {                             // model note on the run difference, plus the tip while the same-run switch is off
-  const t = sameRunText(), n = (t.notes && t.notes[id]) || '';
-  return n && !S.cal.original && t.tip ? `${n} ${t.tip}` : n;
-};
+const variantsOf = (ds, id) => Object.keys(ds.results || {}).filter(k => ds.results[k].base === id);
+const shownId = (ds, id) => { const v = condition() && `${id}.${condition()}`; return v && ds.results[v] ? v : id; };
 function pickModels(ds) {                           // the baseline (SMOC) and one chosen model (default: original SSA-MRN)
   const avail = modelsIn(ds), cmps = comparable(ds), base = avail.find(m => m.group === 'baseline');
   if (!cmps.some(m => m.id === S.cmp)) S.cmp = (cmps.find(m => m.group === 'original') || cmps[0] || {}).id || null;
@@ -278,15 +266,12 @@ function build() {
   // toolbar
   const corrAny = CORR && Object.values(ds.results).some(r => r.base), corrOK = corrAny && S.cmp && variantsOf(ds, S.cmp).length > 0;
   const corrMissing = corrOK && condition() && !ds.results[`${S.cmp}.${condition()}`];
-  const sameRun = corrOK && hasSameRun(ds, S.cmp) && CORR.same_run;   // third switch only for a model with a same-run uncorrected prediction (CANNet)
   const corrHint = !corrOK ? `보정 예측이 있는 모델(${comparable(ds).filter(m => variantsOf(ds, m.id).length).map(m => m.short).join('·')})을 고르면 켤 수 있습니다.`
-    : [corrMissing ? '이 조합의 예측이 아직 없어 보정 없이 표시합니다.' : `${CORR.experiment} · 재학습 없이 붙인 결과이며 판정에 쓰지 않습니다.`, sameRun ? runNote(S.cmp) : ''].filter(Boolean).join(' ');
+    : corrMissing ? '이 조합의 예측이 아직 없어 보정 없이 표시합니다.' : `${CORR.experiment} · 재학습 없이 붙인 결과이며 판정에 쓰지 않습니다.`;
   const settings = el('details', { class: 'pop', id: 'pop', open: S.popOpen, ontoggle: e => { S.popOpen = e.target.open; } }, el('summary', {}, '표시 설정'),
     el('div', { class: 'pop-body' },
       corrAny ? [el('span', { class: 'lab' }, '전이 보정'), el('div', { class: 'checks' }, CORR.options.map(o => el('label', { class: 'check' + (corrOK ? '' : ' off'), title: `${CORR.experiment} · 비교 모델에 ${o.label}을 붙인 예측` },
-        el('input', { type: 'checkbox', checked: S.cal[o.id], disabled: !corrOK, onchange: e => setCorrection(o.id, e.target.checked) }), o.label)),
-        sameRun ? el('label', { class: 'check', title: sameRun.title },
-          el('input', { type: 'checkbox', checked: S.cal.original, onchange: e => setCorrection(ORIGINAL, e.target.checked) }), sameRun.label) : null),
+        el('input', { type: 'checkbox', checked: S.cal[o.id], disabled: !corrOK, onchange: e => setCorrection(o.id, e.target.checked) }), o.label))),
         el('p', { class: 'pop-hint' }, corrHint)] : null,
       el('span', { class: 'lab' }, '오차 밴드'), el('select', { onchange: e => { S.errBand = e.target.value; renderAll(); } }, opt('mean', rgbOnly(ds) ? 'RGB 3밴드 평균' : '전체 밴드 평균', S.errBand), activeBands(ds).map(b => opt(b, `${b} · ${ds.band_names[b]}`, S.errBand))),
       el('span', { class: 'lab' }, '오차 색 범위'), el('div', { class: 'pair' },
@@ -330,8 +315,7 @@ function build() {
   app.replaceChildren(...[
     el('p', { class: 'ds-note' }, el('b', {}, ds.title), ds.note),
     shown ? el('p', { class: 'ds-note corr-note' },
-      el('b', {}, shown.correction === ORIGINAL ? `보정 실험 실행 · 보정 없음 · ${CORR.experiment} · 판정에 쓰지 않음` : `전이 보정 적용 · ${CORR.conditions[shown.correction]} · ${CORR.experiment} · 판정에 쓰지 않음`),
-      [shown.correction === ORIGINAL ? sameRunText().note : CORR.note, runNote(shown.base)].filter(Boolean).join(' ')) : null,
+      el('b', {}, `전이 보정 적용 · ${CORR.conditions[shown.correction]} · ${CORR.experiment} · 판정에 쓰지 않음`), CORR.note) : null,
     rgbOnly(ds) ? el('p', { class: 'ds-note rgb-note' }, el('b', {}, 'RGB 3밴드 비교'), `생성형 이미지 모델은 RGB 영상만 내므로 두 모델의 영상·오차·수치를 모두 밴드 ${ds.composites.RGB.join(' ')}만으로 계산했습니다. 전체 밴드 수치와 직접 비교하지 않습니다.`) : null,
     el('div', { class: 'strip-head' }, el('span', {}, `장면 ${ds.scenes}개`), el('span', {}, stripNote)), strip,
     bar, layers,
@@ -546,7 +530,7 @@ function syncURL() {
   clearTimeout(urlTimer);
   urlTimer = setTimeout(() => {
     const p = new URLSearchParams({ ds: S.ds, scene: S.scene, x: S.x, y: S.y, w: S.win, comp: S.comp, cmp: S.cmp || '' });
-    const cal = (S.cal.brightness ? 'b' : '') + (S.cal.projection ? 'p' : '') + (S.cal.original ? 'o' : '');
+    const cal = (S.cal.brightness ? 'b' : '') + (S.cal.projection ? 'p' : '');
     if (cal) p.set('cal', cal);
     history.replaceState(null, '', '#' + p.toString());
   }, 200);
@@ -574,7 +558,7 @@ applyTheme();
 function applyURL() {                              // also runs when a link is pasted into an open tab
   const u = readURL(), ready = S.index.datasets.filter(d => d.scenes && Object.keys(d.results || {}).length);
   S.x = u.x; S.y = u.y; S.win = WINDOWS.includes(u.w) ? u.w : S.win; if (u.comp) S.comp = u.comp;
-  S.cal = { brightness: u.cal.includes('b'), projection: u.cal.includes('p'), original: u.cal.includes('o') };
+  S.cal = { brightness: u.cal.includes('b'), projection: u.cal.includes('p') };
   const old = u.models ? u.models.split(',').find(id => model(id) && COMPARE_GROUPS.some(([g]) => g === model(id).group)) : null;   // links made before cmp=
   if (u.cmp && model(u.cmp)) S.cmp = u.cmp; else if (old) S.cmp = old;
   S.scene = u.scene;
@@ -609,10 +593,10 @@ async function boot() {
     for (const d of index.datasets) for (const [id, r] of Object.entries(d.results || {})) {
       const b = r.base && index.models.find(m => m.id === r.base);
       if (!b || variants.has(id)) continue;
-      const name = (CORR && CORR.conditions[r.correction]) || r.correction, same = r.correction === ORIGINAL;
-      const note = CORR ? (same ? sameRunText().note : CORR.note) : '';
+      const name = (CORR && CORR.conditions[r.correction]) || r.correction;
+      const note = CORR ? CORR.note : '';
       variants.set(id, { ...b, id, group: 'variant', base: b.id, correction: r.correction,
-        label: same ? `${b.label} · ${name}` : `${b.label} + ${name}`, short: same ? `${b.short}·실험 실행` : `${b.short}+${name}`,
+        label: `${b.label} + ${name}`, short: `${b.short}+${name}`,
         role: `${(b.role_by_dataset && b.role_by_dataset[d.id]) || b.role} · ${name}`, role_by_dataset: undefined,
         description: `${note ? note + ' ' : ''}${b.description || ''}` });
     }
