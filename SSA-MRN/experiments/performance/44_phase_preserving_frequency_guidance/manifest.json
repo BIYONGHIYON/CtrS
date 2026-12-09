@@ -86,10 +86,6 @@
       "bytes": 5524,
       "sha256": "a8beac506922c7a7e2cd0148d29b84b9ee38175f72a87590e836243f8fdecb41"
     },
-    "provenance/source/references/upstream/network.py": {
-      "bytes": 15375,
-      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a"
-    },
     "provenance/start_evidence/checks.json": {
       "bytes": 894,
       "sha256": "dc526a2e7bc1317f163464938458bcd43a13c55f4fb7f9933a570296483edb6b"
@@ -133,10 +129,6 @@
     "provenance/training_source/provenance/source/common/model.py": {
       "bytes": 5524,
       "sha256": "a8beac506922c7a7e2cd0148d29b84b9ee38175f72a87590e836243f8fdecb41"
-    },
-    "provenance/training_source/provenance/source/references/upstream/network.py": {
-      "bytes": 15375,
-      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a"
     },
     "provenance/training_source/run.py": {
       "bytes": 10536,
@@ -427,6 +419,20 @@
       "url": "https://github.com/BIYONGHIYON/CtrS/releases/download/weights-experiments-performance-44/checkpoints__F2_QB_s42__latest.pt",
       "bytes": 8517465,
       "sha256": "c508d440056a476656b3ff428ca6cdc774f3983e1f4848036b96820c7401690f"
+    }
+  },
+  "removed_files": {
+    "provenance/source/references/upstream/network.py": {
+      "bytes": 15375,
+      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a",
+      "reason": "SSA-MRN 공식 코드(zhouchuanxu/SSA-MRN)에 라이선스가 없어 재배포하지 않음. 2026-12-09 삭제",
+      "source": "SSA-MRN/references/upstream (하위 모듈 a4ca40e) network.py 를 실험용으로 고친 판"
+    },
+    "provenance/training_source/provenance/source/references/upstream/network.py": {
+      "bytes": 15375,
+      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a",
+      "reason": "SSA-MRN 공식 코드(zhouchuanxu/SSA-MRN)에 라이선스가 없어 재배포하지 않음. 2026-12-09 삭제",
+      "source": "SSA-MRN/references/upstream (하위 모듈 a4ca40e) network.py 를 실험용으로 고친 판"
     }
   }
 }

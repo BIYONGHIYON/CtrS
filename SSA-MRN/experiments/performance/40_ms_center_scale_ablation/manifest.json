@@ -101,10 +101,6 @@
       "bytes": 1521,
       "sha256": "bbcbd5cb2a1f53cacad886ca113def7ffb2c532ddbbbab00f37bef9255a68598"
     },
-    "provenance/source/references/upstream/network.py": {
-      "bytes": 15375,
-      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a"
-    },
     "provenance/source/worker.py": {
       "bytes": 23769,
       "sha256": "6f12ae522c689cf96a1ea28aabd21a8c7fc3965e8dcfc6e3ba0db5368b5efe7b"
@@ -278,6 +274,14 @@
       "url": "https://github.com/BIYONGHIYON/CtrS/releases/download/weights-experiments-performance-40/checkpoints__A3_QB_s42__latest.pt",
       "bytes": 8489726,
       "sha256": "706f7f53ac0324f9fe3afb469a404dde6b62efc486484906b9bb67cc9300e8b8"
+    }
+  },
+  "removed_files": {
+    "provenance/source/references/upstream/network.py": {
+      "bytes": 15375,
+      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a",
+      "reason": "SSA-MRN 공식 코드(zhouchuanxu/SSA-MRN)에 라이선스가 없어 재배포하지 않음. 2026-12-09 삭제",
+      "source": "SSA-MRN/references/upstream (하위 모듈 a4ca40e) network.py 를 실험용으로 고친 판"
     }
   }
 }

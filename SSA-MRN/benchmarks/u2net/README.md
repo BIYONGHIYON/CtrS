@@ -225,7 +225,7 @@ smoke는 별도 폴더의2에폭 점검이며 본 학습의1-360 연속 history�
 <summary><b>재현 자료</b> · 코드·가중치·출처·검증</summary>
 
 - [어댑터](model.py) · [설정](config.json) · [공식 하위 모듈](upstream) · [원본 학습 소스](provenance/retrain_source) · [원본 학습 환경](provenance/original_training_environment.json)
-- [QB best](checkpoints/retrain_QB_s42/best.pt) · [GF2 best](checkpoints/retrain_GF2_s42/best.pt) · [기존 저자 WV3 best](checkpoints/author_WV3/best.pt)
+- [QB best](checkpoints/retrain_QB_s42/best.pt) · [GF2 best](checkpoints/retrain_GF2_s42/best.pt) · 저자 WV3 가중치는 재배포 조건이 확인되지 않아 저장소에 두지 않습니다([설정](config.json)의 `weight_sha256`으로 확인)
 - [재개 latest·초기 initial·원본 실행 자료 Release](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-benchmarks-u2net)
 - [QB·GF2 RR 예측 Release](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-u2net-retrain) · [WV3·WV2 RR 예측 Release](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-u2net-author)
 - [실제 MATLAB 실행](https://github.com/BIYONGHIYON/CtrS/actions/runs/45298459042) · [집계](results/summary_smoc.json) · [MATLAB 장면별 원본](results/matlab.json) · [MATLAB−Python 차이](results/matlab)
@@ -424,7 +424,7 @@ U2Net 등록 파라미터는 **642,008개**입니다(미사용 등록층 포함)
 <summary><b>재현 자료</b> · 코드·가중치·수치·검증</summary>
 
 - [공식 upstream](upstream) · [어댑터](model.py) · [설정](config.json)
-- [저자 WV3 best 원본](checkpoints/author_WV3/best.pt): WV2도 이 가중치를 사용합니다. 우리가 학습한 latest·initial은 없으므로 Release 자산을 만들지 않았습니다.
+- 저자 WV3 가중치(`200000_iter.pth`): WV2도 이 가중치를 사용합니다. 재배포 조건이 확인되지 않아 저장소에 두지 않으며, [공식 저장소](https://github.com/PSRben/U2Net)에서 받아 [설정](config.json)의 `weight_sha256`으로 확인합니다. 우리가 학습한 latest·initial은 없으므로 Release 자산을 만들지 않았습니다.
 - [WV3 전체20장 수치](results/author_WV3/metrics.json) · [WV2 전체20장 수치](results/author_WV2/metrics.json) · [집계](results/summary.json)
 - [WV3 이미지·장면 수치](results/images/author_WV3/comparison_summary.json) · [WV2 이미지·장면 수치](results/images/author_WV2/comparison_summary.json)
 - [평가 소스](provenance/evaluation_source) · [이미지 생성 당시 원본 소스](provenance/image_source) · [이미지 실행 환경](provenance/image_environment.json)

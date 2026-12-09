@@ -6,10 +6,6 @@
       "bytes": 93,
       "sha256": "0090433243d18f53c56e1939018c2facb1d3524f8a4f1d74f69da95e51c9b434"
     },
-    "checkpoints/author_WV3/best.pt": {
-      "bytes": 2613479,
-      "sha256": "e5ef136cdf95cf3cd4ad91bc7d2cea16fba9d8070d82eb1165822d458054bef0"
-    },
     "checkpoints/retrain_GF2_s42/best.pt": {
       "bytes": 2577226,
       "sha256": "d6469316b244ab1614c58c8570cb4213e5b352fe8ce81cdc24532c91658d308b"
@@ -165,6 +161,10 @@
     "provenance/image_source/u2net/model.py": {
       "bytes": 2240,
       "sha256": "f35873f88aac5de75cded0d83c9e25125f4bde6d3b76854a17b98382da80ccdd"
+    },
+    "provenance/image_source/u2net/upstream/LICENSE": {
+      "bytes": 35823,
+      "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
     },
     "provenance/inference/GF2/smoc_seed42_manifest.json": {
       "bytes": 8697,
@@ -1160,5 +1160,19 @@
     "matlab_release": "R2025b",
     "original_run_zip_sha256": "48e8f84df64115cfb5b8f482907e595a7cb99a5344015bc683b863e57cb8e092",
     "original_package_sha256": "1c20fb7ad0a2d05b33ff87f10e65d487ad30ea4f893cbb31305e2d3a32faa1f0"
+  },
+  "removed_files": {
+    "checkpoints/author_WV3/best.pt": {
+      "bytes": 2613479,
+      "sha256": "e5ef136cdf95cf3cd4ad91bc7d2cea16fba9d8070d82eb1165822d458054bef0",
+      "reason": "U2Net \uc800\uc790 WV3 \uac00\uc911\uce58(200000_iter.pth). \uac00\uc911\uce58 \uc7ac\ubc30\ud3ec \uc870\uac74\uc774 \ud655\uc778\ub418\uc9c0 \uc54a\uc544 \uc7ac\ubc30\ud3ec\ud558\uc9c0 \uc54a\uc74c. 2026-12-09 \uc0ad\uc81c",
+      "source": "https://github.com/PSRben/U2Net (\uc800\uc790 \uacf5\uac1c \uac00\uc911\uce58, config.json\uc758 weight_sha256\uacfc \uac19\uc74c)"
+    },
+    "provenance/image_source/SSA-MRN/references/upstream/network.py": {
+      "bytes": 15375,
+      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a",
+      "reason": "SSA-MRN \uacf5\uc2dd \ucf54\ub4dc(zhouchuanxu/SSA-MRN)\uc5d0 \ub77c\uc774\uc120\uc2a4\uac00 \uc5c6\uc5b4 \uc7ac\ubc30\ud3ec\ud558\uc9c0 \uc54a\uc74c. 2026-12-09 \uc0ad\uc81c (manifest \ubaa9\ub85d\uc5d0\ub294 \uc6d0\ub798 \uc5c6\ub358 \ud30c\uc77c)",
+      "source": "SSA-MRN/references/upstream (\ud558\uc704 \ubaa8\ub4c8 a4ca40e) network.py \ub97c \uc2e4\ud5d8\uc6a9\uc73c\ub85c \uace0\uce5c \ud310"
+    }
   }
 }

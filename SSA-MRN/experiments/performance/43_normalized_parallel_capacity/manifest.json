@@ -168,10 +168,6 @@
       "bytes": 5524,
       "sha256": "a8beac506922c7a7e2cd0148d29b84b9ee38175f72a87590e836243f8fdecb41"
     },
-    "provenance/source/references/upstream/network.py": {
-      "bytes": 15375,
-      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a"
-    },
     "provenance/source_snapshots/initial_training/config.json": {
       "bytes": 2439,
       "sha256": "3b7e1d71c20a632504198733ba81327e9013b4d8c6e68b713c49b926e43d0e4e"
@@ -191,10 +187,6 @@
     "provenance/source_snapshots/initial_training/provenance/source/common/model.py": {
       "bytes": 5524,
       "sha256": "a8beac506922c7a7e2cd0148d29b84b9ee38175f72a87590e836243f8fdecb41"
-    },
-    "provenance/source_snapshots/initial_training/provenance/source/references/upstream/network.py": {
-      "bytes": 15375,
-      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a"
     },
     "provenance/source_snapshots/initial_training/run.py": {
       "bytes": 10768,
@@ -224,10 +216,6 @@
       "bytes": 5524,
       "sha256": "a8beac506922c7a7e2cd0148d29b84b9ee38175f72a87590e836243f8fdecb41"
     },
-    "provenance/source_snapshots/preflight_v1/provenance/source/references/upstream/network.py": {
-      "bytes": 15375,
-      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a"
-    },
     "provenance/source_snapshots/preflight_v1/run.py": {
       "bytes": 10693,
       "sha256": "65c84b6f3a68f5546768df0c31703d79ca54f388077fb886f43325df5c1f403b"
@@ -256,10 +244,6 @@
       "bytes": 5524,
       "sha256": "a8beac506922c7a7e2cd0148d29b84b9ee38175f72a87590e836243f8fdecb41"
     },
-    "provenance/source_snapshots/preflight_v2/provenance/source/references/upstream/network.py": {
-      "bytes": 15375,
-      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a"
-    },
     "provenance/source_snapshots/preflight_v2/run.py": {
       "bytes": 10693,
       "sha256": "65c84b6f3a68f5546768df0c31703d79ca54f388077fb886f43325df5c1f403b"
@@ -287,10 +271,6 @@
     "provenance/source_snapshots/resumed_training/provenance/source/common/model.py": {
       "bytes": 5524,
       "sha256": "a8beac506922c7a7e2cd0148d29b84b9ee38175f72a87590e836243f8fdecb41"
-    },
-    "provenance/source_snapshots/resumed_training/provenance/source/references/upstream/network.py": {
-      "bytes": 15375,
-      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a"
     },
     "provenance/source_snapshots/resumed_training/run.py": {
       "bytes": 10768,
@@ -1127,6 +1107,38 @@
       "url": "https://github.com/BIYONGHIYON/CtrS/releases/download/weights-experiments-performance-43/provenance__epoch1_checkpoints__C3_QB_s42__latest.pt",
       "bytes": 47363810,
       "sha256": "a4c32b9eba639f0829e646a17d75900e83c6213bb5d5f3f60643c64a6e1da6bb"
+    }
+  },
+  "removed_files": {
+    "provenance/source/references/upstream/network.py": {
+      "bytes": 15375,
+      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a",
+      "reason": "SSA-MRN 공식 코드(zhouchuanxu/SSA-MRN)에 라이선스가 없어 재배포하지 않음. 2026-12-09 삭제",
+      "source": "SSA-MRN/references/upstream (하위 모듈 a4ca40e) network.py 를 실험용으로 고친 판"
+    },
+    "provenance/source_snapshots/initial_training/provenance/source/references/upstream/network.py": {
+      "bytes": 15375,
+      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a",
+      "reason": "SSA-MRN 공식 코드(zhouchuanxu/SSA-MRN)에 라이선스가 없어 재배포하지 않음. 2026-12-09 삭제",
+      "source": "SSA-MRN/references/upstream (하위 모듈 a4ca40e) network.py 를 실험용으로 고친 판"
+    },
+    "provenance/source_snapshots/preflight_v1/provenance/source/references/upstream/network.py": {
+      "bytes": 15375,
+      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a",
+      "reason": "SSA-MRN 공식 코드(zhouchuanxu/SSA-MRN)에 라이선스가 없어 재배포하지 않음. 2026-12-09 삭제",
+      "source": "SSA-MRN/references/upstream (하위 모듈 a4ca40e) network.py 를 실험용으로 고친 판"
+    },
+    "provenance/source_snapshots/preflight_v2/provenance/source/references/upstream/network.py": {
+      "bytes": 15375,
+      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a",
+      "reason": "SSA-MRN 공식 코드(zhouchuanxu/SSA-MRN)에 라이선스가 없어 재배포하지 않음. 2026-12-09 삭제",
+      "source": "SSA-MRN/references/upstream (하위 모듈 a4ca40e) network.py 를 실험용으로 고친 판"
+    },
+    "provenance/source_snapshots/resumed_training/provenance/source/references/upstream/network.py": {
+      "bytes": 15375,
+      "sha256": "2d72e42a0465a1993d584a62f8c9c967d93f0f7b957cbcaab479b7a4dc4aa69a",
+      "reason": "SSA-MRN 공식 코드(zhouchuanxu/SSA-MRN)에 라이선스가 없어 재배포하지 않음. 2026-12-09 삭제",
+      "source": "SSA-MRN/references/upstream (하위 모듈 a4ca40e) network.py 를 실험용으로 고친 판"
     }
   }
 }
