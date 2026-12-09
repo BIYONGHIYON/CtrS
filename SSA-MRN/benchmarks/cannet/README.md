@@ -111,8 +111,8 @@ CANNet 논문은 PSNR을 보고하지 않아, PSNR은 다른 논문(S2WMamba·Fu
 - 공식 코드: `upstream/`(하위 모듈, 고정 커밋). 저자 가중치 `upstream/weights/cannet_{qb,gf2,wv3}.pth`, SHA-256은 [config.json](config.json)에 있습니다.
 - Kaggle 실행 원본: [provenance/kaggle_cannet_repro.py](provenance/kaggle_cannet_repro.py)(percent 형식, `# %%`가 한 셀). Kaggle 노트북 `ctrs-cannet-author-repro` 버전 1, GPU T4, torch 2.11.0+cu130, 14.6분.
 - 장면별 지표: `results/author_<센서>/metrics.json`(RR·FR, 가중치·데이터 해시), 재현 요약 [results/reproduction.json](results/reproduction.json)(데이터 해시, 3회 반복 값, 논문값), [results/summary.json](results/summary.json).
-- 예측 배열: GitHub Release [`predictions-benchmarks-cannet-author`](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-cannet-author)(공식 test 스크립트 1회차 RR 예측, 센서별 zip).
-- MATLAB 채점: [.github/workflows/matlab-benchmark-author.yml](../../../.github/workflows/matlab-benchmark-author.yml), [results/matlab.json](results/matlab.json).
+- 예측 배열: GitHub Release `predictions-benchmarks-cannet-author`(공식 test 스크립트 1회차 RR 예측, 센서별 zip).
+- MATLAB 채점: .github/workflows/matlab-benchmark-author.yml, [results/matlab.json](results/matlab.json).
 - 보관 파일 해시: [manifest.json](manifest.json), `python SSA-MRN/common/verify.py --benchmark cannet`.
 
 ## 8. 정리와 다음 단계

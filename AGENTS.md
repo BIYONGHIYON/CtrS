@@ -2,6 +2,12 @@
 
 저장소 전체에 적용하는 하나뿐인 규칙 문서입니다. 세부 기준은 링크한 문서를 따릅니다.
 
+## 0. 가중치 보관 (2026-12-10부터, 아래 규칙보다 우선)
+
+- 가중치(`.pt`·`.pth`·`.ckpt`)와 예측 배열(`.npy`·`.npz`)은 Git에 커밋하지 않습니다. `.gitignore`가 막습니다.
+- 보관이 필요한 가중치는 GitHub Release에만 올리고 `manifest.json`에 크기·SHA-256을 적습니다.
+- 2026-12-10 정리 때 이전 실험의 가중치와 예측 Release를 지웠습니다. 남은 것은 [README](README.md)의 안내에 있습니다. 보고서의 `checkpoints/` 경로와 Release 이름은 당시 기록으로 고치지 않습니다.
+
 ## 1. Git·서버
 
 - 작업 전에 브랜치·열린 PR·변경사항을 확인합니다. 다른 채팅과 팀원의 변경·미추적 파일은 건드리지 않습니다.
@@ -114,7 +120,7 @@ SSA-MRN/
 
 - test 전체 장면 평가와 장면별 수치 JSON, 선택한 에폭
 - 학습·validation 곡선과 대조군 비교 그래프, 고정 6장면 이미지
-- `checkpoints/<후보·센서·시드>/best.pt`(Git)와 `latest.pt`·`initial.pt`(GitHub Release)
+- `best.pt`·`latest.pt`·`initial.pt`(GitHub Release만, Git에는 넣지 않음)
 - 학습 당시 소스·설정(`provenance/`)과 경로·크기·SHA-256을 적은 `manifest.json`
 
 ```bash
@@ -131,7 +137,7 @@ python SSA-MRN/common/index.py --check                  # catalog와 실험 표 
 
 1. 서버의 학습·컨트롤러·전송 프로세스와 다른 채팅의 사용 여부를 확인합니다. 실행 중이거나 재개할 실험은 제외합니다.
 2. 코드·보고서·설정·결과가 원격 브랜치에 푸시됐는지 확인합니다. 로컬 커밋만으로는 보관이 아닙니다.
-3. `.pt`·로그처럼 Git이 무시하는 파일은 따로 확인합니다. best는 원격 Git, latest·initial은 Release에 있고 해시가 맞아야 합니다(`verify.py --releases`).
+3. `.pt`·로그처럼 Git이 무시하는 파일은 따로 확인합니다. 가중치는 Release에 있고 해시가 맞아야 합니다(`verify.py --releases`).
 4. 다음 실험이 이전 폴더를 참조하지 않는지 확인한 뒤 정확한 경로로 지우고, 지운 경로·회수 용량·복구 위치를 기록합니다.
 5. 원본 데이터, 공식 하위 모듈, 공용 환경, 팀원 파일, 보관되지 않은 유일한 결과는 지우지 않습니다. `git clean -fdx`를 쓰지 않습니다.
 

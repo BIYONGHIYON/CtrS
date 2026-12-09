@@ -189,7 +189,7 @@ K4는 [3센서 K4/K6 통제 비교](../12_feature_dimension/README.md)의 valida
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [학습 코드](train.py) · [가중치](checkpoints) · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
+[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [학습 코드](train.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
 
 다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 

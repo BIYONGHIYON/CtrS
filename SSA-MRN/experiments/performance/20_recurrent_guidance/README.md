@@ -207,7 +207,7 @@ validation 밴드 평균 PSNR과 전체 MSE에서 유도한 global PSNR은 다�
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
 - [모델](model.py) · [학습·평가 실행기](run.py) · [데이터·배치 준비](prepare.py)
-- [가중치](checkpoints) · [학습·validation·test 기록](results) · [원본 실행 소스](provenance/source_snapshot)
+- 가중치 · [학습·validation·test 기록](results) · [원본 실행 소스](provenance/source_snapshot)
 - [파일 해시](manifest.json) · [공통 가중치 평가 방법](../../../README.md#evaluate)
 
 D0-D6의 best/latest 14개에는 model·Adam·scaler·RNG·epoch cursor·history가 포함돼 있습니다. 가중치 내부 설정과 원본 소스는 변경하지 않았습니다. D2는 학습·validation만 완료됐으며 RR·FR test는 평가하지 않았습니다.

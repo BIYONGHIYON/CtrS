@@ -171,7 +171,7 @@ N0는 초기 LRPAN을 포함한 원본 SSA-MRN K4입니다. N1은 LR MS의 C·H�
 
 [집계 설정](config.json) · [검증·집계 코드](prepare.py) · [통합 숫자](results/summary.json) · [보존 검증](results/retention_verification.json) · [manifest](manifest.json)
 
-실제 학습된 초기·best·latest 가중치12개를 [checkpoints](checkpoints/)에 보관했습니다. 시드42 가중치는 선행33번을 참조합니다. 각 시드의 원본 설정·데이터 해시·고정 장면 선택·소스 snapshot·실행 코드는 [seed43](provenance/seed43/)과 [seed44](provenance/seed44/)에, 전체 장면별 지표와 compact epoch 기록은 [seed43 결과](results/seed43/)와 [seed44 결과](results/seed44/)에 보관했습니다.
+실제 학습된 초기·best·latest 가중치12개를 checkpoints에 보관했습니다. 시드42 가중치는 선행33번을 참조합니다. 각 시드의 원본 설정·데이터 해시·고정 장면 선택·소스 snapshot·실행 코드는 [seed43](provenance/seed43/)과 [seed44](provenance/seed44/)에, 전체 장면별 지표와 compact epoch 기록은 [seed43 결과](results/seed43/)와 [seed44 결과](results/seed44/)에 보관했습니다.
 
 원본 실행 코드의 학습 당시 설정을 유지했습니다. prepare.py는 Python 표준 라이브러리만 사용해 원본 해시·validation best·장면 평균을 검증하고 보고서를 다시 만듭니다. --register를 지정하면 공용 실험 목록5개도 갱신합니다. 학습이나 Git 커밋·푸시는 수행하지 않습니다.
 

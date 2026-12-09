@@ -6,6 +6,15 @@
 
 고해상도 흑백 위성영상 **PAN**과 저해상도 다중분광영상 **MS**를 합쳐 고해상도 MS를 복원하는 팬샤프닝 연구입니다. [SSA-MRN](https://ieeexplore.ieee.org/abstract/document/10902025)을 기반으로 성능을 개선합니다.
 
+> [!NOTE]
+> **저장소 정리 (2026-12-10).** 용량을 줄이려고 실험 가중치(`.pt` 등)와 예측 배열을 Git 기록 전체에서 지우고, Release는 아래 일곱 개만 남겼습니다. 실험 보고서에 적힌 `checkpoints/…` 경로와 Release 이름은 당시 기록이며, 지금은 받을 수 없습니다.
+> **2026-12-10 이전에 clone한 폴더는 지우고 새로 clone하세요.** 예전 clone에서 push하면 지운 기록이 다시 올라옵니다.
+>
+> - 가중치: [`weights-final`](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-final)(SMOC 최종 `CK`, 원본 SSA-MRN 재현 `C0`, 3센서 × 3시드), [`weights-benchmarks-adwm`](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-benchmarks-adwm) · [`-fusionnet-retrain`](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-benchmarks-fusionnet-retrain) · [`-u2net`](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-benchmarks-u2net)(우리가 재학습한 비교 모델)
+> - 결과 비교 사이트 데이터: [`viewer-data`](https://github.com/BIYONGHIYON/CtrS/releases/tag/viewer-data)(현재 배포본 하나)
+> - 문서: [`docs-cs2-v1.1`](https://github.com/BIYONGHIYON/CtrS/releases/tag/docs-cs2-v1.1)(요구분석정의서), [`docs-cs4-v1.1`](https://github.com/BIYONGHIYON/CtrS/releases/tag/docs-cs4-v1.1)(상세설계서)
+> - 논문 제출용으로 정리한 코드와 가중치: [BIYONGHIYON/SMOC](https://github.com/BIYONGHIYON/SMOC)
+
 <a id="decision"></a>
 
 ## 최종 개선 모델

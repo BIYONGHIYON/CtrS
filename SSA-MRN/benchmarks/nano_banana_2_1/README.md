@@ -49,7 +49,7 @@
 | WV3 | [요약](results/WV3/matlab_summary.json) · [장면별](results/WV3/matlab_scenes.json) | [생성](results/WV3/generation.json) · [복원](results/WV3/restore.json) | [검사](results/WV3/checks.json) | [이미지와 수치](results/WV3/images/) |
 | WV2 | [요약](results/WV2/matlab_summary.json) · [장면별](results/WV2/matlab_scenes.json) | [생성](results/WV2/generation.json) · [복원](results/WV2/restore.json) | [검사](results/WV2/checks.json) | [이미지와 수치](results/WV2/images/) |
 
-- [예측·원본 이미지 Release](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-nano_banana_2_1-zeroshot): 네 센서의 `rr.zip`·`raw.zip`을 보관했습니다. 예측 zip의 SHA-256은 각 `restore.json`에 있습니다.
+- 예측·원본 이미지 Release: 네 센서의 `rr.zip`·`raw.zip`을 보관했습니다. 예측 zip의 SHA-256은 각 `restore.json`에 있습니다.
 - 담당 이슈: [QB #209](https://github.com/BIYONGHIYON/CtrS/issues/209) · [GF2 #210](https://github.com/BIYONGHIYON/CtrS/issues/210) · [WV3 #211](https://github.com/BIYONGHIYON/CtrS/issues/211) · [WV2 #212](https://github.com/BIYONGHIYON/CtrS/issues/212).
 
 </details>

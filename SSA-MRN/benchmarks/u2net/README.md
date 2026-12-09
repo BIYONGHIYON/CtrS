@@ -225,9 +225,9 @@ smoke는 별도 폴더의2에폭 점검이며 본 학습의1-360 연속 history�
 <summary><b>재현 자료</b> · 코드·가중치·출처·검증</summary>
 
 - [어댑터](model.py) · [설정](config.json) · [공식 하위 모듈](upstream) · [원본 학습 소스](provenance/retrain_source) · [원본 학습 환경](provenance/original_training_environment.json)
-- [QB best](checkpoints/retrain_QB_s42/best.pt) · [GF2 best](checkpoints/retrain_GF2_s42/best.pt) · 저자 WV3 가중치는 재배포 조건이 확인되지 않아 저장소에 두지 않습니다([설정](config.json)의 `weight_sha256`으로 확인)
+- QB best · GF2 best · 저자 WV3 가중치는 재배포 조건이 확인되지 않아 저장소에 두지 않습니다([설정](config.json)의 `weight_sha256`으로 확인)
 - [재개 latest·초기 initial·원본 실행 자료 Release](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-benchmarks-u2net)
-- [QB·GF2 RR 예측 Release](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-u2net-retrain) · [WV3·WV2 RR 예측 Release](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-u2net-author)
+- QB·GF2 RR 예측 Release · WV3·WV2 RR 예측 Release
 - [실제 MATLAB 실행](https://github.com/BIYONGHIYON/CtrS/actions/runs/45298459042) · [집계](results/summary_smoc.json) · [MATLAB 장면별 원본](results/matlab.json) · [MATLAB−Python 차이](results/matlab)
 - [QB 학습 기록](results/retrain_QB_s42/history.json) · [GF2 학습 기록](results/retrain_GF2_s42/history.json) · [해시 manifest](manifest.json) · [검증](results/verification_smoc.json)
 

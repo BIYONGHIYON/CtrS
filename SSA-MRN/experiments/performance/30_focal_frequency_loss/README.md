@@ -174,7 +174,7 @@ FFL은 각 MS 밴드의 공간 축에 정규 직교 FFT를 적용한 복소수 �
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
 - [실제 설정](config.json), [원본 고정 설정](provenance/experiment.json), [λ 생성 근거](provenance/lambda_catalogue.json), [validation 선택 근거](provenance/final_settings.json)를 보존했습니다.
-- [최종 가중치와 sweep 선택 근거 가중치](checkpoints/), [원본 학습 소스](provenance/code/), [실제 군별 설정](provenance/configs/), [실행 환경](provenance/environment_current.json), [분할·데이터 해시](provenance/data_manifest_full.json)를 연결합니다.
+- 최종 가중치와 sweep 선택 근거 가중치, [원본 학습 소스](provenance/code/), [실제 군별 설정](provenance/configs/), [실행 환경](provenance/environment_current.json), [분할·데이터 해시](provenance/data_manifest_full.json)를 연결합니다.
 - [baseline 전체 장면 지표](results/final/baseline/results.json), [FFL 전체 장면 지표](results/final/ffl/results.json), [장면별 변화](results/paired_scene_deltas.json), [검증 기록](results/audit.json), [파일 해시](manifest.json)를 보존했습니다.
 - best/latest와 두 초기 가중치 등 총 14개 checkpoint의 strict load·64×64 합성 CPU 유한 출력을 확인했습니다. 두 군의 best/latest 모델 tensor가 같지만 latest를 별도로 H5 재평가한 것은 아닙니다. 게시 과정에서 원본 H5 추론을 다시 실행하지 않았습니다.
 - 원본 ZIP의 CRC·모든 manifest 항목 해시, 실제 실행 소스 해시, λ 선택 증거, 100에폭 기록, 공통 초기값·실제 순서, 20장 평균 재계산을 확인했습니다. 보존 해시 확인과 실제 성능 재평가는 별개입니다.

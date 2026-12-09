@@ -118,7 +118,7 @@ PSNR은 공통 평가 코드의 밴드별 평균·peak 2047 정의입니다. GF2
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[가중치](checkpoints) · [학습 실행 코드](run.py) · [평가 원본](results/test_evaluation) · [학습 당시 소스](provenance) · [파일 해시](manifest.json)
+가중치 · [학습 실행 코드](run.py) · [평가 원본](results/test_evaluation) · [학습 당시 소스](provenance) · [파일 해시](manifest.json)
 
 공식 submodule을 초기화하고 아래 명령으로 원본 테스트 H5가 있는 폴더를 지정합니다. 완료 JSON은 덮어쓰지 않고 건너뜁니다. 다시 평가하려면 기존 결과를 보관하고 별도 checkout에서 실행합니다.
 

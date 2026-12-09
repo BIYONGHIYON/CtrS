@@ -148,7 +148,7 @@ WV3·WV2는 저자 가중치만 평가해 학습 곡선이 없습니다.
 
 - 직접 학습 가중치: `checkpoints/retrain_<센서>_seed42/best.pt` (Git), `latest.pt`·`initial.pt` ([Release `weights-benchmarks-adwm`](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-benchmarks-adwm)). 경로와 SHA-256은 `manifest.json`에 있습니다.
 - 저자 WV3 가중치: 공식 하위 모듈 `upstream/weights/BWNET_LAGConv_WV3/model.pth` (SHA-256 `793e5ecc…928e2c`, MIT 저장소에 포함)
-- RR 예측: [`predictions-benchmarks-adwm-retrain`](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-adwm-retrain)(QB·GF2), [`predictions-benchmarks-adwm-author`](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-adwm-author)(WV3·WV2). 자산 SHA-256은 `results/matlab.json`에 있습니다.
+- RR 예측: `predictions-benchmarks-adwm-retrain`(QB·GF2), `predictions-benchmarks-adwm-author`(WV3·WV2). 자산 SHA-256은 `results/matlab.json`에 있습니다.
 - 장면별 지표: `results/<설정>_<센서>/metrics.json`(RR·FR, Python), `results/matlab_scenes_<센서>.json`(MATLAB)
 - 에폭별 학습 기록: `results/history_<센서>_seed42.json`
 - 평가 환경: ctrs-server RTX 3060 Ti, torch 2.7.1+cu128 (FR·이미지·GF2 예측). WV2 이미지는 SMOC 밴드 보정의 장치 문제로 CPU에서 만들었습니다.

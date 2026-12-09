@@ -30,7 +30,7 @@
 
 **실제 평가자:** QB 이병현 · GF2 김윤지 · WV3 김경찬 · WV2 송준현입니다. QB·GF2는 API, WV3는 웹 화면으로 생성했고, WV2는 고정 설정·프롬프트 사용을 확인받은 제공 원본을 평가했습니다. 생성 경로와 확인 범위는 센서별 `generation.json`에 있습니다.
 
-- **입력:** 모두 Release [`genimage-inputs`](https://github.com/BIYONGHIYON/CtrS/releases/tag/genimage-inputs)의 같은 입력을 씁니다. 1번 이미지는 데이터셋 LMS의 RGB 밴드, 2번 이미지는 PAN이며 둘 다 1024×1024 PNG입니다. 정답은 입력을 만들 때도 밝기 범위를 정할 때도 쓰지 않습니다.
+- **입력:** 모두 Release `genimage-inputs`의 같은 입력을 씁니다. 1번 이미지는 데이터셋 LMS의 RGB 밴드, 2번 이미지는 PAN이며 둘 다 1024×1024 PNG입니다. 정답은 입력을 만들 때도 밝기 범위를 정할 때도 쓰지 않습니다.
 - **생성:** QB·GF2의 API 생성에는 `common/genimage_io.py generate`를 썼고, 웹 화면으로 만든 센서의 실제 경로도 생성 기록에 적었습니다. 프롬프트와 설정은 고정했습니다. API를 실행할 때는 키를 `BAZE_API_KEY` 환경변수로 넘기고 `--estimate-only`로 비용을 확인한 뒤 `--max-credits` 한도 안에서 생성하며 시도 기록을 남깁니다.
 - **되돌리기와 채점:** 받은 이미지는 `common/genimage_io.py restore`로 256×256 DN `.mat`과 zip으로 바꿉니다. 이 모델들은 RGB 3장만 출력하므로 `matlab-benchmark-author.yml`의 `bands: rgb`로 정답의 RGB 밴드에서만 채점합니다. 4·8밴드 전체 수치와 섞지 않으며 루트 README 비교 표에는 넣지 않습니다. [결과 비교 사이트](https://biyonghiyon.github.io/CtrS/)에서는 SMOC와 같은 RGB 3밴드로 계산해 비교합니다.
 - **[변환 한계 대조군](genimage_identity/README.md):** 1번 이미지를 모델 없이 그대로 되돌린 결과입니다. RGB 3밴드 실제 MATLAB PSNR은 QB 29.216, GF2 37.953, WV3 29.225, WV2 27.695 dB이고, 생성형 모델은 이 값을 넘어야 PAN의 세부를 넣었다고 볼 수 있습니다.

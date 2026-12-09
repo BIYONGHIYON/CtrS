@@ -122,7 +122,7 @@ FR에는 고해상도 정답이 없습니다.
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-- 가중치: [E0](checkpoints/E0_QB_seed42) · [E1](checkpoints/E1_QB_seed42)
+- 가중치: E0 · E1
 - 장면별 지표: [E0](results/E0) · [E1](results/E1)
 - 학습 당시 소스: [코드](provenance/code) · [실행 셀](provenance/executed_cell.py)
 - 후보별 설정: [E0](provenance/E0_config.json) · [E1](provenance/E1_config.json)

@@ -4,6 +4,9 @@
 
 배포 주소: **[CtrS Viewer 열기](https://biyonghiyon.github.io/CtrS/)** (이 저장소의 GitHub Pages 루트, 배포 워크플로 [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)). 같은 사이트의 `/portfolio/<GitHub ID>/`에는 팀원별 소개 페이지([`portfolio/`](../../portfolio/README.md))가 있고, 이 사이트에서 그쪽으로 가는 링크는 두지 않습니다.
 
+> [!NOTE]
+> **2026-12-10 저장소 정리 이후:** 사이트는 Release `viewer-data`의 현재 묶음으로 계속 배포되고, 화면(`index.html`·`app.js`)과 표시 문구(`registry.json`)는 그대로 고칠 수 있습니다. 비교 모델 예측 Release를 지웠으므로 `export.py`로 데이터를 새로 만들거나 모델을 추가할 수는 없습니다(새로 만들면 비교 모델이 빠집니다). SMOC와 원본 SSA-MRN 가중치는 `gh release download weights-final -R BIYONGHIYON/CtrS -D SSA-MRN/weights/final`로 받습니다.
+
 ## 실행
 
 ```bash

@@ -216,7 +216,7 @@ QB 전체 train 17,139·validation 1,905 패치, K4, seed45, 50에포크, Adam l
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[모델](model.py) · [실행·재개](run.py) · [준비](prepare.py) · [점검](verify.py) · [원본 best/latest](checkpoints) · [평가 원본](results/evaluation/metrics.json) · [validation 순위](results/ranking.json) · [실제 학습 소스](provenance/source_snapshot) · [파일 해시](manifest.json)
+[모델](model.py) · [실행·재개](run.py) · [준비](prepare.py) · [점검](verify.py) · 원본 best/latest · [평가 원본](results/evaluation/metrics.json) · [validation 순위](results/ranking.json) · [실제 학습 소스](provenance/source_snapshot) · [파일 해시](manifest.json)
 
 공통 평가 도구는 22번 원본 가중치 strict load를 지원합니다. 학습 당시 source snapshot과 체크포인트 내부 설정은 변경하지 않았습니다. 전체 전송 파일의 크기·SHA-256과 ZIP 해시를 대조했습니다. 큰 캐시·예측 배열·상세 로그는 포함하지 않았습니다.
 

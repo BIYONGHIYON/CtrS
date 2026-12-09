@@ -146,7 +146,7 @@ seed 42의 실제 150에폭 기록입니다. C0·C2는 43번 기록입니다. �
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[모델](model.py) · [학습](train.py) · [실행 관리](run.py) · [판정 평가](evaluate.py) · [설정과 사전 판정](config.json) · [실행 당시 설정](provenance/runtime_config.json) · [사전 검사](provenance/preflight/checks.json) · [동시 실행 측정](provenance/preflight/optimization.json) · [v2.2 평가 결과](results/v22_s42.json) · [학습 기록](results/WF_QB_s42/history.json) · [RR](results/WF_QB_s42/evaluation/RR.json) · [FR](results/WF_QB_s42/evaluation/FR.json) · [가중치(initial·best·latest)](checkpoints/WF_QB_s42) · [manifest](manifest.json)
+[모델](model.py) · [학습](train.py) · [실행 관리](run.py) · [판정 평가](evaluate.py) · [설정과 사전 판정](config.json) · [실행 당시 설정](provenance/runtime_config.json) · [사전 검사](provenance/preflight/checks.json) · [동시 실행 측정](provenance/preflight/optimization.json) · [v2.2 평가 결과](results/v22_s42.json) · [학습 기록](results/WF_QB_s42/history.json) · [RR](results/WF_QB_s42/evaluation/RR.json) · [FR](results/WF_QB_s42/evaluation/FR.json) · 가중치(initial·best·latest) · [manifest](manifest.json)
 
 - **사전 검사:** 서버에서 F1·WF의 core 초기값이 43번 C0·C2의 기록된 초기 해시와 seed 42·43·44 모두 같았습니다. 학습 전 출력이 C0·C2와 정확히 같았고, 보정 경로는 28번 G5와 오차 0이었습니다. 4개 군 모두 AMP 2회 갱신·재개 검사를 통과했습니다.
 - **첫 사전 검사 시도:** 첫 시도는 G5 참조 모듈의 메모리 배치(channels_last)를 맞추지 않아 6e-8 차이로 멈췄습니다([기록](provenance/preflight/failure_preflight.json)). 배치를 맞춘 뒤 차이 0으로 통과했고, 학습은 그 뒤 시작했습니다.

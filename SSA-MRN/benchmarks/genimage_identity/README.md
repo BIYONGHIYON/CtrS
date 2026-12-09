@@ -45,8 +45,8 @@
 <details>
 <summary>방법</summary>
 
-- 입력 묶음: `python SSA-MRN/common/genimage_io.py inputs` → Release [`genimage-inputs`](https://github.com/BIYONGHIYON/CtrS/releases/tag/genimage-inputs)(`genimage_inputs_<SENSOR>.zip`, 장면별 1024×1024 PNG 두 장과 `meta.json`). 1번 이미지는 LMS의 RGB 밴드를 밴드별 0.1-99.9% 범위로 8bit 변환해 bicubic 4배 확대했고, 2번 이미지는 PAN을 같은 방식으로 변환했습니다. 정답은 쓰지 않았습니다. 같은 데이터로 다시 만들면 같은 SHA-256이 나옵니다.
-- 대조군: `python SSA-MRN/common/genimage_io.py identity` — 1번 이미지를 그대로 `restore`(4×4 면적 평균, 1번 이미지 범위의 역변환)에 넣어 `output_mulExm_<i>.mat`(키 `sr`, DN, 256×256×3)을 만들었습니다. Release [`predictions-benchmarks-genimage_identity-zeroshot`](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-genimage_identity-zeroshot).
+- 입력 묶음: `python SSA-MRN/common/genimage_io.py inputs` → Release `genimage-inputs`(`genimage_inputs_<SENSOR>.zip`, 장면별 1024×1024 PNG 두 장과 `meta.json`). 1번 이미지는 LMS의 RGB 밴드를 밴드별 0.1-99.9% 범위로 8bit 변환해 bicubic 4배 확대했고, 2번 이미지는 PAN을 같은 방식으로 변환했습니다. 정답은 쓰지 않았습니다. 같은 데이터로 다시 만들면 같은 SHA-256이 나옵니다.
+- 대조군: `python SSA-MRN/common/genimage_io.py identity` — 1번 이미지를 그대로 `restore`(4×4 면적 평균, 1번 이미지 범위의 역변환)에 넣어 `output_mulExm_<i>.mat`(키 `sr`, DN, 256×256×3)을 만들었습니다. Release `predictions-benchmarks-genimage_identity-zeroshot`.
 - 채점: `matlab-benchmark-author.yml`(model `genimage_identity`, setting `zeroshot`, bands `rgb`), MATLAB R2025b, DLPan-Toolbox `a34f884`, 자르기·클리핑 없음.
 - 정답 없는 지표: `python SSA-MRN/common/genimage_io.py checks --sensor <SENSOR> --predictions <rr zip>`
 

@@ -157,7 +157,7 @@ P0는 수치·그래프 대조군으로 남겼으며 동일한5장면의 원본 
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[실행 진입점](run.py) · [학습 없는 검사](prepare.py) · [현행 설정](config.json) · [학습 당시 원본 설정](provenance/config.json) · [실제 소스](provenance/source) · [가중치](checkpoints) · [선택 장면](provenance/selection.json) · [데이터 manifest](provenance/data_manifest.json) · [검증](results/verification.json) · [보존 해시](manifest.json)
+[실행 진입점](run.py) · [학습 없는 검사](prepare.py) · [현행 설정](config.json) · [학습 당시 원본 설정](provenance/config.json) · [실제 소스](provenance/source) · 가중치 · [선택 장면](provenance/selection.json) · [데이터 manifest](provenance/data_manifest.json) · [검증](results/verification.json) · [보존 해시](manifest.json)
 
 [P0 전체 지표](results/P0/results/metrics.json) · [P1 전체 지표](results/P1/results/metrics.json) · [P0 이력](results/P0/history.json) · [P1 이력](results/P1/history.json) · [장면별 차이](results/paired_scene_deltas.json)
 

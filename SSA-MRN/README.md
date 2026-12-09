@@ -2,6 +2,9 @@
 
 [연구 소개](../README.md) · [성능 개선 실험 표](experiments/performance/README.md) · [판정 기준](docs/judgement_criteria.md) · [작업 규칙](../AGENTS.md)
 
+> [!NOTE]
+> 2026-12-10 저장소 정리로 실험 가중치와 예측 Release를 지웠습니다. 남은 가중치와 Release는 [연구 소개](../README.md)의 안내를 보세요.
+
 ## 문서 찾기
 
 | 찾는 것 | 위치 |

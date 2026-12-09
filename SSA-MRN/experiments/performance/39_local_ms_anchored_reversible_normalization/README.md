@@ -221,7 +221,7 @@ flowchart LR
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
 - [실제 조건·예시 선택](config.json), [원본 프로토콜](provenance/experiment.json), [군별 설정](provenance/configs/), [환경](provenance/environment_contract.json), [데이터 분할·해시](provenance/data_contract.json)를 보존했습니다.
-- [원본 초기·best/latest 가중치15개](checkpoints/), [학습 당시 원본 소스](provenance/code/), [원본 ZIP 해시](provenance/archive.json), [현재 파일 manifest](manifest.json)를 보존했습니다. checkpoint 내부 설정은 수정하지 않았습니다.
+- 원본 초기·best/latest 가중치15개, [학습 당시 원본 소스](provenance/code/), [원본 ZIP 해시](provenance/archive.json), [현재 파일 manifest](manifest.json)를 보존했습니다. checkpoint 내부 설정은 수정하지 않았습니다.
 - [전체 결과](results/), [분석·검증 근거](results/analysis.json), [원본 파일 대응](results/source_artifact_map.json)를 연결합니다. 완료된 상세 로그·smoke 가중치는 게시하지 않습니다.
 - 원본 ZIP CRC·모든 manifest 항목·실행 소스 해시·3 seed 공통 초기값·실제 배치 순서·전체 데이터 사용·epoch0 포함 best 선택·평가된 가중치 해시·20장 평균을 확인했습니다. 초기3개와 best/latest12개 strict load 및12개 합성 CPU 유한 출력을 확인했습니다. 이전 train export의 가중치·이력·이미 평가된 결과도 그대로임을 확인했습니다. 원본 비공개 H5 성능 재평가는 수행하지 않았습니다.
 

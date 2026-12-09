@@ -195,7 +195,7 @@ WV2 RR test 고정 6장면(0-based 0·1·3·7·14·17, seed 42)에서 C2와 C2MS
 - 코드: [설정·사전 판정](config.json), [모델](model.py), [센서 연산](prepare.py)(54번 그대로 사용), [학습](train.py), [실행 제어](run.py), [평가](evaluate.py)
 - 학습 당시 소스·설정: [provenance/code](provenance/code/). 판정을 낸 평가 코드는 `provenance/code/evaluate.py`이고(해시가 `evaluation_v2_3.json`의 기록과 같음), 현재 `evaluate.py`는 이후 그래프 제목만 줄인 판입니다.
 - 실행 기록: [provenance/run_records](provenance/run_records/)(실행 설정, 데이터 해시, 환경, 사전 점검·벤치마크, 큐 상태)
-- 가중치: [checkpoints](checkpoints/)의 `C2_WV3_s<시드>/best.pt`. 재개용 `latest.pt`와 초기 `initial.pt`는 Release `weights-experiments-performance-55`에 있고 manifest의 `release_assets`에 해시가 있습니다. C0·C2MS 가중치는 [54번](../54_multi_sensor_scale_mixed_training/checkpoints/)에 있습니다.
+- 가중치: checkpoints의 `C2_WV3_s<시드>/best.pt`. 재개용 `latest.pt`와 초기 `initial.pt`는 Release `weights-experiments-performance-55`에 있고 manifest의 `release_assets`에 해시가 있습니다. C0·C2MS 가중치는 54번에 있습니다.
 - 결과: [v2.3 판정·장면별 수치·선명도·색 분석](results/evaluation_v2_3.json), 실행별 학습 기록·기본 평가([results](results/)의 `C2_WV3_s<시드>/`), [파일 manifest](manifest.json)
 
 ```bash

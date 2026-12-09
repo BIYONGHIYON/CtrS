@@ -99,7 +99,7 @@ ARConv는 CVPR 2025에서 발표된 팬샤프닝 모델로, 저자가 QB·GF2·W
 
 네 데이터셋의 RR test 고정 6장면(0·1·3·7·14·17)입니다. 원본 크기 비교는 LR MS · PAN · C2MS-SP(seed 42) · ARConv · 정답과 같은 색 척도의 두 오차 지도이고, 확대 비교는 C2MS-SP 오차에서 ARConv 오차를 뺀 값이 가장 큰 64×64 영역을 4배 확대한 것입니다. 확대 영역은 ARConv에 유리하게 고른 것이므로 아래 장면 PSNR(C2MS-SP / ARConv, dB)을 함께 봅니다. WV2는 두 모델 모두 WV3 가중치를 적용한 전이이고, C2MS-SP에는 성능 82번 밴드별 센서 보정이 붙어 있습니다.
 
-ARConv 예측은 가중치를 다시 실행하지 않고 [예측 Release](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-arconv-author)의 zip(SHA-256은 [manifest](manifest.json))에서 읽었습니다(`python SSA-MRN/common/benchmark_evaluate.py --model arconv --setting author --sensor <센서> --figures --release`). 장면별 수치는 `results/images/author_<센서>/result_images.json`에 있습니다.
+ARConv 예측은 가중치를 다시 실행하지 않고 예측 Release의 zip(SHA-256은 [manifest](manifest.json))에서 읽었습니다(`python SSA-MRN/common/benchmark_evaluate.py --model arconv --setting author --sensor <센서> --figures --release`). 장면별 수치는 `results/images/author_<센서>/result_images.json`에 있습니다.
 
 | 데이터셋 | 장면 0 | 장면 1 | 장면 3 | 장면 7 | 장면 14 | 장면 17 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -272,7 +272,7 @@ ARConv 예측은 가중치를 다시 실행하지 않고 [예측 Release](https:
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 환경</summary>
 
 - [MATLAB 상세 결과](results/matlab.json), [FR 장면별 값](results/summary.json), [입력·가중치 해시](provenance/metadata.json).
-- [RR 예측 Release](https://github.com/BIYONGHIYON/CtrS/releases/tag/predictions-benchmarks-arconv-author), [MATLAB 실행 기록](https://github.com/BIYONGHIYON/CtrS/actions/runs/44121444016).
+- RR 예측 Release, [MATLAB 실행 기록](https://github.com/BIYONGHIYON/CtrS/actions/runs/44121444016).
 - GF2 실제 RR 장면 0·1·2를 CPU에서 저자 정규화와 어댑터 정규화로 비교했습니다. 평균 절대 출력 차이 0.000036–0.000048 DN, 최대 차이 0.002167 DN, 전체 화소 PSNR 최대 차이 0.000005 dB입니다. 전체 20장 재실행이나 원래 GPU 출력과 배열 대조를 대신하지는 않습니다.
 - 저자 가중치는 가중치 자체의 재배포 조건이 확인되지 않아 저장소와 Release에 두지 않습니다. 원 배포처 주소와 세 체크포인트의 SHA-256은 [config.json](config.json)에 있습니다. [추론 실행기](run_author.py)는 노트북의 계산 과정을 재구성했으며 GF2 장면 0에서 CPU 직접 추론과 PSNR이 일치했습니다.
 - 원본 코드 저장소는 GPL-3.0입니다. 가중치에 별도로 적용되는 조건은 명시적으로 확인되지 않았습니다.

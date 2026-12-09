@@ -187,7 +187,7 @@ flowchart LR
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[현행 모델](model.py) · [실제 학습·평가 실행기](train.py) · [2슬롯 제어기](run.py) · [설정](config.json) · [검증·보고서 재생성](prepare.py) · [요약](results/summary.json) · [시드·장면 차이](results/paired_scene_deltas.json) · [보관 검증](results/verification.json) · [가중치](checkpoints) · [원본 source snapshots](provenance/source_snapshots) · [원본 실행 설정](provenance/runtime_config.json) · [초기 학습 설정](provenance/initial_runtime_config.json) · [데이터·캐시 해시](provenance/data_manifest.json) · [서버 export manifest](provenance/server_export_manifest.json) · [완료 기록](provenance/all_complete.json) · [최종 보존 manifest](manifest.json)
+[현행 모델](model.py) · [실제 학습·평가 실행기](train.py) · [2슬롯 제어기](run.py) · [설정](config.json) · [검증·보고서 재생성](prepare.py) · [요약](results/summary.json) · [시드·장면 차이](results/paired_scene_deltas.json) · [보관 검증](results/verification.json) · 가중치 · [원본 source snapshots](provenance/source_snapshots) · [원본 실행 설정](provenance/runtime_config.json) · [초기 학습 설정](provenance/initial_runtime_config.json) · [데이터·캐시 해시](provenance/data_manifest.json) · [서버 export manifest](provenance/server_export_manifest.json) · [완료 기록](provenance/all_complete.json) · [최종 보존 manifest](manifest.json)
 
 원본 initial·best·latest36개와 로그 수정 전 두 군의 best·latest4개, 총40개 체크포인트를 바이트 그대로 보존했습니다. 첫 에폭 initial 두 개는 최종 보관 initial과 바이트가 같아 중복 저장하지 않았습니다. 원본 export220개 파일의 해시를 확인했고40개 strict load·CPU FP32 합성 유한 추론,12개 latest의 optimizer step·내부 best 상태와 실제 best 일치를 검증했습니다. 전체150에폭의 샘플 순서와 validation 최소 선택,24개 전체20장 지표 평균과 평가 가중치 해시,60개 고정 이미지도 확인했습니다. 이는 원본 H5의 새로운 전체 재추론이나 장시간 CUDA 강제 종료 복구 시험과 다릅니다. 데이터·공유 정규화 캐시·대량 예측 배열은 Git에 추가하지 않았습니다.
 

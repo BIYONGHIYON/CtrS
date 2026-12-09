@@ -211,7 +211,7 @@ validation/test에는 **증강·역변환·추론 평균**을 적용하지 않�
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
 - [조건·예시 선택](config.json), [원본 프로토콜](provenance/experiment.json), [군별 설정](provenance/configs/), [환경](provenance/environment_contract.json), [데이터 해시](provenance/data_contract.json)를 보존했습니다.
-- [초기·best/latest15개 가중치](checkpoints/), [실제 학습 소스](provenance/code/), [원본 ZIP 해시](provenance/archive.json), [파일 manifest](manifest.json)를 보존했습니다. 원본 소스와 checkpoint 내부 설정은 변경하지 않았습니다.
+- 초기·best/latest15개 가중치, [실제 학습 소스](provenance/code/), [원본 ZIP 해시](provenance/archive.json), [파일 manifest](manifest.json)를 보존했습니다. 원본 소스와 checkpoint 내부 설정은 변경하지 않았습니다.
 - [전체 결과](results/), [검증·분석](results/analysis.json), [epoch별 증강 적용 확인](results/augmentation_verification.json), [원본 파일 대응](results/source_artifact_map.json)을 연결합니다. 상세 로그·smoke 가중치·예측 배열은 게시하지 않습니다.
 - ZIP CRC·334개 원본 artifact 해시·실제 소스·3 seed 초기 가중치·실제 샘플/증강 계획·고정 증강 범위·원본 test 입력·epoch0 포함 validation best 선택·평가 가중치와 결과 해시·전체20장 평균을 검증했습니다. 초기3개와 best/latest12개 strict load 및12개 합성 CPU 유한 출력을 확인했습니다. 게시 과정의 원본 비공개 H5 재추론과 추가 학습은 수행하지 않았습니다.
 

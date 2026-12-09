@@ -107,7 +107,7 @@ LR MS 전체 C·H·W에서 샘플별 모집단 평균 μ와 표준편차 σ를 �
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[단일 셀 실행기](run.py) · [보관 검증·집계](prepare.py) · [보관 설정](config.json) · [학습 당시 설정](provenance/config.json) · [원본 실행 셀](provenance/run_cell.py) · [원본 소스](provenance/source/) · [가중치12개](checkpoints/) · [데이터 manifest](provenance/data_manifest.json) · [예시 선택](provenance/selection.json) · [원본 보존 대응](provenance/retained_files.json) · [보존 검증](results/retention_verification.json) · [manifest](manifest.json)
+[단일 셀 실행기](run.py) · [보관 검증·집계](prepare.py) · [보관 설정](config.json) · [학습 당시 설정](provenance/config.json) · [원본 실행 셀](provenance/run_cell.py) · [원본 소스](provenance/source/) · 가중치12개 · [데이터 manifest](provenance/data_manifest.json) · [예시 선택](provenance/selection.json) · [원본 보존 대응](provenance/retained_files.json) · [보존 검증](results/retention_verification.json) · [manifest](manifest.json)
 
 각 군의 실제 initial·best·latest를 원본 바이트 그대로 보존했습니다. latest에는 optimizer·AMP scaler·Python/NumPy/Torch CPU/CUDA RNG·배치 generator·현재 순서·다음 batch·누적 손실·history·best_model이 포함된다는 실행 기록을 보존했습니다. 원본 소스·설정·compact epoch 기록과 원본 학습 곡선을 함께 보관합니다.
 

@@ -188,7 +188,7 @@ QB RR test 고정 6장면(seed 42)에서 현재 기준 C2MS(53번)와 분광 손
 
 - 코드: [설정·사전 판정](config.json), [모델](model.py), [센서 연산](prepare.py)(54번 그대로 사용), [학습](train.py)(54번 학습 틀에 EMA·군별 에폭·분광 손실 추가), [실행 제어](run.py), [평가](evaluate.py)
 - 학습·평가 당시 소스·설정: [provenance/code](provenance/code/)(현재 파일과 같음), 실행 기록: [provenance/run_records](provenance/run_records/)
-- 가중치: [checkpoints](checkpoints/)의 `C2MS_QB_s42/`·`C2MS_SAM_QB_s42/`에 `best.pt`(일반)와 `best_ema.pt`(EMA). 재개용 `latest.pt`와 초기 `initial.pt`는 Release `weights-experiments-performance-57`에 있습니다. 중단한 300에폭 실행은 가중치를 보관하지 않고 기록만 [results/C2MS_L300_QB_s42_stopped](results/C2MS_L300_QB_s42_stopped/)에 남겼습니다.
+- 가중치: checkpoints의 `C2MS_QB_s42/`·`C2MS_SAM_QB_s42/`에 `best.pt`(일반)와 `best_ema.pt`(EMA). 재개용 `latest.pt`와 초기 `initial.pt`는 Release `weights-experiments-performance-57`에 있습니다. 중단한 300에폭 실행은 가중치를 보관하지 않고 기록만 [results/C2MS_L300_QB_s42_stopped](results/C2MS_L300_QB_s42_stopped/)에 남겼습니다.
 - 결과: [v2.3 판정·장면별 수치](results/evaluation_v2_3.json), 실행별 학습 기록·기본 평가([results](results/)), [파일 manifest](manifest.json)
 
 ```bash

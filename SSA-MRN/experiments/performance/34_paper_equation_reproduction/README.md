@@ -134,7 +134,7 @@ flowchart LR
 
 [현행 모델](model.py) · [실행](run.py) · [학습 없는 검사](prepare.py) · [학습](train.py) · [보존 best 재평가](evaluate.py) · [현행 설정](config.json)
 
-[실제 학습 소스·설정](provenance/training_source) · [계획·환경·데이터 해시](provenance/plan.json) · [실제 지표·미리보기 코드](provenance/evaluation_source) · [논문 대응](provenance/paper_mapping.json) · [best/latest](checkpoints/PAPER_QB_s42) · [100에폭 기록](results/history.json) · [best 선택](results/selection.json) · [RR20](results/RR.json) · [FR20](results/FR.json) · [비교 수치](results/comparison.json) · [검증](results/checkpoint_verification.json) · [manifest](manifest.json)
+[실제 학습 소스·설정](provenance/training_source) · [계획·환경·데이터 해시](provenance/plan.json) · [실제 지표·미리보기 코드](provenance/evaluation_source) · [논문 대응](provenance/paper_mapping.json) · best/latest · [100에폭 기록](results/history.json) · [best 선택](results/selection.json) · [RR20](results/RR.json) · [FR20](results/FR.json) · [비교 수치](results/comparison.json) · [검증](results/checkpoint_verification.json) · [manifest](manifest.json)
 
 원본 export ZIP의 CRC·크기·SHA-256, 학습 소스·설정6개 해시, best/latest strict load·CPU 유한 출력, best 선택과20장 평균을 확인했습니다. 과거 A0는 [참조 기록](provenance/reference_A0)에 결과만 보존했으며 원본 가중치를 중복하지 않았습니다.
 

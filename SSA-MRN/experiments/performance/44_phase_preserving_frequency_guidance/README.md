@@ -165,7 +165,7 @@ flowchart LR
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[모델](model.py) · [실제 학습·평가 실행기](train.py) · [2슬롯 제어기](run.py) · [설정](config.json) · [검증·그래프 재생성](prepare.py) · [요약](results/summary.json) · [장면별 차이](results/paired_scene_deltas.json) · [검증 결과](results/verification.json) · [원본 가중치](checkpoints) · [실제 서버 소스](provenance/training_source) · [원본 실행 설정](provenance/runtime_config.json) · [데이터 manifest](provenance/data_manifest.json) · [서버 export manifest](provenance/server_export_manifest.json) · [보존 manifest](manifest.json)
+[모델](model.py) · [실제 학습·평가 실행기](train.py) · [2슬롯 제어기](run.py) · [설정](config.json) · [검증·그래프 재생성](prepare.py) · [요약](results/summary.json) · [장면별 차이](results/paired_scene_deltas.json) · [검증 결과](results/verification.json) · 원본 가중치 · [실제 서버 소스](provenance/training_source) · [원본 실행 설정](provenance/runtime_config.json) · [데이터 manifest](provenance/data_manifest.json) · [서버 export manifest](provenance/server_export_manifest.json) · [보존 manifest](manifest.json)
 
 네 군의 initial·best·latest 총12개 checkpoint를 원본 바이트 그대로 보존했습니다. 서버 export76개 파일의 해시,12개 strict load·CPU FP32 합성 유한 추론, optimizer step53,600회, latest의 best 상태와 실제 best,100개 epoch 샘플 순서와 validation 최소 선택,8개 평가 JSON의 전체20장 집계·가중치 해시,20개 고정 이미지 존재를 검증했습니다. 새 H5 전체 추론이나 MATLAB 수치 정합을 다시 수행한 검증은 아닙니다.
 

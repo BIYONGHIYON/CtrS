@@ -197,7 +197,7 @@ test 미사용 기록과 선택 근거 이력의 해시가 일치합니다. 10ep
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[원본 고정 조건](provenance/experiment.json) · [β 선택 기록](provenance/final_settings.json) · [데이터 기록](provenance/data_manifest_full.json) · [환경](provenance/environment_current.json) · [고정 장면](provenance/selection_scenes.json) · [원본 소스](provenance/code) · [가중치](checkpoints) · [파일 검증](manifest.json)
+[원본 고정 조건](provenance/experiment.json) · [β 선택 기록](provenance/final_settings.json) · [데이터 기록](provenance/data_manifest_full.json) · [환경](provenance/environment_current.json) · [고정 장면](provenance/selection_scenes.json) · [원본 소스](provenance/code) · 가중치 · [파일 검증](manifest.json)
 
 [baseline 전체 결과](results/baseline/results.json) · [EMA 전체 결과](results/ema/results.json) · [비교 CSV](results/comparison.csv) · [장면별 변화](results/paired_scene_deltas.json) · [시간 기록](results/timing_summary.json) · [검증 기록](results/audit.json)
 

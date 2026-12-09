@@ -187,7 +187,7 @@ g는 모든 특징 채널에 공통인 1채널 지도입니다. 게이트 마지
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
 - [실제 조건](config.json), [원본 고정 프로토콜](provenance/experiment.json), [실행 환경](provenance/environment_contract.json), [데이터 분할과 해시](provenance/data_contract.json), [실제 군별 설정](provenance/configs/)을 보존했습니다.
-- [공통 초기·실제 best/latest 가중치](checkpoints/), [학습 당시 원본 소스](provenance/code/), [파일별 보존 해시](manifest.json), [원본 ZIP 해시](provenance/archive.json)를 연결합니다. 원본 checkpoint 내부 설정은 변경하지 않았습니다.
+- 공통 초기·실제 best/latest 가중치, [학습 당시 원본 소스](provenance/code/), [파일별 보존 해시](manifest.json), [원본 ZIP 해시](provenance/archive.json)를 연결합니다. 원본 checkpoint 내부 설정은 변경하지 않았습니다.
 - [전체 결과·이력·장면별 숫자](results/), [비교 검증](results/pair_checks.json), [분석 근거](results/analysis.json), [원본 파일 대응](results/source_artifact_map.json)을 보존했습니다. 완료된 상세 로그와 smoke 가중치는 게시하지 않습니다.
 - 원본 ZIP CRC·모든 182개 manifest 항목·실제 실행 소스 해시·공통 초기 파라미터·epoch 순서·best/latest 평가 증거·20장 평균 재계산을 확인했습니다. 초기 1개와 best/latest 4개를 strict load하고 합성 CPU 입력의 유한 출력을 확인했습니다. 원본 비공개 H5의 성능 재평가는 하지 않았습니다. 해시 검증과 성능 재평가는 별개입니다.
 

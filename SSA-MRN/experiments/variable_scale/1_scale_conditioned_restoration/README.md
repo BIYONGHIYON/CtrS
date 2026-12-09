@@ -241,7 +241,7 @@ CUDA strict deterministic과 native bilinear backward의 충돌은 native forwar
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-원본 best/latest 12개를 [checkpoints](checkpoints)에 보존했습니다. checkpoint 내부 설정을 바꾸지 않았고 큰 원본 파일은 Git LFS로 추적합니다. clone 시 Git LFS를 설치하고 `git lfs pull`로 원본을 받습니다. 배율별 전체 샘플 숫자는 각 모델의 `results/<모델>/rr_metrics.json`, 실측 compact 기록은 `compact_history.json`에 있습니다. 복구에 필요한 전체 학습 상태는 원본latest에 그대로 남아 있습니다.
+원본 best/latest 12개를 checkpoints에 보존했습니다. checkpoint 내부 설정을 바꾸지 않았고 큰 원본 파일은 Git LFS로 추적합니다. clone 시 Git LFS를 설치하고 `git lfs pull`로 원본을 받습니다. 배율별 전체 샘플 숫자는 각 모델의 `results/<모델>/rr_metrics.json`, 실측 compact 기록은 `compact_history.json`에 있습니다. 복구에 필요한 전체 학습 상태는 원본latest에 그대로 남아 있습니다.
 
 [실제 설정](config.json) · [예시 선택](provenance/selection.json) · [원본 소스](provenance/runtime/variable_scale) · [소스·데이터 식별](provenance/suite_identity.json) · [다운로드 검증](results/download_verification.json) · [현재 파일 manifest](manifest.json)
 

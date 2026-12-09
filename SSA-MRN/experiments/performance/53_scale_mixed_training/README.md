@@ -254,7 +254,7 @@ FR은 512×512 출력의 가운데 128×128을 3배, RR2는 64×64 전체를 6�
 
 - 코드: [설정·사전 판정](config.json), [모델](model.py), [거친 쌍 생성](prepare.py), [학습](train.py), [실행 제어](run.py), [평가](evaluate.py), [결과 이미지 도구](../../../common/result_images.py)
 - 원본 소스(작업 당시 그대로): [provenance/code](provenance/code/), 실행 기록: [seed 42 C2MS·F1MS](provenance/run_records/)와 [seed 43·44 C2MS](provenance/run_records_s43_s44/)(데이터 해시, 환경, 사전 점검, 큐 상태, 실행 설정)
-- 가중치: C2MS [seed 42](checkpoints/C2MS_QB_s42/)·[43](checkpoints/C2MS_QB_s43/)·[44](checkpoints/C2MS_QB_s44/)와 [F1MS](checkpoints/F1MS_QB_s42/)의 `initial.pt`·`best.pt`·`latest.pt`
+- 가중치: C2MS seed 42·43·44와 F1MS의 `initial.pt`·`best.pt`·`latest.pt`
 - 결과: [v2.3 판정·장면별 수치](results/evaluation_v2_3.json), 학습 기록·기본 평가 C2MS [seed 42](results/C2MS_QB_s42/)·[43](results/C2MS_QB_s43/)·[44](results/C2MS_QB_s44/), [F1MS](results/F1MS_QB_s42/), [TTA](results/tta8.json), [파일 manifest](manifest.json)
 - 현재 `prepare.py`·`train.py`·`run.py`는 원본에서 `coarse.py`를 `prepare.py`로 바꾼 import만 다릅니다. 같은 입력에서 `prepare.py`와 보존한 `coarse.py`의 출력 차이는 0이었고, 모든 가중치는 현재 `model.py`로 strict load한 뒤 평가했습니다. seed 43·44는 이 현재 코드로 학습했습니다.
 

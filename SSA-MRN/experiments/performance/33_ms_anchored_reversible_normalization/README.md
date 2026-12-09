@@ -158,7 +158,7 @@ N0는 수치·그래프 대조군으로 유지하며 같은5장면의 원본 패
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[단일 셀 실행기](run.py) · [학습 없는 검사](prepare.py) · [현행 설정](config.json) · [학습 당시 원본 설정](provenance/config.json) · [실제 실행 셀](provenance/run_cell.py) · [학습 당시 원본 소스](provenance/source) · [가중치](checkpoints) · [데이터 manifest](provenance/data_manifest.json) · [예시 선택](provenance/selection.json) · [보존 manifest](manifest.json)
+[단일 셀 실행기](run.py) · [학습 없는 검사](prepare.py) · [현행 설정](config.json) · [학습 당시 원본 설정](provenance/config.json) · [실제 실행 셀](provenance/run_cell.py) · [학습 당시 원본 소스](provenance/source) · 가중치 · [데이터 manifest](provenance/data_manifest.json) · [예시 선택](provenance/selection.json) · [보존 manifest](manifest.json)
 
 [N0 장면별 전체 지표](results/N0/metrics.json) · [N1 장면별 전체 지표](results/N1/metrics.json) · [N0 이력](results/N0/history.json) · [N1 이력](results/N1/history.json) · [장면별 차이](results/paired_scene_deltas.json) · [검증 기록](results/verification.json)
 

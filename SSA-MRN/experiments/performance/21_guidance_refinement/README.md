@@ -151,7 +151,7 @@ E7은 각 크기의 `PAN_feature−Conv(MS_feature)`에서 reflect padding의 5�
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [준비 코드](prepare.py) · [원본 실행 근거](provenance) · [best/latest 가중치](checkpoints) · [학습 기록](results/training) · [학습 설정](results/plan.json)
+[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [준비 코드](prepare.py) · [원본 실행 근거](provenance) · best/latest 가중치 · [학습 기록](results/training) · [학습 설정](results/plan.json)
 
 새 실행 옵션은 `python SSA-MRN/experiments/performance/21_guidance_refinement/run.py --help`에서 확인합니다. 기존 서버 runtime을 새 코드로 재개하지 않습니다.
 

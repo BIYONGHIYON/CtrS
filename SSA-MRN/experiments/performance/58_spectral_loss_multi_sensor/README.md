@@ -312,8 +312,8 @@ flowchart LR
 | 학습·평가 당시 원본 소스·설정 | [provenance/code](provenance/code) · [runtime 설정](provenance/run_records/runtime_config.json) |
 | 전체 수치·장면별 결과·판정 | [evaluation_v2_3.json](results/evaluation_v2_3.json) |
 | 학습 당시 데이터 해시·환경·완료 기록 | [데이터 manifest](provenance/run_records/data_manifest.json) · [환경](provenance/run_records/environment.json) · [완료 기록](provenance/run_records/all_complete.json) |
-| 후보 일반 best·EMA best | [checkpoints](checkpoints), 신규 8개 실행의 선택 가중치 16개를 Git에 보존합니다. |
-| 재개용 latest·초기 가중치 | [실험별 GitHub Release](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-experiments-performance-58), 정확한 경로·크기·해시는 manifest의 release_assets에 기록합니다. |
+| 후보 일반 best·EMA best | checkpoints, 신규 8개 실행의 선택 가중치 16개를 Git에 보존합니다. |
+| 재개용 latest·초기 가중치 | 실험별 GitHub Release, 정확한 경로·크기·해시는 manifest의 release_assets에 기록합니다. |
 | 재집계·로딩 검사 | [archive_validation.json](results/archive_validation.json), 해시 검사와 CPU 합성 입력 검사는 실제 데이터 성능 재평가와 구분합니다. |
 | 보존 파일 목록·해시 | [manifest.json](manifest.json) |
 

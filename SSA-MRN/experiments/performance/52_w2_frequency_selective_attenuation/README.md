@@ -274,7 +274,7 @@ flowchart LR
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
 - [설정·고정 예시](config.json), [원본 프로토콜](provenance/experiment.json), [원본 소스](provenance/code/), [군별 설정](provenance/configs/), [환경](provenance/environment_contract.json), [데이터 해시](provenance/data_contract.json)를 보존했습니다.
-- [초기·best/latest15개 원본 가중치](checkpoints/), [원본 ZIP 해시](provenance/archive.json), [파일 manifest](manifest.json), [원본 대응](results/source_artifact_map.json)을 남겼습니다. 원본 소스와 checkpoint 내부 설정은 바꾸지 않았습니다.
+- 초기·best/latest15개 원본 가중치, [원본 ZIP 해시](provenance/archive.json), [파일 manifest](manifest.json), [원본 대응](results/source_artifact_map.json)을 남겼습니다. 원본 소스와 checkpoint 내부 설정은 바꾸지 않았습니다.
 - [분석 검증](results/analysis.json), [현재 v2.3 판정](results/judgement_v2_3.json), [원래 v2.2 판정](provenance/judgement_v2_2.json), [현재 기준 원문](provenance/current_judgement_criteria.md), [측정 연산 대응](results/current_protocol_compatibility.json), [게이트 통계](results/gate_statistics.json)를 연결합니다.
 - ZIP CRC·전체 원본 artifact 해시·실제 소스·smoke 재개 증거·초기 가중치·배치 순서·전체 데이터 사용·validation best·가중치/평가 결과 해시·4시험 각 20장 평균을 확인했습니다. 기준군 gate의 초기값 유지·변경군 gate의 실제 학습·평가 범위 0–1도 확인했습니다.
 - 15개 checkpoint strict load·12개 합성 CPU 유한 출력을 확인했습니다. 이번 게시 과정에서 원본 비공개 H5 재추론·추가 학습은 하지 않았습니다. 저장된 장면 수치와 증거의 정합을 검증한 것이며 실제 H5 전체 성능을 새로 측정한 것은 아닙니다.

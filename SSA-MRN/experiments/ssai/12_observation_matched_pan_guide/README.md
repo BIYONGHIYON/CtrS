@@ -238,11 +238,11 @@ A0·N1은 SSAI 4·8번의 실제 기록이며 B2·B3와 같은 초기값·학습
 
 [모델](model.py) · [학습 없는 사전 검사](prepare.py) · [실행](run.py) · [평가](evaluate.py) · [설정](config.json) · [manifest](manifest.json)
 
-[B2 가중치](checkpoints/B2_QB_s42) · [B3 가중치](checkpoints/B3_QB_s42) · [학습 기록](results/training) · [best 선택](results/evaluation/selection.json) · [장면별 전체 지표](results/evaluation) · [평균 요약](results/evaluation/summary.json)
+B2 가중치 · B3 가중치 · [학습 기록](results/training) · [best 선택](results/evaluation/selection.json) · [장면별 전체 지표](results/evaluation) · [평균 요약](results/evaluation/summary.json)
 
 [사전 검사 결과](results/preflight.json) · [진단](results/diagnostics.json) · [probe](results/benchmark.json) · [학습 당시 plan](provenance/plan.json) · [학습 당시 소스](provenance/training_source.zip)
 
-재사용 대조군: [A0 가중치](../4_aligned_sigmoid_gating/checkpoints/A0_QB_s42) · [N1 가중치](../8_spatial_mean_normalization/checkpoints/N1_QB_s42) · [N1 학습 당시 plan](../8_spatial_mean_normalization/provenance/plan.json)
+재사용 대조군: A0 가중치 · N1 가중치 · [N1 학습 당시 plan](../8_spatial_mean_normalization/provenance/plan.json)
 
 ```bash
 python SSA-MRN/experiments/ssai/12_observation_matched_pan_guide/prepare.py --runtime <새_runtime> --data <QB_H5_폴더>

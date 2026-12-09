@@ -222,7 +222,7 @@ baseline은 같은 위치의 dilation1·padding1입니다. 두 군 모두426,654
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
 - [실행 조건·예시 선택](config.json), [원본 프로토콜](provenance/experiment.json), [군별 설정](provenance/configs/), [환경](provenance/environment_contract.json), [데이터 해시](provenance/data_contract.json)를 보존했습니다.
-- [초기·best/latest15개 원본 가중치](checkpoints/), [실제 소스](provenance/code/), [ZIP 해시](provenance/archive.json), [파일 manifest](manifest.json), [원본 파일 대응](results/source_artifact_map.json)을 남겼습니다. checkpoint 내부 config와 원본 소스는 수정하지 않았습니다.
+- 초기·best/latest15개 원본 가중치, [실제 소스](provenance/code/), [ZIP 해시](provenance/archive.json), [파일 manifest](manifest.json), [원본 파일 대응](results/source_artifact_map.json)을 남겼습니다. checkpoint 내부 config와 원본 소스는 수정하지 않았습니다.
 - [검증·분석](results/analysis.json), [전체 수치·장면별 변화](results/)와 각 군의 compact history·배치 순서·evaluation 증거를 보존했습니다.
 - ZIP CRC·333개 원본 artifact 해시·소스 일치·smoke 재개 증거·3seed 초기 가중치와 실제 순서·전체 데이터 사용·epoch0 포함 validation best·평가 가중치/결과 해시·RR/FR20장 평균을 검증했습니다. 15개 checkpoint strict load·12개 합성 CPU 유한 출력·실제 dilation/alias와 테두리 가중 MSE도 확인했습니다. 비공개 H5 재추론과 추가 학습은 수행하지 않았습니다.
 

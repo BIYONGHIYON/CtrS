@@ -161,7 +161,7 @@
 <details>
 <summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
 
-[설정과 사전 판정](config.json) · [v2.2 평가 결과(장면별)](results/v22_s42_44.json) · 시드별 [학습 기록·RR·FR](results/) · [가중치(initial·best·latest)](checkpoints/) · [큐 완료 기록](provenance/all_complete.json) · [manifest](manifest.json)
+[설정과 사전 판정](config.json) · [v2.2 평가 결과(장면별)](results/v22_s42_44.json) · 시드별 [학습 기록·RR·FR](results/) · 가중치(initial·best·latest) · [큐 완료 기록](provenance/all_complete.json) · [manifest](manifest.json)
 
 코드는 [48번 폴더](../48_parallel_capacity_observation_refinement/)의 `model.py`(F1)·`train.py`·`run.py`·`evaluate.py`입니다. 실행 당시 설정·사전 검사·캐시 검증 기록도 48번 `provenance`에 있습니다. 세 시드의 best·latest 해시는 학습 완료 기록과 일치하고, 학습 완료 기록의 실행 계약 해시(fingerprint)는 48번 실행 당시 설정과 같습니다.
 
