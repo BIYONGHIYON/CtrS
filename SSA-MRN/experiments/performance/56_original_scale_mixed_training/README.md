@@ -16,7 +16,7 @@
 
 <a id="results"></a>
 
-### 3시드 평균 (QB test 20장, best 가중치, 괄호는 시드 간 표본 SD)
+### 3시드 평균 (QB test 20장, validation 선택 모델, 괄호는 시드 간 표본 SD)
 
 | 시험·지표 | C0 (원본) | **C0MS** (축척 혼합만) | C2 (W2만) | C2MS (둘 다) |
 |---|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ C0·C2·C2MS의 이번 측정값은 53번 보관 평가와 최대 2.7e-8 차이�
 | C2 (43번) | 141·150·142 | 40.33·40.32·40.33 dB | 기록 없음 |
 | C2MS (53번) | 149·146·149 | 40.28·40.27·40.28 dB | 46.85·46.81·46.86 dB |
 
-C0MS는 원래 축척 validation에서도 C0보다 0.19-0.24 dB 낮아, test RR과 같은 방향이었습니다. 학습 시간은 시드당 약 159분(검증·체크포인트 포함), AMP가 건너뛴 업데이트는 19-22회(80,400회 중)였습니다.
+C0MS는 원래 축척 validation에서도 C0보다 0.19-0.24 dB 낮아, test RR과 같은 방향이었습니다.
 
 <a id="verdict"></a>
 
@@ -74,7 +74,7 @@ C0MS는 원래 축척 validation에서도 C0보다 0.19-0.24 dB 낮아, test RR�
 - **참고 지표:** 정답 없는 FR QNR·Ds는 C0MS가 가장 좋고 C2MS가 가장 나빴습니다. [46번](../46_fr_spatial_index_validity/README.md)·[51번](../51_fr_detail_index_validity/README.md)에서 Ds가 QB 정답 순위를 거꾸로 매겼으므로 판정에 쓰지 않았습니다.
 - **한계:** QB 한 센서입니다. C0·C2는 43번, C2MS는 53번 실행을 재평가한 값이며 같은 코드 계열·데이터·시드·일정이지만 별도 실행입니다. 축척 혼합 비율(1.0)과 배율(2배)은 하나만 확인했습니다. test는 이 연구에서 반복 사용한 공개 test입니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **개선 없음(3시드)**입니다. 원본에 축척 혼합 학습만 적용하면 원래 축척 RR·FR_WALD가 나빠지고 거친 축척 RR2만 좋아졌습니다. 2×2 비교에서 W2 용량만 쓰면 축척 변화(RR2)에 약하고, 축척 혼합만 쓰면 원래 축척 성능을 잃으며, 둘을 함께 쓴 C2MS만 모든 판정 항목을 통과했습니다. 축척 혼합은 W2 용량이 있을 때 원래 축척 RR을 +0.463 dB 더 올리는 상호작용을 보였습니다. 기준 모델은 그대로 C2MS입니다.
 
@@ -92,7 +92,7 @@ C0MS는 원래 축척 validation에서도 C0보다 0.19-0.24 dB 낮아, test RR�
 
 현재 기준 모델 C2MS는 원본에 두 가지를 더했습니다. 하나는 W2 병렬 가지(용량)이고, 다른 하나는 2배 거친 학습 쌍을 섞는 학습(축척 혼합)입니다. 지금까지 원본(C0), W2만(C2), 둘 다(C2MS)는 있었지만 축척 혼합만 쓴 군이 없어서, 축척 혼합이 혼자서도 효과가 있는지, W2와 함께여야 효과가 나는지 나눌 수 없었습니다. 53번에서 작은 모델 F1에 축척 혼합을 적용한 F1MS는 개선 없음이었지만(seed 42), F1은 원본이 아니라 관측 오차 보정기를 붙인 모델이었습니다. 이번 실험은 원본에 축척 혼합만 적용해 2×2를 채웠습니다.
 
-판정 방법(주 판정 C0MS 대 C0, 2×2 보조 비교와 상호작용, QB 결과 이미지)은 학습 전에 [config.json](config.json)의 `judgement`에 고정했고, 학습은 2026-10-23 사용자 승인 후 시작했습니다. 2026-10-23 08:44(KST)부터 16:44까지 QB C0MS seed 42·43·44를 150에폭씩 학습했고, 각 실행 뒤 학습 코드가 기본 RR·FR을 평가했습니다. 같은 날 20:43에 [evaluate.py](evaluate.py)로 v2.3 판정, 상호작용, 이미지, 그래프를 만들었습니다. C0·C2(43번)와 C2MS(53번)는 보관 가중치를 다시 평가했습니다. 평가 전 서버를 한 번 재부팅했고, 학습 결과는 재부팅 전에 모두 저장돼 있었습니다.
+판정 방법(주 판정 C0MS 대 C0, 2×2 보조 비교와 상호작용, QB 결과 이미지)은 학습 전에 [config.json](config.json)의 `judgement`에 고정했고, 학습은 2026-10-23 사용자 승인 후 시작했습니다. 2026-10-23 08:44(KST)부터 16:44까지 QB C0MS seed 42·43·44를 150에폭씩 학습했고, 각 실행 뒤 학습 코드가 기본 RR·FR을 평가했습니다. 같은 날 20:43에 [evaluate.py](evaluate.py)로 v2.3 판정, 상호작용, 이미지, 그래프를 만들었습니다. 평가 전 서버를 한 번 재부팅했고, 학습 결과는 재부팅 전에 모두 저장돼 있었습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -101,7 +101,7 @@ C0MS는 원래 축척 validation에서도 C0보다 0.19-0.24 dB 낮아, test RR�
 | **원본 SSA-MRN K4** (426,654) | C0 ([43번](../43_normalized_parallel_capacity/README.md)) | **C0MS (이번 실험)** |
 | **원본 + W2 병렬 가지** (2,853,918) | C2 ([43번](../43_normalized_parallel_capacity/README.md)) | C2MS ([53번](../53_scale_mixed_training/README.md), 현재 기준) |
 
-괄호 안은 파라미터 수입니다. [model.py](model.py)는 54번 `Model('C0')`를 그대로 만들며, QB(4밴드)에서는 43번 C0와 같습니다. 같은 시드의 C0MS와 C0는 초기 가중치가 정확히 같고(세 시드 모두 확인, 53번에 기록된 43번 C0 초기 해시와도 같음), 차이는 손실의 2배 거친 쌍 항 하나입니다. 거친 쌍은 [prepare.py](prepare.py)가 54번 QB 연산으로 만들며, 같은 입력에서 53번 `prepare.py`와 차이가 0이었습니다.
+괄호 안은 파라미터 수입니다. [model.py](model.py)는 54번 `Model('C0')`를 그대로 만들며, QB(4밴드)에서는 43번 C0와 같습니다. 거친 쌍은 [prepare.py](prepare.py)가 54번 QB 연산으로 만들며, 같은 입력에서 53번 `prepare.py`와 차이가 0이었습니다.
 
 | 조건 | 내용 |
 |---|---|
@@ -194,18 +194,12 @@ QB RR test 고정 6장면(seed 42)에서 원본 C0와 C0MS를 [결과 이미지 
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 <a id="evidence"></a>
 
 - 코드: [설정·사전 판정](config.json), [모델](model.py), [센서 연산](prepare.py)(54번 그대로 사용), [학습](train.py), [실행 제어](run.py), [평가](evaluate.py)
 - 학습·평가 당시 소스·설정: [provenance/code](provenance/code/)(현재 파일과 같음), 실행 기록: [provenance/run_records](provenance/run_records/)(실행 설정, 데이터 해시, 환경, 사전 점검·벤치마크, 큐 상태)
-- 가중치: checkpoints의 `C0MS_QB_s<시드>/best.pt`. 재개용 `latest.pt`와 초기 `initial.pt`는 Release `weights-experiments-performance-56`에 있고 manifest의 `release_assets`에 해시가 있습니다. C0·C2는 43번, C2MS는 53번 가중치입니다.
 - 결과: [v2.3 판정·상호작용·장면별 수치](results/evaluation_v2_3.json), 실행별 학습 기록·기본 평가([results](results/)의 `C0MS_QB_s<시드>/`), [파일 manifest](manifest.json)
-
-```bash
-python SSA-MRN/common/verify.py --experiment 56 --research-track performance --releases
-python SSA-MRN/experiments/performance/56_original_scale_mixed_training/evaluate.py --data <QuickBird_H5_폴더>
-```
 
 </details>

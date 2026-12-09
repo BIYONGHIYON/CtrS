@@ -87,7 +87,7 @@
 
 **주의할 점:** 모두 단일 시드입니다. 65번의 WV2 전이는 시드에 따라 −1.08에서 +0.41 dB까지 흔들렸고 seed 42가 가장 나쁜 시드였으므로, 65번 대비 차이(L1S_GB +1.91 dB)는 과장되었을 수 있습니다. 대조군 C2MS의 WV2 결과도 시드에 따라 달라 C2MS 대비 +1.0 dB 역시 1시드로는 확정할 수 없습니다. 증강 강도(σ 최대 1.2, 밝기 ±0.35)는 학습 센서와 공개 센서 MTF로 정했으며 WV2 test 결과를 보고 고르지 않았습니다. WV2 test를 보고 강도를 다시 고르면 전이 결과가 test에 맞춰질 수 있습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**입니다(seed 42 단일 시드). 학습 전에 정한 1단계 관문을 통과한 갈래는 없으며, 기준 모델은 C2MS로 유지합니다.
 
@@ -125,7 +125,7 @@
 
 PAN의 밝기와 흐림을 학습 중에 바꿔 주면, 모델이 PAN의 절대 밝기에 덜 의존하고 흐린 PAN에서도 세부를 넣도록 배울 것이라는 가설입니다. 2026-10-27 사용자 결정으로 효과를 나누어 1시드로 먼저 확인했습니다.
 
-2026-10-27 23:40 KST에 사용자 지시로 preflight(증강 범위·확률·재현성 확인 포함)를 마치고 학습을 시작했습니다. 2026-10-28 00:12에 사용자 요청(서버 재부팅)으로 첫 갈래 L1S_GB를 안전하게 멈추고 재개용 가중치를 저장했으며, 00:25에 같은 runtime에서 이어 학습했습니다. 여섯 갈래의 학습과 평가는 16:17에 끝났습니다. 기준 모델은 C2MS로 유지합니다.
+2026-10-27 23:40 KST에 사용자 지시로 preflight(증강 범위·확률·재현성 확인 포함)를 마치고 학습을 시작했습니다. 여섯 갈래의 학습과 평가는 16:17에 끝났습니다. 기준 모델은 C2MS로 유지합니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -137,7 +137,7 @@ PAN의 밝기와 흐림을 학습 중에 바꿔 주면, 모델이 PAN의 절대 
 - **밝기 증강:** 확률 0.5로 PAN에 `exp(U(−0.35, 0.35))`(0.70-1.42배)를 곱합니다. 0.35는 학습 센서 사이의 밝기 비율 차이 `ln(1.16 / 0.82)`입니다.
 - **흐림 증강:** 확률 0.5로 σ ~ U(0, 1.2) 픽셀의 가우시안(복제 경계, 직류 이득 1)을 적용합니다. σ 1.2는 MS 나이퀴스트에서 PAN 응답을 0.64배로 낮추며, 공개된 센서 PAN MTF 범위(약 0.11-0.17)를 덮도록 정했습니다. 이 센서표에는 WV2도 들어 있지만, WV2 test 결과를 보고 고르지는 않았습니다.
 - **적용 위치:** 원래 쌍과 2배 거친 쌍 모두의 PAN 입력에 표본마다 따로 적용합니다. validation과 test 입력에는 적용하지 않습니다.
-- **난수:** 표본마다 균등 난수 4개를 전용 생성기(seed + 200000)에서 항상 뽑습니다. 그래서 같은 표본은 _G와 _GB에서 같은 밝기를, _B와 _GB에서 같은 흐림을 받습니다. 생성기 상태는 재개용 가중치에 저장합니다.
+- **난수:** 표본마다 균등 난수 4개를 전용 생성기(seed + 200000)에서 항상 뽑습니다. 그래서 같은 표본은 _G와 _GB에서 같은 밝기를, _B와 _GB에서 같은 흐림을 받습니다.
 - **구현:** 58번 학습기(54번 학습기 + 분광 손실 + EMA 기록)를 그대로 쓰고, 복원 손실 식과 PAN 입력 부분만 정확히 정한 위치에서 바꿉니다([train.py](train.py)). 선택은 C2MS와 같이 validation MSE 최소입니다.
 - **시험:** WV3 RR·FR test 20장과 WV2 전이(WV3 모델을 그대로 적용) 20장. v2.3 항목에 더해, RR에서 세부 에너지(MS 나이퀴스트 위 대역의 출력/정답), 넣은 세부 비율 `std(y − LMS) / std(정답 − LMS)`, 밴드 밝기 치우침을 미리 정한 보조 지표로 함께 기록합니다([evaluate.py](evaluate.py)).
 
@@ -380,13 +380,12 @@ WV3에서는 두 갈래 모두 장면 PSNR이 C2MS보다 조금 낮습니다. �
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [train.py](train.py): 58번 학습기에 갈래별 복원 손실과 PAN 증강을 넣은 학습 진입점. 바꾸는 위치는 정확히 정한 횟수만 일치해야 하며, 다르면 실행을 거부합니다. preflight에서 증강 범위·확률·재현성·조합을 확인합니다([augment_checks.json](provenance/run_records/preflight/augment_checks.json)).
 - [model.py](model.py)·[prepare.py](prepare.py): 54번 C2MS 구조와 센서 연산을 그대로 씁니다.
 - [run.py](run.py)·[evaluate.py](evaluate.py): 65번 컨트롤러와 평가(54번 대조군·65번·58번 참조 대비 v2.3, 세부 지표, 결과 이미지).
 - [config.json](config.json): 학습 전에 고정한 갈래·증강 범위와 근거·관문. 서버에 봉인된 설정·소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다.
-- 가중치: `checkpoints/<갈래>_WV3_s42/best.pt`(선택 에폭 C2MS_B·C2MS_GB 149, 나머지 150)와 `best_ema.pt`는 Git에 있습니다. 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-67`에 있고 [manifest.json](manifest.json)의 `release_assets`에 크기·SHA-256이 있습니다.
 - 결과: `results/<갈래>_WV3_s42/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`, `evaluation/<WV3|WV2>_v2_3.json`(장면별 수치), 그래프와 결과 이미지.
 - 실행 기록: `provenance/run_records/`(준비·벤치마크·preflight·컨트롤러 기록, 캐시 manifest, 환경), 서버 소스 manifest·검증([ctrs67-source-manifest.json](provenance/ctrs67-source-manifest.json), [source_verification.json](provenance/source_verification.json)), 실행 스크립트(`stage67.ps1`, `launch67.cmd`, `start67.ps1`), 재부팅 전 안전 종료·재개 스크립트(`stop67.ps1`, `ctrlc.py`, `resume67.ps1`)와 기록. 상세 학습 로그는 Git에 넣지 않았습니다.
 - `provenance/stage0/`: validation 진단 스크립트와 결과, 학습 데이터 PAN/MS 밝기 비율 측정 기록.

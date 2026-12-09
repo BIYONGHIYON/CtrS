@@ -20,7 +20,7 @@
 
 ### 1단계 선별 (seed 42)
 
-**validation 관문** (선택 가중치, 같은 시드 65번 대비, 문턱 PSNR −0.04 dB 이상·SAM +0.02° 이하)
+**validation 관문** (선택 모델, 같은 시드 65번 대비, 문턱 PSNR −0.04 dB 이상·SAM +0.02° 이하)
 
 | 갈래 (연산) | QB ΔPSNR / ΔSAM | WV3 ΔPSNR / ΔSAM | 선택 에폭 (QB · WV3) | 관문 |
 |---|---|---|---|:---:|
@@ -107,7 +107,7 @@ GPU 시간은 RTX 3060 Ti에서 학습이 돌지 않을 때 QB seed 42 평가 �
 - **WV2 전이(참고)는 시드에 따라 크게 갈립니다**(−0.58, +0.24, +0.72 dB). 65번 seed 42가 원래 WV2에서 가장 나빴던 시드이고 K2도 같은 경향을 물려받았습니다. 82번 보정을 붙이면 세 시드 모두 31.3 dB 이상으로 안정됩니다.
 - **validation과 test 방향:** GF2 K2는 validation이 65번보다 0.06 dB 낮았지만(관문 센서가 아님) test는 C2MS보다 +0.157 dB였습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **개선**입니다. 미리 고정한 비교(K2 + 사영 대 같은 시드 C2MS, 센서별 3시드 평균)에서 QB +0.051 dB, GF2 +0.157 dB, WV3 +0.119 dB로 세 센서 모두 개선이었고, 연산은 66%, 실사용 파라미터는 68%입니다. 기준 모델 교체 조건을 충족하지만 자동으로 교체하지 않고 팀이 정합니다.
 
@@ -136,7 +136,7 @@ GPU 시간은 RTX 3060 Ti에서 학습이 돌지 않을 때 QB seed 42 평가 �
 
 #### 0단계 사전 진단 (로컬, 2026-11-14)
 
-보관 가중치로 학습 없이(또는 아주 짧게) 확인했습니다. QB seed 42이고, **test를 보고 한 사후 확인**이라 갈래를 정하는 근거로만 쓰고 판정에는 쓰지 않습니다. 자료는 [provenance/stage0](provenance/stage0/)에 있습니다.
+QB seed 42이고, **test를 보고 한 사후 확인**이라 갈래를 정하는 근거로만 쓰고 판정에는 쓰지 않습니다. 자료는 [provenance/stage0](provenance/stage0/)에 있습니다.
 
 | 바꾼 것 (53번 C2MS) | 연산 (256²) | 분해 직후 test PSNR | 미세조정 뒤 |
 |---|---:|---:|---:|
@@ -152,7 +152,7 @@ GPU 시간은 RTX 3060 Ti에서 학습이 돌지 않을 때 QB seed 42 평가 �
 - 65번 C2MS_L1S 가중치에서도 분해 직후 손실은 같은 양상이었습니다(backbone 랭크 32 −0.048 dB, W2 랭크 96 −0.264 dB).
 - depthwise 블록을 처음부터 학습해 W2 출력을 흉내 내게 한 간이 실험은 일반 블록보다 훨씬 느리게 수렴했습니다(1,500스텝 뒤 −4.08 dB, 일반 블록 −2.36 dB). 처음부터 학습하지 않고 분해에서 출발하는 이유입니다.
 
-**가설:** 65번 가중치를 분해하고 65번 손실로 짧게 미세조정하면, 연산 51-86%에서 65번과 같은 validation 정확도를 되찾습니다. 여기에 사영을 붙이면 81번처럼 같은 시드 C2MS보다 RR 세 지표가 좋아집니다.
+**가설:** 65번  학습 모델을 분해하고 65번 손실로 짧게 미세조정하면, 연산 51-86%에서 65번과 같은 validation 정확도를 되찾습니다. 여기에 사영을 붙이면 81번처럼 같은 시드 C2MS보다 RR 세 지표가 좋아집니다.
 
 **상태(2026-11-14):** 평가 완료입니다. 서버에서 11:03에 1단계 학습을 시작했고, 14:05에 관문이 K2를 골라 2단계로 넘어갔으며, 15:40에 17개 실행의 학습과 평가를 모두 마쳤습니다. 재부팅이나 재개 없이 진행됐습니다.
 
@@ -186,13 +186,13 @@ SSA 3단계, decoder, 입력 처리는 바꾸지 않습니다.
 | 데이터 | QB·GF2·WV3 학습·validation·test(각 20장면 RR·FR). WV3 모델은 WV2 test에도 적용(참고). 캐시는 H5에서 다시 만들고 63번(QB)·65번 3단계(GF2·WV3) 해시와 대조 |
 | 손실 | 65번과 같음: 원래 쌍 L1 + 1.0 × 2배 거친 쌍 L1 + 0.46 × 분광 손실 |
 | 학습 | Adam 5e-5 → 1e-6 cosine, 10에폭(K2L 40), batch 32, FP16 AMP, 서버 RTX 3060 Ti에서 두 개씩 동시 학습 |
-| 가중치 선택 | 원래 축척 validation MSE 최소. 0에폭(분해 직후, FT0는 65번 그대로)도 후보에 포함 |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소. 0에폭(분해 직후, FT0는 65번 그대로)도 후보에 포함 |
 | 사영 | 81번 사영을 공액 기울기법 10회에서 멈춘 K10. 81번에서 기본 사영과 0.0003 dB 이내였습니다 |
 | 대조군 | 같은 시드 C2MS(QB 53번, GF2·WV3 54번), 65번(분해 전 가중치), 원본 C0(이득 유지율) |
 
 | 단계 | 실행 | 다음 단계 조건 (학습 전 고정) |
 |---|---|---|
-| 1 선별 | QB·WV3 seed 42, 다섯 갈래 | **validation만 씁니다.** 두 센서 모두에서 선택 가중치가 같은 시드 65번보다 validation PSNR −0.04 dB 이상, SAM +0.02° 이하인 갈래 가운데 가장 가벼운 것(K3 → K2 → K2L → K1 순)을 고릅니다. 통과한 갈래가 없으면 2단계를 하지 않습니다 |
+| 1 선별 | QB·WV3 seed 42, 다섯 갈래 | **validation만 씁니다.** 두 센서 모두에서 선택 모델이 같은 시드 65번보다 validation PSNR −0.04 dB 이상, SAM +0.02° 이하인 갈래 가운데 가장 가벼운 것(K3 → K2 → K2L → K1 순)을 고릅니다. 통과한 갈래가 없으면 2단계를 하지 않습니다 |
 | 2 확장 | 고른 갈래, QB·GF2·WV3 × seed 42-44 (1단계 실행 재사용) | 같은 시드 C2MS와 짝지은 센서별 3시드 평균, v2.4 |
 | 3 (선택) | 고른 구조를 처음부터 150에폭 학습(QB seed 42) | 2단계 뒤 사용자 결정. 구조 자체와 초기값의 효과를 나눕니다 |
 
@@ -358,7 +358,7 @@ WV3의 고정 6장면에서는 세 장면이 조금 나빠졌습니다(20장 전
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 가설, 0단계 근거, 갈래, 학습 설정, 관문(validation만), 비교, 데이터 해시. 평가 뒤에는 첫머리의 상태·개선 여부·결과 요약 필드만 바꿨고, 서버에 봉인된 설정은 `provenance/run_records/runtime_config.json`에 있습니다
 - [model.py](model.py): 분해 구조(`Model`), 활성값 기준 SVD(`svd_factor`), CP 분해(`cp_factor`), `factorize`
@@ -366,7 +366,6 @@ WV3의 고정 6장면에서는 세 장면이 조금 나빠졌습니다(20장 전
 - [prepare.py](prepare.py): 79번 센서 연산과 K10 사영
 - [evaluate.py](evaluate.py): 실행별 평가(대조군은 센서·시드별로 한 번만 계산), validation 관문, 3시드 요약, `--figures`(보관 후 그래프)
 - [run.py](run.py): 서버 실행 순서. `prepare`(캐시 재생성·해시 대조) → `factorize`(분해 초기값 45개, 해시 봉인) → `optimize`(벤치마크·사전 점검) → `run`(1단계 → 관문 → 2단계 → 요약)
-- 가중치: `checkpoints/<갈래>_<센서>_s<시드>/best.pt`(선택 가중치)와 `best_ema.pt`(EMA 기록)는 Git에, 재개용 `latest.pt`와 분해 초기값 `initial.pt`는 GitHub Release `weights-experiments-performance-83`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다
 - 결과: [summary.json](results/summary.json), [stage_gate.json](results/stage_gate.json), [factorization.json](results/factorization.json)(분해 손실), `results/controls/`(대조군 평가), 실행별 `history.json`·`training_complete.json`·`evaluation_complete.json`·`evaluation/<대상>_v2_4.json`(장면별 수치)·그래프·이미지, [wv2_band_calibration.json](results/wv2_band_calibration.json)(82번 보정 참고, [스크립트](provenance/wv2_calibration_check.py))
 - 실행 기록: `provenance/run_records/`(봉인된 설정, 캐시 manifest, 환경, 사전 점검·벤치마크, 대기열 상태, 완료 기록), `provenance/ctrs83-source-manifest.json`·`source_verification.json`(서버에 보낸 소스 118개 대조), 실행·재개·검증 스크립트
 - [provenance/stage0](provenance/stage0/): 0단계 진단 스크립트와 결과

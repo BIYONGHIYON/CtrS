@@ -14,7 +14,7 @@
 
 ## 결과
 
-실제 MATLAB으로 채점한 RR test 20장 PSNR·SAM·ERGAS·SCC·Q2n을 적습니다(`results/matlab.json`). 같은 배열에서 Python 공통 평가기와의 차이도 함께 적습니다. 센서마다 `author`(저자 가중치) / `retrain`(직접 학습, seed 42) 중 어느 결과인지 표시합니다. 논문 보고값, 우리 환경 재현값, 같은 시드 SMOC를 한 표에 놓고 차이를 적습니다. FR QNR·Dλ·Ds와 WV2 전이는 참고로 따로 표시합니다. 숫자는 `results/summary_smoc.json`과 일치해야 합니다.
+실제 MATLAB으로 채점한 RR test 20장 PSNR·SAM·ERGAS·SCC·Q2n을 적습니다(`results/matlab.json`). 같은 배열에서 Python 공통 평가기와의 차이도 함께 적습니다. 센서마다 `author`(저자 학습 모델) / `retrain`(직접 학습, seed 42) 중 어느 결과인지 표시합니다. 논문 보고값, 우리 환경 재현값, 같은 시드 SMOC를 한 표에 놓고 차이를 적습니다. FR QNR·Dλ·Ds와 WV2 전이는 참고로 따로 표시합니다. 숫자는 `results/summary_smoc.json`과 일치해야 합니다.
 
 <a id="verdict"></a>
 
@@ -22,7 +22,7 @@
 
 재현값이 논문 보고값과 다르면 원인 후보(데이터 분할, 학습 예산, 평가 코드, 정규화)를 적습니다. 숫자를 보정하지 않습니다. SMOC와의 차이가 어떤 장면·센서에서 나는지 설명하고, 우리 모델에 가져올 만한 점을 적습니다.
 
-판정(개선 여부, SMOC 대비 우열)은 적지 않습니다. 같은 시드 SMOC와의 RR 차이, 시드 수·시드별 결과, 학습 에폭과 출처를 요약합니다. 이 결과로 기준 모델을 바꾸지 않습니다. 가져올 아이디어가 있으면 성능 개선 연구의 새 실험으로 등록할 계획을 적습니다.
+판정(개선 여부, SMOC 대비 우열)은 적지 않습니다. 같은 시드 SMOC와의 RR 차이, 시드 수·시드별 결과, 학습 에폭과 출처를 요약합니다. 이 결과로 기준 모델을 바꾸지 않습니다.
 
 <a id="method"></a>
 
@@ -45,7 +45,7 @@
 | 정규화 | QB·WV3 2047, GF2 1023 | |
 | 손실 | L1 + 0.25 × 거친 쌍 L1 + 1.2 × 분광 손실 | |
 | 에폭(출처)·배치·학습률 | 150 · 32 · 1e-4로 120에폭 + 30에폭 cosine → 1e-6 | |
-| 가중치 선택 | validation MSE 최소 | |
+| 평가 에폭 선택 | validation MSE 최소 | |
 | 후처리 | 관측 일치 사영(K10), WV2 전이는 밴드별 보정 포함 | |
 | 시드 | 42·43·44 | |
 | 파라미터 수 | | |
@@ -70,9 +70,9 @@
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 환경</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 환경</summary>
 
-best 가중치, Release의 latest·initial, 장면별 지표, 학습 기록, config, 공식 코드 커밋·수정분, 환경(torch·CUDA·GPU), manifest를 연결합니다. 저자 가중치는 가중치 자체의 재배포 허용(가중치에 적용된다고 명시된 라이선스나 저자 허락)이 확인될 때만 올리고, 아니면 받은 주소와 SHA-256만 적습니다. 공식 코드의 라이선스를 가중치에 그대로 적용하지 않습니다. 네 센서 RR 예측 Release(`predictions-benchmarks-<모델>-<설정>`)와 자산 SHA-256을 함께 연결합니다.
+장면별 지표, 학습 기록, 설정, 공식 코드와 실행 환경을 연결합니다.
 
 </details>
 
@@ -91,13 +91,12 @@ best 가중치, Release의 latest·initial, 장면별 지표, 학습 기록, con
   "evaluator": "평가자 이름",
   "paper": {"title": "논문 제목", "venue": "학회·저널 연도", "url": "https://..."},
   "code": {"url": "https://github.com/...", "commit": "고정 커밋 전체 해시", "license": "MIT", "redistribution": true},
-  "author_weights": {"url": "https://...", "sha256": "...", "redistribution": false},
   "normalization": {"QB": 2047, "GF2": 1023, "WV3": 2047, "WV2": 2047},
   "settings": {
     "retrain": {"loss": "L1", "epochs": 500, "epochs_source": "논문 4.1절 (공개되지 않았으면 150, \"미공개, SMOC와 같음\")", "batch": 32, "optimizer": "Adam", "lr": "5e-4, step 0.5 / 200", "selection": "validation 최소 손실"}
   },
   "sensors": ["QB", "GF2", "WV3"],
-  "transfer": {"WV2": "WV3 가중치 적용, 참고"},
+  "transfer": {"WV2": "WV3 학습 모델 적용, 참고"},
   "seeds": [42, 43, 44],
   "post_processing": "없음"
 }
@@ -128,8 +127,4 @@ class Adapter(nn.Module):
 def build(bands, sensor, setting, seed):
     return Adapter(bands)
 
-
-def load(net, path):  # 저자 가중치처럼 저장 형식·키 이름이 다를 때만 정의
-    state = torch.load(path, map_location='cpu', weights_only=False)
-    net.net.load_state_dict(state.get('model', state), strict=True)
 ```

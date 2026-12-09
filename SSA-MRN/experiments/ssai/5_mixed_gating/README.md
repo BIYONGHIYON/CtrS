@@ -16,7 +16,7 @@
 
 ## 결과
 
-모든 checkpoint는 validation으로 고정한 best98이며 latest100도 보관했습니다. RR·FR은 각각20개 전체 장면 평균, FP32·clipping 없음입니다. validation global PSNR과 RR 밴드별 평균 PSNR의 정의를 구분합니다.
+Validation으로 선택한 98에폭에서 평가했습니다. RR·FR은 각각20개 전체 장면 평균, FP32·clipping 없음입니다. validation global PSNR과 RR 밴드별 평균 PSNR의 정의를 구분합니다.
 
 | 후보 | α | best epoch | validation MSE↓ | RR PSNR↑ | SAM↓ | ERGAS↓ | SCC↑ | Q2n↑ | FR Dλ↓ | Ds↓ | 잠정 QNR↑ |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -45,7 +45,7 @@ M25는 개선 없음, M50은 FR에서 부분 개선입니다. 두 후보 모두 
 
 ### 남은 일
 
-이번100에폭 학습·두 후보 RR/FR 평가·결과와 실제 가중치 보관을 완료했습니다. 저장소 원격 복구 검증을 PR 검증 항목으로 보고합니다. 다음 연구 가설은 별도로 설계하며 기존 실험 결과를 중복 학습하지 않습니다. 성능 향상 채택은 보류합니다.
+저장소 원격 복구 검증을 PR 검증 항목으로 보고합니다. 다음 연구 가설은 별도로 설계하며 기존 실험 결과를 중복 학습하지 않습니다. 성능 향상 채택은 보류합니다.
 
 <a id="method"></a>
 
@@ -54,7 +54,7 @@ M25는 개선 없음, M50은 FR에서 부분 개선입니다. 두 후보 모두 
 
 ### 목적과 상태
 
-sigmoid의 FR 개선을 일부 얻으면서 원본의 RR 성능을 유지할 수 있다는 가설을 검증했습니다. 신규 후보 M25·M50만 같은 서버에서 각각 100에폭 학습했고, validation으로 선택한 98에폭 best를 평가했습니다. 기존 실험4의 동일조건 A0·A2는 재학습하거나 체크포인트를 복제하지 않았습니다.
+sigmoid의 FR 개선을 일부 얻으면서 원본의 RR 성능을 유지할 수 있다는 가설을 검증했습니다. 신규 후보 M25·M50만 같은 서버에서 각각 100에폭 학습했고, validation으로 선택한 98에폭 모델을 평가했습니다. 기존 실험 4에서 학습한 A0·A2를 같은 조건에서 비교했습니다.
 
 새 후보 RR·FR 각20장면, 총80개 예측을 실제 평가했습니다. A0·A2의 기존80개 평가를 참조해 비교했습니다. M25는 개선 없음, M50은 부분 개선이며 두 후보 모두 validation 후속 기준을 통과하지 못했습니다. 원본 SSA-MRN을 기준 모델로 유지합니다.
 
@@ -98,9 +98,9 @@ flowchart LR
 | 배치·정밀도 | 처음부터 micro/effective32·FP32·AMP off·TF32 off·결정론 |
 | 초기화 | 같은 새 초기 파라미터와 샘플 순서, warm start 없음 |
 | 환경 | 같은 RTX3060Ti8GB·5600X·RAM16GB, Python3.10.6·Torch2.7.1+cu128·CUDA12.8·cuDNN90701 |
-| 선택 | 최소 validation MSE, 정확한 동률은 최초 epoch; test로 checkpoint·비율을 선택하지 않음 |
+| 선택 | validation MSE 최소, 동률이면 이른 에폭 |
 
-원본 데이터·읽기 전용 캐시·기준코드·환경과 재사용 체크포인트 설정/해시를 검사했습니다. 초기값 일치 및 α=0이면 A0, α=1이면 A2의 전체 출력이 정확히 같은 것을 확인했습니다. train/validation/loader/seeding/save의 실제 학습 소스도 실험4와 동일함을 확인했습니다. [조건 검증](results/reused_conditions_check.json) · [재사용 경로·해시](provenance/reference_assets.json).
+[재사용 경로·해시](provenance/reference_assets.json).
 
 ### 파라미터·연산 비용과 실행
 
@@ -164,7 +164,7 @@ M25의 [장면8](results/evaluation/M25/scene_08.png) · [장면11](results/eval
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 전용 runtime `C:/CtrS-ssai5/runtime/qb_s42_100`, 원본 학습 source `C:/CtrS-ssai5/SSA-MRN`을 유지합니다. 기존 실험4 cache는 읽기 전용 경로 참조입니다. SSH와 독립적인 WMI controller로 실행했습니다. 기존 runtime·가중치·원본 설정을 삭제하거나 덮어쓰지 않았습니다.
 
@@ -182,12 +182,12 @@ M25의 [장면8](results/evaluation/M25/scene_08.png) · [장면11](results/eval
 & C:\CtrS\.venv\Scripts\python.exe C:\CtrS-ssai5\evaluation_source\common\ssai_evaluate.py --source-root C:\CtrS-ssai5\evaluation_source --runtime C:\CtrS-ssai5\runtime\qb_s42_100 --data C:\CtrS\SSA-MRN\data\dataset --output C:\CtrS-ssai5\runtime\qb_s42_100\evaluation_final --arms M25 M50 --reference-evaluation C:\CtrS-ssai4\runtime\qb_s42_100\evaluation_final
 ```
 
-이 평가 output도 이미 존재하므로 원본을 보존하고 재평가할 때 새 output을 사용합니다. 실제 신규 best/latest4개는 checkpoints/M25_QB_s42와 M50_QB_s42에 보관하며 full optimizer·RNG·checkpoint 내부 설정을 유지했습니다. 실험4 A0/A2의 가중치4개는 [참조 경로·해시](provenance/reference_assets.json)로 연결합니다.
+이 평가 output도 이미 존재하므로 원본을 보존하고 재평가할 때 새 output을 사용합니다.
 
-[실제 학습 소스·최종 plan](provenance/training_source.zip), [출발 소스](provenance/launch_source.zip), [실제 evaluator](provenance/evaluator.py), [exporter](provenance/exporter.py), [원본 export manifest](provenance/export_manifest.json), [체크포인트 검증](results/checkpoint_verification.json), [로컬 복구 검증](results/local_recovery_check.json)을 함께 보관했습니다. training_complete.json의 evaluation_complete=false는 학습 종료 시점 원본 기록이며, 이후 results/evaluation/complete.json이 실제80개 예측 평가 완료를 증명합니다. 원본 이벤트 기록을 덮어쓰지 않았습니다.
+training_complete.json의 evaluation_complete=false는 학습 종료 시점 원본 기록이며, 이후 results/evaluation/complete.json이 실제80개 예측 평가 완료를 증명합니다. 원본 이벤트 기록을 덮어쓰지 않았습니다.
 
-[복구 검증 도구](verify.py)는 이 폴더와 참조한 실험4 파일이 있는 checkout에서 `python experiments/ssai/5_mixed_gating/verify.py`로 실행합니다. 공식 network는 실제 학습 소스 zip에서 임시 경로로 복원하고 저장소의 후보 코드·loader로 네 가중치를 strict load·유한 추론합니다.
+[복구 검증 도구](verify.py)는 이 폴더와 참조한 실험4 파일이 있는 checkout에서 `python experiments/ssai/5_mixed_gating/verify.py`로 실행합니다.
 
-성능 재평가는 서버에서 실제 RR/FR 추론·지표 계산을 수행한 것이며, 해시·strict load·유한 출력 검증은 파일 보존과 복구 검증입니다. 두 검증을 서로 대신하지 않습니다.
+두 검증을 서로 대신하지 않습니다.
 
 </details>

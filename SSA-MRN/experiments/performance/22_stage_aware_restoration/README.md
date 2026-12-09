@@ -55,7 +55,7 @@
 
 단계별 수치는 같은 모델의 중간 출력 진단이며 모델·epoch 선택에 사용하지 않았습니다. 이전 E 실험과는 seed가 달라 절대 점수를 직접 비교하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선입니다.** 반복 복원·특징 전달은 이번 seed에서도 원본 대비 RR·잠정 QNR 개선을 보였습니다. 새 단계별 조절은 기존 F0를 일관되게 넘지 못했습니다. validation 선택 F4와 test 진단상 강점이 있는 F0·F1을 구분하며 test로 선택을 소급 변경하지 않습니다.
 
@@ -214,14 +214,8 @@ QB 전체 train 17,139·validation 1,905 패치, K4, seed45, 50에포크, Adam l
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[모델](model.py) · [실행·재개](run.py) · [준비](prepare.py) · [점검](verify.py) · 원본 best/latest · [평가 원본](results/evaluation/metrics.json) · [validation 순위](results/ranking.json) · [실제 학습 소스](provenance/source_snapshot) · [파일 해시](manifest.json)
-
-공통 평가 도구는 22번 원본 가중치 strict load를 지원합니다. 학습 당시 source snapshot과 체크포인트 내부 설정은 변경하지 않았습니다. 전체 전송 파일의 크기·SHA-256과 ZIP 해시를 대조했습니다. 큰 캐시·예측 배열·상세 로그는 포함하지 않았습니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 22 --checkpoint checkpoints/F0/best.pt
-```
+전체 전송 파일의 크기·SHA-256과 ZIP 해시를 대조했습니다. 큰 캐시·예측 배열·상세 로그는 포함하지 않았습니다.
 
 </details>

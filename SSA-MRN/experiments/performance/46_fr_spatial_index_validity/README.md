@@ -54,7 +54,7 @@
 - **여전히 남는 관찰:** RR 축척에서는 W2(C2)의 Ds가 C0와 거의 같았지만(0.0338 대 0.0344), FR에서는 0.14 대 0.045로 크게 벌어졌습니다([성능 43번](../43_normalized_parallel_capacity/README.md)). 이 격차는 이번에 측정한 정의상 편향(정답 0.057 대 모델 0.034, 약 0.02)보다 훨씬 크고 FR에서만 나타납니다. 또 [성능 35번](../35_cross_scale_consistency/README.md)에서 W2는 정답이 있는 다른 축척(한 번 더 축소)에서도 오차가 원본보다 컸습니다. 따라서 W2가 축척이 바뀌면 원본과 다르게 동작한다는 점은 Ds 편향과 별개로 남아 있습니다.
 - **한계:** RR 축척에서 확인한 것이며, FR에서의 동작을 직접 증명하지는 않습니다. QB 한 센서, 탐색에 반복 사용한 test에 한정됩니다. MATLAB 수치 정합은 #105에서 확인 중입니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **성능 비교 아님**입니다. 지표 타당성 검증이며 기준 모델은 원본 A0로 유지합니다.
 
@@ -144,7 +144,7 @@ FR 지표는 "축척이 바뀌어도 PAN과 MS의 관계가 유지된다"는 가
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [Toolbox 1.0 검사](prepare.py) · [원 논문 방식 추가 검사](evaluate.py) · [설정과 사전 기준](config.json) · [첫 실행 당시 설정](provenance/config_prepare_run.json) · [추가 실행 당시 설정](provenance/config_evaluate_run.json) · [Toolbox 1.0 결과](results/validity.json) · [원 논문 방식 결과](results/orig_paper.json) · [manifest](manifest.json)
 

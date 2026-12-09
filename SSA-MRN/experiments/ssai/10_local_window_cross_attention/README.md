@@ -44,9 +44,9 @@ D1에서 원본 SSA 출력을 0으로 바꿔도 validation이 거의 같았습�
 - Ds가 0.005보다 크게 악화하면 RR 이득이 있어도 부분 개선으로 판정합니다.
 - L2가 C보다 RR과 FR 모두 앞설 때만 어텐션 구조의 효과로 해석합니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
-판단 보류입니다. 중단 시점 validation은 A0 대비 −0.8%에서 −1.2%로 작았고, test를 평가하지 않았으므로 개선이나 개선 없음을 확정하지 않습니다. 다음 실험은 학습 없는 상한 진단과 짧은 학습 비교로 개선 가능성을 먼저 확인한 뒤 전체 학습을 진행합니다. 단일 QB seed42, 반복 사용한 탐색 test, 잠정 QNR·Q2n·SCC의 MATLAB parity 미검증이라는 한계는 이전 실험과 같습니다. 개선이 확인되더라도 기준 모델로 자동 승격하지 않습니다.
+판단 보류입니다. 중단 시점 validation은 A0 대비 −0.8%에서 −1.2%로 작았고, test를 평가하지 않았으므로 개선이나 개선 없음을 확정하지 않습니다. 단일 QB seed42, 반복 사용한 탐색 test, 잠정 QNR·Q2n·SCC의 MATLAB parity 미검증이라는 한계는 이전 실험과 같습니다. 개선이 확인되더라도 기준 모델로 자동 승격하지 않습니다.
 
 <a id="method"></a>
 
@@ -135,14 +135,13 @@ test를 평가하지 않았으므로 예측 이미지는 없습니다.
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [설정](config.json) · [모델](model.py) · [학습](train.py) · [실행·큐](run.py) · [사전 검증](prepare.py) · [평가](evaluate.py)
 
-- 중단 시점 가중치: `checkpoints/L2_QB_s42/`, `checkpoints/C_QB_s42/`의 best·latest(optimizer·RNG 포함)
 - 학습 기록: [L2](results/training/L2/history.json) · [C](results/training/C/history.json) · [요약](results/summary.json)
 - 사전 검증: [preflight](results/preflight.json) · [진단 D1·D2](results/diagnostics.json) · [VRAM·캐시 측정](results/benchmark.json)
-- 학습 당시 원본: [plan](provenance/plan.json) · [소스 snapshot](provenance/training_source.zip) · 공통 초기값 `provenance/initial_state.pt`
+- 학습 당시 원본: [plan](provenance/plan.json) · [소스 snapshot](provenance/training_source.zip)
 - [파일 크기·SHA-256 manifest](manifest.json)
 
 중단된 실행이므로 complete 기록이 없고 큐 기록에는 두 후보가 미완료로 남아 있습니다.

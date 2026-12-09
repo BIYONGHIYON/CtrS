@@ -29,7 +29,7 @@ QB, K4, seed42, 3단계 공유 core·error encoder·scalar α, error=0이며 enc
 
 ## 4. 대조군과의 수치 차이
 
-현재 실행의 후보−B1 차이입니다. 과거 체크포인트를 현재 대조군으로 재사용하지 않았습니다.
+현재 실행의 후보−B1 차이입니다.
 
 | 지표 | 후보−B1 |
 |---|---:|
@@ -74,19 +74,7 @@ scene ID1,8,11,13,19를 학습 전에 고정했습니다. LR MS·PAN·예측·GT
 
 ![B1_alpha_bounded RR scene 19](results/B1_alpha_bounded/RR_scene_19.png)
 
-## 7. 가중치와 재현 근거
-
-| 모델 | 원본 | Epoch | SHA-256 |
-|---|---|---:|---|
-| B1 | [best](checkpoints/B1/best.pt) | 94 | 909bded04a1e1e91b9142429a0381adad55cc4092ab796377f507173ebf61479 |
-| B1 | [latest](checkpoints/B1/latest.pt) | 100 | 221f5d7e271862a5f226c93b333e0da488e7a303a728880d488228882cc8e6db |
-| B1_alpha_bounded | [best](checkpoints/B1_alpha_bounded/best.pt) | 96 | 3bfe4a2acf3bca349ee0fc133f56c0ce87d93d0bc379354568641fe2766f1107 |
-| B1_alpha_bounded | [latest](checkpoints/B1_alpha_bounded/latest.pt) | 100 | a23ed1f460f34474e3b29cc0e35d64d0c88d77924ba2dc1ddf007d0857fbed45 |
-
-원본에는 model·optimizer·scaler·모든 RNG·배치 순서·커서·누적loss·history를 보존했습니다. resume.json은 best/latest 원본을 함께 가리킵니다. [완전성 검사](results/completion_checks.json)와 [manifest](manifest.json)에 파일 크기·해시를 기록합니다.
-Saved Output 보존·다운로드 후 ZIP해시, manifest, 두 모델 resume record와 실제 재개를 확인해야 원격 보관 완료로 판단합니다. 삭제된 VM 파일을 이 코드로 복구할 수 없습니다.
-
-## 8. 한계와 다음 판단
+## 7. 한계
 
 α 제한의 효과는 실험 전 가설이었습니다. sigmoid는 범위와 함께 유효 업데이트 크기도 바꿉니다. 초기 dα/da=0.09이므로 관측 차이를 제한 없는 α의 과도한 증가만으로 설명하지 않습니다.
 단일 QB seed42·고정 GPU 배정의 기술적 비교이며 RR 유지의 통계적 비열등성 검정은 아닙니다. 모든 주요 RR/FR 지표의 차이를 함께 읽어야 합니다. QNR/Ds의 MATLAB 대응, Q2n/SCC 대응은 미검증이며 FR 수치로 HR 정답 정확도를 보장하지 않습니다.

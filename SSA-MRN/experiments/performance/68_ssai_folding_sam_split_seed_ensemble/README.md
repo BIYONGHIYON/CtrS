@@ -4,7 +4,7 @@
 |:---:|:---:|:---:|:---:|
 | 성능 개선 | 이병현 | 사전 검증 완료 | **성능 비교 아님** |
 
-**변경:** 새로 학습하지 않았습니다. 보관된 가중치로 다음 세 가지를 확인했습니다. ① 기준 모델 C2MS에서 SSA 어텐션이 원본처럼 사실상 쓰이지 않는지 확인하고, SSAI 세 단계를 밴드별 상수로 접은 구조(FOLDED)와 forward에서 한 번도 쓰이지 않는 공식 코드의 층을 지운 구조(PRUNED)가 같은 출력을 내는지 봤습니다. ② [성능 65번](../65_l1_spectral_loss/README.md)(L1 + 분광 손실)의 SAM 감소가 저주파와 고주파 중 어디에서 왔는지 나눴습니다. ③ 같은 학습의 seed 42-44 출력을 평균한 시드 앙상블로 시드 간 분산이 얼마나 되는지 측정했습니다.
+**변경:** 새로 학습하지 않았습니다. ① 기준 모델 C2MS에서 SSA 어텐션이 원본처럼 사실상 쓰이지 않는지 확인하고, SSAI 세 단계를 밴드별 상수로 접은 구조(FOLDED)와 forward에서 한 번도 쓰이지 않는 공식 코드의 층을 지운 구조(PRUNED)가 같은 출력을 내는지 봤습니다. ② [성능 65번](../65_l1_spectral_loss/README.md)(L1 + 분광 손실)의 SAM 감소가 저주파와 고주파 중 어디에서 왔는지 나눴습니다. ③ 같은 학습의 seed 42-44 출력을 평균한 시드 앙상블로 시드 간 분산이 얼마나 되는지 측정했습니다.
 
 **결과:** ① 공식 코드에서 forward가 쓰지 않는 층(QB 118,308개, WV3 190,152개)을 지워도 출력이 비트 단위로 같았습니다. SSA를 상수로 접은 FOLDED는 QB 3시드에서 출력 차이가 최대 0.08 DN이었지만, WV3 seed 42 모델에서는 드문 지점에서 최대 1,343 DN(FR, 평균 지표 변화 0.003 dB 이하)이 나 사전 관문에 미달했습니다. 접어도 추론 시간은 측정 잡음 안에서 같았습니다. ② 65번의 SAM 감소(QB −0.100°)는 91%가 고주파에서 왔고(세기 0.039°, 밴드 비율 0.053°), 저주파 여지 0.084°는 그대로 남아 있었습니다(고주파 주도). WV2 전이에서 65번의 PSNR 손해(−0.277 dB)는 모두 저주파에서 나왔습니다. ③ C2MS 3시드 앙상블은 구성원 평균보다 QB validation PSNR +0.191 dB·SAM −0.083°로 관문을 넘었고, test에서는 QB +0.256 dB, WV3 +0.286 dB, WV2 전이 +0.464 dB였습니다. 6개 앙상블은 QB RR 38.615 dB·SAM 4.395°입니다.
 
@@ -14,7 +14,7 @@
 
 ## 결과
 
-보관된 평가와의 재현 대조는 C2MS·65번 18개 조합(3대상 × 2모델 × 3시드) 모두 통과했습니다. QB는 차이가 1e-5 미만이었고 WV3·WV2는 최대 4e-6이었습니다. validation 값도 체크포인트에 기록된 값과 1e-6 dB 이내로 같았습니다. 원본 값은 [summary.json](results/summary.json)과 대상별 `results/raw_<대상>.json`에 있습니다.
+보관된 평가와의 재현 대조는 C2MS·65번 18개 조합(3대상 × 2모델 × 3시드) 모두 통과했습니다. QB는 차이가 1e-5 미만이었고 WV3·WV2는 최대 4e-6이었습니다. validation 값도 기존 평가 기록과 1e-6 dB 이내로 같았습니다. 원본 값은 [summary.json](results/summary.json)과 대상별 `results/raw_<대상>.json`에 있습니다.
 
 ### 진단 1: SSAI 접기와 미사용 층
 
@@ -130,7 +130,7 @@ C2MS → 65번의 RR SAM 감소를 섀플리 값으로 나눈 결과입니다(�
 - **같은 학습을 시드만 바꾼 모델들이 서로 다른 세부를 넣습니다.** 세 개를 평균하면 C2MS 기준 QB +0.256 dB로, C2MS 채택 이후의 어떤 단일 변경보다 큽니다. 처음 보는 센서(WV2)에서 +0.464 dB로 가장 컸습니다. 앙상블의 SAM 감소도 고주파 밴드 비율에서 많이 나와, 61·62번이 정보 한계로 본 오차의 일부는 모델 분산이라는 뜻입니다. 학습한 모델 하나가 같은 입력으로 낼 수 있는 정확도에 아직 도달하지 못했다는 근거입니다.
 - 앙상블은 추론을 3-6번 해야 하는 출력 평균이며 단일 모델 후보가 아닙니다. 다른 논문의 단일 모델 값과 순위를 매기지 않습니다. 이번 결과는 모두 탐색에 여러 번 쓴 test를 다시 본 것이고, 결정은 사전 규칙대로 QB validation으로만 했습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **성능 비교 아님**입니다. 학습 없는 사후 진단이며 기준 모델은 C2MS로 유지합니다. 사전 관문의 판정은 다음과 같습니다.
 
@@ -202,7 +202,7 @@ FOLDED는 정의상 Z_SSA와 같은 값을 냅니다. 관문은 모든 모델·t
 
 | 항목 | 내용 |
 |---|---|
-| 가중치 | C2MS: QB [53번](../53_scale_mixed_training/README.md), WV3 [54번](../54_multi_sensor_scale_mixed_training/README.md) / 65번 L1 + 분광: QB·WV3. seed 42·43·44, 보관된 `best.pt`를 strict load |
+| 모델 | C2MS: QB [53번](../53_scale_mixed_training/README.md), WV3 [54번](../54_multi_sensor_scale_mixed_training/README.md) / 65번 L1 + 분광: QB·WV3. seed 42·43·44 |
 | 데이터 | QB validation 1,905개(64×64), QB·WV3·WV2 RR·FR test 각 20장. 파일 SHA-256을 config와 대조. WV2는 WV3 모델의 전이이며 WV3 validation은 로컬에 없어 WV3·WV2는 test만 봄 |
 | 지표 | RR, RR2(RR 입력을 대상 센서 Wald 연산으로 한 번 더 줄임), FR_WALD, FR 관측 RMSE(가장자리 5 제외). [common/metrics.py](../../../common/metrics.py)의 정의, 최댓값 2047 |
 | 정밀도·장치 | 로컬 CPU(4스레드) FP32 추론, 지표는 float64 DN. Wald 연산과 저주파 분리는 FFT 형태 |
@@ -286,12 +286,11 @@ FOLDED는 정의상 Z_SSA와 같은 값을 냅니다. 관문은 모든 모델·t
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 측정 전에 고정한 변형·규칙·관문·데이터 해시.
 - [prepare.py](prepare.py): 전체 계산. `--part check`(FFT 형태 확인), `test --targets QB WV3 WV2`(대상별 RR·RR2·FR_WALD·FR, 장면별 값), `val`(QB validation), `latency`, `images`, `summary`(집계·관문·그래프). 결과는 `results/` 아래에만 씁니다.
 - `results/raw_<QB|WV3|WV2>.json`: 시드·장면별 지표, 출력 차이, 주파수 분해, 앙상블, 재현 대조. `results/validation_QB.json`, `results/latency.json`, `results/summary.json`(관문 판정 포함), `results/fft_check.json`.
-- 보존 파일 해시는 [manifest.json](manifest.json)에 있고 `python SSA-MRN/common/verify.py --experiment 68_ssai_folding_sam_split_seed_ensemble --research-track performance`로 확인합니다. 해시 확인과 성능 재평가는 별개입니다.
 - 실행: 저장소 루트에서 `python SSA-MRN/experiments/performance/68_ssai_folding_sam_split_seed_ensemble/prepare.py`(데이터는 `SSA-MRN/data/`). 예측 배열은 저장하지 않습니다.
 
 </details>

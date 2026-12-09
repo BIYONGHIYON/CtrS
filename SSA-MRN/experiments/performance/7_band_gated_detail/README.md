@@ -41,7 +41,7 @@ RR MSE는 약 3.59% 증가했습니다. FR에서는 분광 왜곡 Dλ가 감소�
 
 [전체 숫자·장면별 JSON](results/results.json) · [요약 CSV](results/summary.csv) · [paired 차이](results/paired_comparison.json)
 
-학습+validation 누적은 baseline **56.13분**, 후보 **60.18분**입니다. 캐시 적재·benchmark·checkpoint·test를 포함한 worker 이번 세션 시간은 각각 **56.58분**, **60.62분**입니다. 병렬 실행이므로 두 시간을 합해 전체 경과 시간으로 표시하지 않습니다. 초기 캐시 생성·ZIP 보관은 worker 시간 밖이며 옛 노트북 대비 속도 향상 배수를 주장하지 않습니다.
+학습+validation 누적은 baseline **56.13분**, 후보 **60.18분**입니다. 캐시 적재·benchmark·중간 기록·test를 포함한 worker 이번 세션 시간은 각각 **56.58분**, **60.62분**입니다. 병렬 실행이므로 두 시간을 합해 전체 경과 시간으로 표시하지 않습니다. 초기 캐시 생성·ZIP 보관은 worker 시간 밖이며 옛 노트북 대비 속도 향상 배수를 주장하지 않습니다.
 
 <a id="verdict"></a>
 
@@ -60,7 +60,7 @@ RR MSE는 약 3.59% 증가했습니다. FR에서는 분광 왜곡 Dλ가 감소�
 
 과거 baseline 대비 고정 경로의 PSNR −0.062115 dB와 이번 gate 경로의 −0.174992 dB를 직접 비교해 gate가 더 나쁘다고 확정할 수 없습니다. 주 결론은 같은 Kaggle 환경의 두 모델 비교에 한정합니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 개선 없음.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -150,15 +150,11 @@ PAN 고주파가 모든 MS 밴드·위치에서 같은 정도로 유용하지 �
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 7 --checkpoint checkpoints/runs/github_QB_baseline_k6_s42/best.pt
-```
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 `run.py`는 Kaggle 한 셀 실행 코드입니다. 파일 전체를 셀에 넣고 상단 설정을 지정합니다. 학습 당시 고정된 소스 경로는 재현을 위해 유지했습니다.
 

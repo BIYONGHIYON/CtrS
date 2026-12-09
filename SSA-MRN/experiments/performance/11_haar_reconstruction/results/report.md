@@ -8,7 +8,7 @@ B0 artifact-audited seeds: []. Other seeds have no verified B0 comparison.
 B0 is previously measured restored SSA-MRN K6, not a new reproduction of published paper numbers.
 Structure, raw MS input path and model capacity are declared treatment differences.
 FR QNR is provisional; repository resize/metric MATLAB parity limitations remain.
-Timing measures training and validation separately; compilation/checkpoint time is excluded from training throughput.
+Timing measures training and validation separately; compilation and logging time is excluded from training throughput.
 | Run | Best epoch | RR PSNR | RR SAM | FR QNR (provisional) |
 |---|---:|---:|---:|---:|
 | A0_QB_s42 | 100 | 34.654411 | 5.814784 | 0.942042 |

@@ -40,11 +40,11 @@ QB RR·FR test 20장 평균입니다. 세 모델을 같은 서버·같은 코드
 |---|---|
 | test RR SAM ≤ −0.05° | −0.060° ✓ |
 | test RR PSNR ≥ −0.04 dB | +0.084 dB ✓ |
-| validation도 같은 방향 | SAM −0.026° ✓, **PSNR −0.073 dB ✗** (53번 같은 에폭 선택 가중치 대비) |
+| validation도 같은 방향 | SAM −0.026° ✓, **PSNR −0.073 dB ✗** (53번 같은 에폭 선택 모델 대비) |
 
 test 조건은 통과했지만 validation PSNR이 반대 방향이라, 미리 정한 조건을 다 만족하지는 못했습니다. 2단계(seed 43·44) 진행 여부는 사용자가 결정합니다.
 
-### validation (선택 가중치, 53번 선택 가중치 대비)
+### validation (선택 모델, 53번 선택 모델 대비)
 
 | | 원래 축척 PSNR / SAM | 거친 축척 PSNR / SAM |
 |---|---:|---:|
@@ -59,7 +59,7 @@ test 조건은 통과했지만 validation PSNR이 반대 방향이라, 미리 �
 - **거친 축척은 validation과 test가 반대입니다.** validation은 +0.291 dB로 크게 좋았지만, test RR2는 53번 대비 −0.186 dB였습니다. 57번 재학습 C2MS 대비로는 +0.120 dB였습니다. RR2는 같은 조건에서도 실행마다 크게 흔들리므로(57번 재학습 −0.306 dB), 이 차이는 단일 시드 비교로 판단하지 않습니다. L1에서 거친 쌍 항의 상대 비중이 약 2배가 된 점도 함께 기록합니다.
 - **관측 일치는 실제로 나빠진 것으로 보입니다.** 원래 해상도 출력을 관측 연산으로 줄인 값과 입력 MS의 차이가 53번 대비 1.32배, 57번 대비 1.18배로 두 대조군 모두에서 허용폭(1.10)을 넘었습니다. 같은 출력에서 FR Ds·QNR은 크게 좋아져, L1이 원래 해상도 출력의 성질을 크게 바꿨다는 점은 분명합니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 QB seed 42에서 RR 세 지표가 모두 좋아지고 PSNR 이득이 잡음 문턱을 넘었지만, 관측 비율이 보조 판정을 통과하지 못해 **부분 개선**입니다. RR2는 처음에 53번 대비 미달이었지만, 2026-10-27 고정 대조값 규칙으로 다시 집계하면 통과합니다. 기준 모델은 C2MS로 유지합니다.
 
@@ -86,7 +86,7 @@ QB seed 42에서 RR 세 지표가 모두 좋아지고 PSNR 이득이 잡음 문�
 | 손실 | 원래 쌍 MSE + 1.0 × 거친 쌍 MSE | **원래 쌍 L1 + 1.0 × 거친 쌍 L1** |
 | 학습 | 150에폭, Adam 1e-4 → 1e-6 cosine, batch 32, FP16 AMP(손실 FP32), channels_last | 같음 |
 | 초기화·데이터 순서 | seed 42 | 같음 |
-| 가중치 선택 | 원래 축척 validation MSE 최소(에폭 0 포함) | 같음 (150에폭 선택) |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소(에폭 0 포함) | 같음 (150에폭 선택) |
 
 - **구현:** 성능 54번 학습기를 그대로 쓰고, 그 안의 제곱 오차 식 다섯 곳(학습 step, 거친 쌍 항, 벤치마크, preflight)만 절대 오차로 바꿨습니다. 각 치환은 정확히 한 번 일치해야 하며, 나머지 코드는 같습니다([train.py](train.py)). 서버 검증에서 학습 루프가 절대 오차를 쓰는 것을 확인했습니다. 기록의 `train_mse` 이름은 54번 그대로지만 값은 평균 절대 오차입니다.
 - **거친 쌍의 상대 비중:** 가중치를 똑같이 1.0으로 두면 L1에서는 거친 쌍 항의 비중이 커집니다. 실제 학습 기록에서 거친 쌍 ÷ 원래 쌍 학습 손실은 첫 에폭 0.833, 마지막 에폭 0.421이었습니다. 53번 MSE는 각각 0.709, 0.208이었으므로, 학습 후반에는 거친 쌍의 상대 비중이 약 2배였습니다.
@@ -191,12 +191,11 @@ QB seed 42에서 RR 세 지표가 모두 좋아지고 PSNR 이득이 잡음 문�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [train.py](train.py): 54번 학습기에 L1 치환만 적용한 학습 진입점. [model.py](model.py)·[prepare.py](prepare.py)는 54번 C2MS 구조와 센서 연산을 그대로 씁니다.
 - [run.py](run.py)·[evaluate.py](evaluate.py): 59번 컨트롤러(캐시 하드링크, 벤치마크, preflight, 순차 큐)와 평가(53번 대조군·57번 참조 대비 v2.3, 결과 이미지).
 - [config.json](config.json): 학습 전에 고정한 설정·대조군 방침·관문. 서버에 봉인된 설정·소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다. 저장소의 학습 소스는 봉인 해시와 같고, config.json은 평가 후 첫머리의 상태·개선 여부 필드만 바꿨습니다.
-- 가중치: `checkpoints/C2MS_L1_QB_s42/best.pt`(Git, 150에폭). 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-63`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다.
 - 결과: `results/C2MS_L1_QB_s42/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`, `evaluation/QB_v2_3.json`(장면별 RR·RR2·FR_WALD·FR), 그래프와 결과 이미지.
 - 실행 기록: `provenance/run_records/`(준비·벤치마크·preflight·컨트롤러 기록, 캐시 manifest, 환경), 서버 소스 manifest와 실행 스크립트.
 

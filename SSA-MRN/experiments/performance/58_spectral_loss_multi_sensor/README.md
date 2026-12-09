@@ -85,7 +85,7 @@ QNR·Dλ·Ds는 판정에 사용하지 않습니다. [시드별 차이 CSV](resu
 
 C2MS의 학습에는 2배 거친 쌍이 들어가므로 RR2는 완전히 처음 보는 축척이 아닙니다. 기존 test를 반복 활용한 탐색이며 가중치 0.01만 시험했습니다. GF2의 개선을 모든 센서에 일반화하거나 현재 기준 모델을 자동 교체하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **전체 판정은 부분 개선**입니다. GF2는 3시드 평균에서 v2.3을 통과했지만 QB는 잡음 수준(RR2는 2026-10-27 고정 대조값 기준 통과), WV3는 잡음 수준, WV2 전이는 개선 없음입니다. EMA도 센서별 판정을 바꾸지 않았습니다.
 
@@ -128,12 +128,12 @@ flowchart LR
 | 학습량·최적화 | 150에폭, Adam, lr 1e-4에서 1e-6으로 감소, batch 32·micro 32 |
 | 정밀도 | core 학습 FP16 AMP, 변환·손실·validation·평가 FP32, channels_last, TF32 끔 |
 | 데이터 | 같은 데이터 SHA-256·시드·학습 순서를 사용하며 센서별 관측 연산·정규화는 성능 54번을 따릅니다. |
-| 가중치 선택 | 원래 해상도 validation MSE 최솟값, epoch 0 포함·동률은 먼저 나온 값, test로 선택하지 않습니다. |
+| 평가 에폭 선택 | 원래 해상도 validation MSE 최솟값, epoch 0 포함·동률은 먼저 나온 값, test로 선택하지 않습니다. |
 | EMA | β=0.99의 별도 가중치 평균, 초기 가중치부터 시작하며 학습 모델에는 되먹이지 않습니다. validation으로 별도 선택합니다. |
 | 재사용 | 후보 QB seed 42는 성능 57번, 대조군은 53·54번이며 재학습하지 않았습니다. |
 | 평가 | 대상별 RR·FR 각 20장, RR2·FR_WALD·FR 관측 일치 포함, WV2는 WV3 학습 모델의 센서 전이입니다. |
 
-#### 가중치 선택과 AMP 업데이트
+#### 평가 에폭 선택과 AMP 업데이트
 
 실제 학습 기록의 validation 최솟값으로 선택 epoch를 다시 확인했습니다. AMP 누락 업데이트는 기록대로 표시하며 모든 실행이 같은 업데이트 수라고 가정하지 않습니다. QB seed 42 기록은 57번에서 확인합니다.
 
@@ -165,7 +165,7 @@ flowchart LR
 
 ![원래 쌍 학습 MSE와 validation PSNR·SAM](results/learning_metrics.png)
 
-후반부 validation PSNR의 작은 차이는 다음 확대 축 그래프로 확인합니다. validation은 가중치 선택용이며 최종 test 개선 판정과 구분합니다.
+후반부 validation PSNR의 작은 차이는 다음 확대 축 그래프로 확인합니다. validation은 평가 에폭 선택용이며 최종 test 개선 판정과 구분합니다.
 
 ![후반부 validation PSNR](results/learning.png)
 
@@ -304,7 +304,7 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 | 자료 | 위치 |
 |---|---|
@@ -312,18 +312,13 @@ flowchart LR
 | 학습·평가 당시 원본 소스·설정 | [provenance/code](provenance/code) · [runtime 설정](provenance/run_records/runtime_config.json) |
 | 전체 수치·장면별 결과·판정 | [evaluation_v2_3.json](results/evaluation_v2_3.json) |
 | 학습 당시 데이터 해시·환경·완료 기록 | [데이터 manifest](provenance/run_records/data_manifest.json) · [환경](provenance/run_records/environment.json) · [완료 기록](provenance/run_records/all_complete.json) |
-| 후보 일반 best·EMA best | checkpoints, 신규 8개 실행의 선택 가중치 16개를 Git에 보존합니다. |
-| 재개용 latest·초기 가중치 | 실험별 GitHub Release, 정확한 경로·크기·해시는 manifest의 release_assets에 기록합니다. |
+
 | 재집계·로딩 검사 | [archive_validation.json](results/archive_validation.json), 해시 검사와 CPU 합성 입력 검사는 실제 데이터 성능 재평가와 구분합니다. |
 | 보존 파일 목록·해시 | [manifest.json](manifest.json) |
 
-QB seed 42의 후보 가중치·학습 기록·재개 가중치는 [성능 57번](../57_c2ms_training_conditions/README.md), 같은 시드 C2MS 대조군은 [53번](../53_scale_mixed_training/README.md)과 [54번](../54_multi_sensor_scale_mixed_training/README.md)에 그대로 있습니다. 복제하거나 다른 실험으로 재명명하지 않습니다. 각 실행의 compact history·초기 상태 해시·선택 epoch·AMP 업데이트 수는 results의 실행별 폴더에 보존했습니다.
+QB 시드 42의 후보 학습 기록은 [성능 57번](../57_c2ms_training_conditions/README.md), 같은 시드 C2MS 대조군은 [53번](../53_scale_mixed_training/README.md)과 [54번](../54_multi_sensor_scale_mixed_training/README.md)에 그대로 있습니다. 복제하거나 다른 실험으로 재명명하지 않습니다. 각 실행의 compact history·초기 상태 해시·선택 epoch·AMP 업데이트 수는 results의 실행별 폴더에 보존했습니다.
 
-```bash
-python SSA-MRN/common/verify.py --experiment 58 --research-track performance --releases
-```
-
-`evaluate.py --data <데이터 폴더> --graphs-only`는 보존된 학습 기록으로 그래프만 다시 만듭니다. 원본 v2.3 평가를 다시 실행할 때는 같은 데이터 해시·대조군·가중치를 준비하고 `--out <새 출력 폴더>`를 사용해 원본 결과를 덮어쓰지 않습니다. 재평가 당시 소스는 provenance에 별도로 보존합니다.
+`evaluate.py --data <데이터 폴더> --graphs-only`는 보존된 학습 기록으로 그래프만 다시 만듭니다. 재평가 당시 소스는 provenance에 별도로 보존합니다.
 
 #### QB RR2를 고정 대조값으로 다시 집계 (2026-10-27)
 

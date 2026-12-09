@@ -113,7 +113,7 @@ GPU 시간은 seed 42 평가 때 학습이 돌지 않는 상태에서 RTX 3060 T
 
 결론적으로 64×16 W2는 4밴드(QB·GF2)에서는 연산 67%로 C2MS와 비슷하지만 8밴드(WV3)에서는 크게 부족해, 센서에 상관없이 쓸 수 있는 경량 구조가 아닙니다. 수치 개선의 대부분은 구조가 아니라 사영과 L1·분광 손실에서 나왔습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**입니다. 센서별 공식 판정은 GF2 개선(+0.073 dB), WV3 개선 없음(−0.332 dB)입니다. GF2의 개선도 사영에서 나왔고, C2MS + 사영보다는 −0.012 dB입니다. 64×16 W2는 8밴드에서 C2MS 이득의 절반 정도만 지켜, 센서에 상관없이 쓸 수 있는 경량 구조로 보기 어렵습니다. 기준 모델은 바꾸지 않습니다.
 
@@ -166,7 +166,7 @@ flowchart LR
 |---|---|
 | 데이터 | GF2 학습 19,809 / validation 2,201, WV3 학습 9,714 / validation 1,080, 시험 각 20장면(RR·FR). WV2는 시험 20장면만(전이) |
 | 학습 | 79·65번과 같음: 원래 쌍 L1 + 1.0 × 2배 거친 쌍 L1 + 0.46 × 분광 손실, Adam 1e-4 → 1e-6 cosine 150에폭, batch 32, FP16 AMP. 분광 가중치 0.46은 QB에서 정한 값을 65번처럼 모든 센서에 그대로 씁니다 |
-| 가중치 선택 | 원래 축척 validation MSE 최소, epoch 0 포함(54·65번과 같음) |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소, epoch 0 포함(54·65번과 같음) |
 | 사영 | 79번 `Projected` 그대로. 시험 센서의 관측 연산자를 씁니다(WV2 전이는 WV2 연산자) |
 | 초기값 | W2 밖의 층은 같은 시드·밴드 수의 54번 C0, W2 앞 8블록과 1×1 층은 75번 W64D8과 같고, 학습 시작 출력은 54번 C0와 정확히 같습니다. 79번은 4밴드만 검사했고, 이번에는 8밴드(WV3)도 같은 방식으로 검사합니다(서버 preflight) |
 | 비용 | 실사용 파라미터·256² conv 연산량: 4밴드(GF2) 64×16 1,523,130·39.77 GMAC, C2MS 2,735,610·59.63 GMAC(67%). 8밴드(WV3·WV2) 64×16 1,543,462·40.52 GMAC, C2MS 2,755,942·60.38 GMAC(67%). 서버 `optimize`에서 다시 세어 기록합니다 |
@@ -199,7 +199,7 @@ flowchart LR
 
 ### 학습·평가 그래프
 
-학습 L1(원래 축척), validation PSNR·SAM, 학습률입니다. 회색 점선은 54번 C2MS, 붉은 점선은 65번 C2MS_L1S의 선택 가중치 validation PSNR입니다(seed 42).
+학습 L1(원래 축척), validation PSNR·SAM, 학습률입니다. 회색 점선은 54번 C2MS, 붉은 점선은 65번 C2MS_L1S의 선택 모델 validation PSNR입니다(seed 42).
 
 ![GF2 seed 42 학습 곡선](results/C2MS_W64D16_L1S_GF2_s42/evaluation/learning.png)
 
@@ -353,7 +353,7 @@ seed 43·44 이미지는 각 결과 폴더의 `evaluation/<센서>/`에 있습�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 가설, 근거, 대조군, 비교, 학습 대기열, 데이터 해시, 서버 실행 설정
 - [model.py](model.py): 79번 모델을 그대로 불러와 64×16 갈래만 씁니다
@@ -361,7 +361,6 @@ seed 43·44 이미지는 각 결과 폴더의 `evaluation/<센서>/`에 있습�
 - [train.py](train.py): 58번 학습 코드에 65·79번과 같은 L1 교체를 적용하고, 초기 상태 검사를 밴드 수에 상관없이 하도록 바꿉니다
 - [run.py](run.py): 서버 실행 순서. `prepare`(H5에서 GF2·WV3 캐시 재생성·65번 해시 대조, WV2 시험 데이터 해시 확인) → `optimize`(벤치마크·연산량·preflight) → `run`(학습 6개 → 평가 → 센서별 3시드 요약)
 - [evaluate.py](evaluate.py): 같은 20장면에서 64×16·54번 C2MS·65번·54번 C0를 사영 전·후로 평가하고(WV3는 WV2까지), 센서별 3시드 요약을 합니다
-- 가중치: `checkpoints/C2MS_W64D16_L1S_<센서>_s<시드>/best.pt`(validation MSE 최소, 판정에 사용)와 `best_ema.pt`(기록용). `latest.pt`·`initial.pt`는 GitHub Release `weights-experiments-performance-80`에 있습니다
 - 결과: [results/summary.json](results/summary.json)(시험 센서별 3시드 평균·판정·시드별 차이·장면 승수), `results/C2MS_W64D16_L1S_<센서>_s<시드>/`(학습 기록, 초기 상태, 시험 센서별 장면 평가 `evaluation/<센서>_v2_4.json`, 그래프, 이미지)
 - 실행 기록: `provenance/run_records/`(환경, 데이터·캐시 해시, preflight, 실행 대기열, 완료 기록), `provenance/ctrs80-source-manifest.json`·`source_verification.json`(서버에 보낸 소스 대조), 준비·실행·재개 스크립트, 79번 서버 실행 폴더 정리 기록 `server_cleanup.json`
 - [manifest.json](manifest.json): 현재 파일의 크기·SHA-256

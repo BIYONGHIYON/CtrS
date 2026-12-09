@@ -2,7 +2,7 @@
 
 ## 이 저장소의 라이선스
 
-CtrS 팀이 작성한 코드와 문서는 [GNU GPL-3.0](LICENSE)을 따릅니다. 아래 제3자 코드·가중치·데이터에는 각 원 저작자의 조건이 적용되며, 이 저장소의 라이선스가 그 권리를 바꾸지 않습니다.
+CtrS 팀이 작성한 코드와 문서는 [GNU GPL-3.0](LICENSE)을 따릅니다. 아래 제3자 코드와 데이터에는 각 원 저작자의 조건이 적용되며, 이 저장소의 라이선스가 그 권리를 바꾸지 않습니다.
 
 ## SSA-MRN
 
@@ -17,13 +17,11 @@ CtrS 팀이 작성한 코드와 문서는 [GNU GPL-3.0](LICENSE)을 따릅니다
 
 | 모델 | 공식 코드 | 라이선스 | 저장소에 둔 것 |
 |---|---|---|---|
-| FusionNet | [liangjiandeng/DLPan-Toolbox](https://github.com/liangjiandeng/DLPan-Toolbox) | GPL-3.0 | 어댑터, 직접 학습한 가중치 |
-| U2Net | [PSRben/U2Net](https://github.com/PSRben/U2Net) | GPL-3.0 | 어댑터, 직접 학습한 가중치, `provenance/`의 공식 소스 사본(라이선스 전문 동봉) |
+| FusionNet | [liangjiandeng/DLPan-Toolbox](https://github.com/liangjiandeng/DLPan-Toolbox) | GPL-3.0 | 어댑터 |
+| U2Net | [PSRben/U2Net](https://github.com/PSRben/U2Net) | GPL-3.0 | 어댑터, `provenance/`의 공식 소스 사본(라이선스 전문 동봉) |
 | CANNet | [Duanyll/CANConv](https://github.com/Duanyll/CANConv) | GPL-3.0 | 어댑터 |
-| ADWM | [Jie-1203/ADWM](https://github.com/Jie-1203/ADWM) | MIT | 어댑터, 직접 학습한 가중치 |
+| ADWM | [Jie-1203/ADWM](https://github.com/Jie-1203/ADWM) | MIT | 어댑터 |
 | ARConv | [Xueyangwang-will/ARConv](https://github.com/Xueyangwang-will/ARConv) | GPL-3.0 | 어댑터 |
-
-- 저자 가중치는 가중치 자체의 재배포 조건이 확인된 경우에만 올립니다. U2Net 저자 WV3 가중치는 조건이 확인되지 않아 2026-12-09에 삭제했고, 파일 이름과 SHA-256만 `config.json`에 남겼습니다.
 
 ## 데이터
 

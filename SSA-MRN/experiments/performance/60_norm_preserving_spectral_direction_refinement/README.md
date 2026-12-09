@@ -4,7 +4,7 @@
 |:---:|:---:|:---:|:---:|
 | 성능 개선 | 이병현 | 사전 검증 완료 | **성능 비교 아님** |
 
-**변경:** 기준 모델 C2MS 출력의 픽셀별 밴드 벡터 크기(norm)는 그대로 두고 방향만 고치는 보정 헤드를 계획했습니다. 학습하기 전에 0단계로, 보관된 C2MS 가중치(QB·GF2·WV3 seed 42·43·44, WV3 모델의 WV2 전이)가 남긴 각도 오차가 어디에 있는지와 두 관문(Ga 국소 방향 보정 상한, Gb 방향 오차의 PSNR 비중)을 학습 없이 확인했습니다.
+**변경:** 기준 모델 C2MS 출력의 픽셀별 밴드 벡터 크기(norm)는 그대로 두고 방향만 고치는 보정 헤드를 계획했습니다.
 
 **결과:** QB 3시드에서 고주파만 정답으로 바꾸면 SAM 4.576° → 0.361°, 저주파만 바꾸면 4.481°로, 각도 오차는 대부분 고주파 세부에 있었습니다. 방향만 정답으로 바꾼 상한은 PSNR +2.40 dB로 Gb를 통과했지만, 8×8 창의 교차 적합 밴드 변환 상한은 SAM +0.088°(악화)로 Ga(−0.50° 이상 감소)에 미달해 1단계 학습을 하지 않았습니다.
 
@@ -55,7 +55,7 @@
 
 이 결과는 이미 여러 번 탐색에 쓴 RR test로 계산했습니다. 오라클은 정답을 쓰는 상한이므로 성능 개선으로 해석하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 학습한 후보가 없으므로 **성능 비교 아님**입니다. Gb는 통과했지만 Ga가 미달해 계획한 1단계(국소 정보 위주의 작은 방향 헤드)는 진행하지 않았습니다.
 
@@ -84,7 +84,7 @@ C2MS는 QB RR SAM 4.58°로 단일 추론 모델 13개 중 7위입니다. 목표
 
 | 항목 | 정의 |
 |---|---|
-| 대상 모델 | C2MS best.pt: QB는 [성능 53번](../53_scale_mixed_training/README.md), GF2·WV3는 [성능 54번](../54_multi_sensor_scale_mixed_training/README.md), seed 42·43·44. WV2는 WV3 모델의 전이 |
+| 대상 모델 | C2MS: QB는 [성능 53번](../53_scale_mixed_training/README.md), GF2·WV3는 [성능 54번](../54_multi_sensor_scale_mixed_training/README.md), seed 42·43·44. WV2는 WV3 모델의 전이 |
 | 데이터 | 각 센서 RR test 20장 전체(정답 있음). FR은 정답이 없어 쓰지 않았습니다 |
 | 추론·지표 | CPU FP32 추론, DN에서 `common/metrics.rr_metrics`. 보관 평가의 RR PSNR·SAM을 모든 모델에서 1e-3 이내로 재현했습니다 |
 | 저주파 | 센서 MS MTF(성능 54번 `prepare.SENSORS`, 41탭, 복제 경계)를 전체 해상도에 적용, 추출 없음 |
@@ -132,11 +132,10 @@ C2MS는 QB RR SAM 4.58°로 단일 추론 모델 13개 중 7위입니다. 목표
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [prepare.py](prepare.py): 0단계 진단·관문 계산. `python prepare.py`로 다시 만들고, `--plot-only`로 그래프만 다시 그립니다. 보관된 RR 평균을 재현하지 못하면 중단합니다.
 - [config.json](config.json): 측정 전에 고정한 진단·관문·1단계 계획.
-- [results/phase0.json](results/phase0.json): 대상·시드별 평균, 장면별 PSNR·SAM·ERGAS, 사용한 가중치 경로와 SHA-256, 실행 환경.
 - [manifest.json](manifest.json): 이 폴더 파일의 크기·SHA-256.
 
 </details>

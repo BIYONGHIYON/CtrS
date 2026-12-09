@@ -26,4 +26,4 @@ SAM 단위는 도(°), PSNR 단위는 dB입니다. Q2n은 QB·GF2의 Q4, WV3·WV
 
 기존 Python 재추론과 과거 보고값의 차이, MATLAB과 Python의 차이는 각 case summary.json에 분리했습니다. FR_OBS는 기존 Python 관측 오차로 별도 보존하며 MATLAB 지표라고 표시하지 않습니다. 각 시드의 20장 평균을 먼저 구한 뒤 시드 평균±표본 SD를 계산했습니다.
 
-재평가 옵션·MATLAB release·source/data/checkpoint SHA-256은 case별 manifest에 있습니다. 과거 보고서는 덮어쓰지 않았습니다.
+재평가 옵션·MATLAB release·코드와 데이터의 SHA-256은 case별 manifest에 있습니다. 과거 보고서는 덮어쓰지 않았습니다.

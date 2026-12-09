@@ -37,7 +37,7 @@ A1·A2는 원본 A0보다 validation MSE가 각각1.421%·0.847% 낮지만 A3보
 
 사전 규칙은 A1 또는 A2의 best validation MSE가 A3의1.005배 이내이면 네 군을 seed43·44로 반복하는 것이었습니다. 둘 다 이 범위를 벗어나 반복 확대를 중단합니다. 이 결정에 test를 사용하지 않았습니다. A0·A1 best가 마지막epoch이므로 충분히 수렴한 뒤에도 같은 순위가 유지된다고 확정하지 않습니다. 단일 시드의 결과를 정규화 효과의 보편적 인과 증거로 해석하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **학습 완료·평가 대기 / 판단 보류**입니다. 평균 제거·대비 조절을 분리한 두 후보는 사전 validation 기준을 넘었으므로 seed43·44 반복은 진행하지 않습니다. 저장된 네 군의 best로 RR·FR 각20장 전체 평가를 수행하고 고정5장면·전체 숫자·비교 그래프를 보존합니다. test를 본 뒤 best·학습량·정규화 설정을 바꾸지 않습니다.
 
@@ -50,7 +50,7 @@ A1·A2는 원본 A0보다 validation MSE가 각각1.421%·0.847% 낮지만 A3보
 
 33·38번의 공유 가역 정규화는 RR 이득이 반복됐으나 FR은 시드별로 엇갈렸습니다. 39번 국소 정규화도 전역 방식보다 평균 성능이 악화했습니다. 이번에는 전역 정규화의 평균 제거와 대비 조절을 분리해 어떤 요소가 validation 이득에 기여하는지 확인했습니다.
 
-seed42 네 군 모두100epoch·26,800회 업데이트를 완료했습니다. 학습과 validation은 완료했으며 RR·FR test는 의도적으로 실행하지 않았습니다. 저장된 가중치를 이용한 전체 평가가 다음 단계입니다. 최종 성능 개선이나 새 기준 모델 채택을 확정하지 않습니다.
+seed42 네 군 모두100epoch·26,800회 업데이트를 완료했습니다. 학습과 validation은 완료했으며 RR·FR test는 의도적으로 실행하지 않았습니다. 최종 성능 개선이나 새 기준 모델 채택을 확정하지 않습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -77,7 +77,7 @@ LR MS 전체 C·H·W에서 샘플별 모집단 평균 μ와 표준편차 σ를 �
 | best | epoch0 포함 전체 validation MSE 최소, 정확한 동률이면 이른 epoch |
 | 공정성 | 네 군 초기 상태와 실제100epoch 배치 순서 해시 일치; 업데이트 생략0회 |
 
-원래 DN/2047 정규화와 제공 LMS를 유지하며 입력·예측을 clipping하지 않습니다. micro batch도 고정해 BatchNorm 조건을 맞췄습니다. 학습된 가중치나 checkpoint 내부 설정을 정리를 위해 변경하지 않았습니다.
+원래 DN/2047 정규화와 제공 LMS를 유지하며 입력·예측을 clipping하지 않습니다. micro batch도 고정해 BatchNorm 조건을 맞췄습니다.
 
 </details>
 
@@ -105,19 +105,14 @@ LR MS 전체 C·H·W에서 샘플별 모집단 평균 μ와 표준편차 σ를 �
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [단일 셀 실행기](run.py) · [보관 검증·집계](prepare.py) · [보관 설정](config.json) · [학습 당시 설정](provenance/config.json) · [원본 실행 셀](provenance/run_cell.py) · [원본 소스](provenance/source/) · 가중치12개 · [데이터 manifest](provenance/data_manifest.json) · [예시 선택](provenance/selection.json) · [원본 보존 대응](provenance/retained_files.json) · [보존 검증](results/retention_verification.json) · [manifest](manifest.json)
 
-각 군의 실제 initial·best·latest를 원본 바이트 그대로 보존했습니다. latest에는 optimizer·AMP scaler·Python/NumPy/Torch CPU/CUDA RNG·배치 generator·현재 순서·다음 batch·누적 손실·history·best_model이 포함된다는 실행 기록을 보존했습니다. 원본 소스·설정·compact epoch 기록과 원본 학습 곡선을 함께 보관합니다.
+latest에는 optimizer·AMP scaler·Python/NumPy/Torch CPU/CUDA RNG·배치 generator·현재 순서·다음 batch·누적 손실·history·best_model이 포함된다는 실행 기록을 보존했습니다. 원본 소스·설정·compact epoch 기록과 원본 학습 곡선을 함께 보관합니다.
 
 보관 환경에서 원본 ZIP SHA256·CRC·내부63개 항목 해시를 확인했고 그중 상세 로그·상태12개를 제외한 원본51개를 이 폴더에 바이트 그대로 보존했습니다. 네 군의101개 epoch 기록·공통 초기 상태·실제 배치 순서·업데이트 수·validation best·반복 진행 규칙을 독립 재계산했습니다. Kaggle에서 네 군의 유한 forward/backward·GPU 상주·두 업데이트 AMP 재개 검사가 통과한 기록을 보존했습니다. 이는 장시간 전체 세션 강제 종료 복구를 검증한 결과와 다릅니다.
 
-이 보관 환경에는 PyTorch·GPU·원본 H5가 없어 checkpoint strict load·원본 데이터 재추론·test 성능 재평가는 수행하지 않았습니다. 해시 검증을 추론 검증으로 표시하지 않습니다. 원본 runtime과 보관 폴더의 파일 배치는 다르므로 원본 Saved Output 또는 다운로드한 training ZIP을 전체 복원해 평가를 재개합니다. 안내는 [학습 당시 실행 문서](provenance/source/KAGGLE_GUIDE.md)를 따릅니다.
-
-```bash
-python SSA-MRN/experiments/performance/40_ms_center_scale_ablation/prepare.py
-python SSA-MRN/common/verify.py --research-track performance --experiment 40
-```
+해시 검증을 추론 검증으로 표시하지 않습니다. 원본 runtime과 보관 폴더의 파일 배치는 다르므로 원본 Saved Output 또는 다운로드한 training ZIP을 전체 복원해 평가를 재개합니다. 안내는 [학습 당시 실행 문서](provenance/source/KAGGLE_GUIDE.md)를 따릅니다.
 
 </details>

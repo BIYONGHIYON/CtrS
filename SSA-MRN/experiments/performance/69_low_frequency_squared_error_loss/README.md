@@ -84,7 +84,7 @@ QB의 RR2는 57번 고정 대조값 대비로도 C2MS_L1SO +0.287 dB·−0.120°
 - **L1을 저주파에서 뺀 SPLIT이 L1을 남긴 L1SO보다 모든 대상에서 나았습니다**(QB +0.13 dB, WV3 +0.07 dB, WV2 +0.80 dB). WV2 전이에서 C2MS_SPLIT은 C2MS보다 SAM −0.206°, 밝기 치우침 5.6 → 3.0 DN이었지만 세부 에너지는 0.585 → 0.479로 더 흐렸습니다.
 - 모두 단일 시드입니다. 68번에서 시드 간 차이가 컸으므로 QB +0.027 dB 같은 작은 차이는 잡음 수준입니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**입니다(seed 42 단일 시드). 학습 전에 정한 1단계 관문을 통과한 갈래가 없어 2단계(3시드)는 하지 않으며, 기준 모델은 C2MS로 유지합니다.
 
@@ -95,7 +95,7 @@ QB의 RR2는 57번 고정 대조값 대비로도 C2MS_L1SO +0.287 dB·−0.120°
 
 - 저주파 제곱 오차는 65번 계열의 관측 불일치와 밝기 치우침을 없애는 데는 효과가 있었고, FR 축척까지 이어졌습니다.
 - 하지만 같은 계수로는 SAM 이득을 잃고, WV3에서는 학습이 크게 덜 됐습니다. 이번 결과로는 원인을 계수 크기(수렴 시점에 맞춘 값, QB에서만 정함)와 손실 형태 자체로 나눌 수 없습니다.
-- 이 방향을 이어 간다면 계수를 줄이거나 학습 초반에 서서히 키우는 갈래, 센서별로 계수를 정하는 갈래를 validation 기준으로 먼저 고르는 것이 필요합니다. 다음 실험은 사용자와 함께 정합니다.
+- 더 작은 계수, 학습 중 계수 변경, 센서별 계수 설정은 확인하지 않았습니다.
 
 <a id="method"></a>
 
@@ -249,14 +249,13 @@ QB의 RR2는 57번 고정 대조값 대비로도 C2MS_L1SO +0.287 dB·−0.120°
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 학습 전에 고정한 갈래·연산·계수·단계·관문·데이터 해시.
 - [prepare.py](prepare.py): 학습 전 확인. `--check`는 학습 패치의 관측 일치와 패치별 위상, `--calibrate`는 손실 계수를 계산합니다(로컬 CPU, 결과는 `provenance/`).
 - [train.py](train.py): 58번 학습기(54번 학습기 + 분광 손실 + EMA 기록)를 그대로 불러와 제곱 오차 식만 정해진 위치에서 69번 손실로 바꿉니다. 바꿀 위치가 정한 횟수만큼 일치하지 않으면 실행을 거부합니다. preflight에서 손실 식, 위상 표(float64 H5와 대조), 캐시와 H5의 행 순서, 2배 거친 쌍의 관측 일치를 확인합니다.
 - [run.py](run.py): 67번 컨트롤러에 학습 분할의 패치별 위상 표 계산(float64 H5, 54번 직접 합성곱, 내부 불일치 1e-6 DN 초과 시 거부)을 더했습니다. [evaluate.py](evaluate.py): 67번 평가(v2.3, 세부 지표, 결과 이미지)와 같고, QB에서는 57번 C2MS(QB RR2 고정 대조값)와 65번을 참조로 함께 평가합니다.
 - [model.py](model.py): 54번 C2MS 구조를 그대로 씁니다. [prepare.py](prepare.py)는 54번 센서 연산을 그대로 내보내고 위상별 추출 함수를 더했습니다.
-- 가중치: `checkpoints/<갈래>_<센서>_s42/best.pt`(선택 에폭 QB 150·150, WV3 148·145)와 `best_ema.pt`는 Git에 있습니다. 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-69`에 있고 [manifest.json](manifest.json)의 `release_assets`에 크기·SHA-256이 있습니다.
 - 결과: `results/<갈래>_<센서>_s42/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`, `evaluation/<대상>_v2_3.json`(장면별 수치), 그래프와 결과 이미지. 실행 기록은 `provenance/run_records/`(실행 설정·캐시와 위상 표 manifest·환경·preflight 기록, 처음 두 번의 preflight 실패 기록 포함)에 있고, 상세 학습 로그는 Git에 넣지 않았습니다.
 - 서버 실행 자료(`provenance/`): 소스 묶음 manifest, 서버 검증(`verify_ctrs69_server.py`), 배치·실행 스크립트(`stage69.ps1`, `launch69.cmd`, `start69.ps1`)와 실행 기록(`launcher.json`, 마지막 서버 검증 결과 `source_verification.json`), AMP 넘침 진단(`diag_amp_overflow.py`).
 

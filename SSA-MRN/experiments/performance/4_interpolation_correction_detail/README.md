@@ -62,9 +62,9 @@ FR의 PAN resize는 MATLAB `imresize`가 아닌 scikit-image 구현이므로 Ds�
 
 LR 보정과 고주파는 SAM 등 일부 지표가 좋아졌으나 PSNR·ERGAS·QNR이 나빠 현재 설정의 채택을 보류합니다. 구조 자체의 가능성을 배제하는 결론은 아닙니다.
 
-과거 Radeon/DirectML K6 재현과는 GPU·PyTorch·best/latest 선택 등 조건이 달라 직접 개선량을 확정하지 않습니다. Windows 손실 탐색 큐도 별도 대조군이며 이 표에 섞지 않습니다.
+과거 Radeon/DirectML K6 재현과는 GPU·PyTorch·평가 에폭 선택 등 조건이 달라 직접 개선량을 확정하지 않습니다. Windows 손실 탐색 큐도 별도 대조군이며 이 표에 섞지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -93,7 +93,7 @@ py`이며 이 보고서와 함께 저장합니다. 학습 run은 `QB_{variant}_k
 - **23탭:** 사용되는 내부 확대 ×4 한 곳·×2 세 곳만 23탭으로 교체합니다. 주기 경계·샘플 삽입 위상도 변경점에 포함됩니다.
 - **LR 보정:** QB MTF 관측과 입력 LMS/MS의 내부 오차로 고른 샘플링 위상으로 예측을 관측하고 `0.1 × bilinear(입력 MS−관측 예측)`을 출력에 더합니다. LR 경계 5픽셀은 마스킹합니다. GT나 예측을 위상 선택에 사용하지 않습니다. 위상 추정·gain은 새 연구 가정입니다.
 - **고주파:** PAN에서 5×5 binomial 저주파를 빼고 1→16→4 Conv 잔차 경로로 더합니다. 마지막 Conv는 0으로 초기화합니다.
-- **가중치 선택:** test를 보기 전에 validation MSE로 저장한 best를 사용했습니다. 네 모델 모두 best는 98에폭, latest는 100에폭입니다. 최신 에폭 평가와 혼동하지 않습니다.
+- **평가 에폭 선택:** test를 보기 전에 validation MSE로 저장한 best를 사용했습니다. 네 모델 모두 best는 98에폭, latest는 100에폭입니다. 최신 에폭 평가와 혼동하지 않습니다.
 - RR 지표는 장면별 계산 후 20장 산술평균입니다. PSNR은 기존 저장소와 동일한 **밴드별 peak 2047 PSNR의 평균**입니다. 정규화 MSE 기반 global PSNR과 다른 정의입니다. 예측값을 지표 계산 전에 0–1로 클리핑하지 않습니다.
 
 </details>
@@ -179,16 +179,10 @@ py`이며 이 보고서와 함께 저장합니다. 학습 run은 `QB_{variant}_k
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [학습 코드](train.py) · [평가 코드](evaluate.py) · 가중치 · [수치·그래프·예시](results)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [학습 코드](train.py) · [평가 코드](evaluate.py) · [수치·그래프·예시](results)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 4 --checkpoint checkpoints/weights/baseline_best.pt
-```
-
-새 실행 옵션은 `python SSA-MRN/experiments/performance/4_interpolation_correction_detail/run.py --help`에서 확인합니다. 기존 서버 runtime을 새 코드로 재개하지 않습니다.
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 </details>

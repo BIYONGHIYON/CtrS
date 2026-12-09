@@ -42,7 +42,7 @@ A0/B0의 RR MSE는 **96.28%**, A1/B0는 **108.51%** 증가했습니다. A1/A0는
 
 [원 실행 전체 지표](results/results.json) · [A0/A1 paired 비교](results/paired_comparison.json) · [사후 B0/직전 후보 비교](results/posthoc_comparison.json). 원 실행 JSON의 B0 미검증 기록은 수정하지 않았습니다.
 
-실측 train+validation 누적은 A0 **19.01분**, A1 **19.16분**입니다. checkpoint·cache·preflight·test·ZIP 시간은 제외되며 전체 세션 시간이 아닙니다. 두 프로세스가 병렬이므로 합해 총 경과 시간으로 표시하지 않습니다. 저장된 peak PyTorch allocation은 약1.70GiB로 GPU 전체 사용률이나 전체 VRAM 사용량을 뜻하지 않습니다. 작은 새 구조와 B0의 실행 시간을 최적화 효과로 분리해 주장하지 않습니다.
+실측 train+validation 누적은 A0 **19.01분**, A1 **19.16분**입니다. 중간 기록·cache·preflight·test·ZIP 시간은 제외되며 전체 세션 시간이 아닙니다. 두 프로세스가 병렬이므로 합해 총 경과 시간으로 표시하지 않습니다. 저장된 peak PyTorch allocation은 약1.70GiB로 GPU 전체 사용률이나 전체 VRAM 사용량을 뜻하지 않습니다. 작은 새 구조와 B0의 실행 시간을 최적화 효과로 분리해 주장하지 않습니다.
 
 <a id="verdict"></a>
 
@@ -61,7 +61,7 @@ A0/B0의 RR MSE는 **96.28%**, A1/B0는 **108.51%** 증가했습니다. A1/A0는
 
 원 논문의 출판 표 숫자를 동일 조건 대조군으로 쓰지 않았습니다. B0는 Git에 보존된 복구 SSA-MRN K6 재현 결과이며 공개 attention/논문 설명 차이와 metric parity 제한이 남아 있습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 개선 없음.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -99,13 +99,13 @@ PAN 세부정보를 HR 특징 전체에 처음부터 섞는 대신 MS 분광 경
 | 학습 | final HR MSE, Adam foreach LR1e−4·betas(0.9,0.999)·eps1e−8·weight decay0; scheduler 없음; 100에폭·seed42·batch=micro32 |
 | 실행 | Tesla T4×2, PyTorch2.11.0+cu128·CUDA12.8·Python3.13.15; AMP FP16/GradScaler·channels-last·deterministic=True·TF32=False·compile=False |
 | 데이터 공급 | PAN/MS/GT train·val FP32 GPU 상주; 기존 CPU randperm 순서를 전 에폭 미리 생성·GPU 적재; 배치 GPU index_select |
-| 선택·평가 | 최소 FP32 validation MSE의 best; 두 모델 best/latest epoch100; FP32 whole scene, 출력 clipping 없음 |
+| 선택·평가 | 두 모델 모두 FP32 validation MSE가 최소인 100에폭 사용; FP32 whole scene, 출력 clipping 없음 |
 | 정합·마스크·증강 | 제공 H5 그대로; 추가 정합·crop·mask·augmentation·관측 보정·보조 손실 없음 |
 | 입력 경로 차이 | B0는 제공 LMS+PAN+MS; A는 원본 MS+PAN. LMS는 A 학습 입력에 없고 FR metric 참조에만 사용 |
 
 [데이터 SHA256·shape](results/data_manifest.json) · [실행 환경](results/environment.json) · [검증 근거](results/verification.json).
 
-**변인통제 범위:** A0/A1의 공통 가중치 초기화 SHA256과 100에폭 실제 순서가 일치합니다. 원 실행의 [baseline_control.json](results/baseline_control.json)은 B0 미검증 상태이며 이를 유지했습니다. 이번 보관 때 이미 Git에 있는 [Kaggle B0](../7_band_gated_detail/results/results.json)의 train/val/RR/FR 해시·shape, nominal 학습 조건, 환경, metric 소스와 실제 배치 순서, checkpoint 내부 config·history·epoch·optimizer를 **사후 대조**했습니다. 실행 전에 B0 검증이 끝났거나 B0를 이번에 재학습했다고 표시하지 않습니다.
+원 실행의 [baseline_control.json](results/baseline_control.json)은 B0 미검증 상태이며 이를 유지했습니다. 실행 전에 B0 검증이 끝났거나 B0를 이번에 재학습했다고 표시하지 않습니다.
 
 53,600 nominal batch 중 실제 Adam 업데이트는 **B0 53,585 / A0 53,588 / A1 53,586**입니다. AMP GradScaler의 skip 수가 15/12/14로 달라 realized update count가 완전히 같은 실험이 아니며 bitwise parity도 아닙니다. validation batch를 FP32로 계산하는 규약은 같지만 누적 구현은 새 worker입니다. 따라서 **같은 nominal recipe·별도 세션·구조/입력/용량 차이**의 관측 비교입니다. 다른 구조인 B0와 초기 가중치·계산량이 같다고 주장하지 않습니다.
 
@@ -179,15 +179,11 @@ PAN 세부정보를 HR 특징 전체에 처음부터 섞는 대신 MS 분광 경
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 11 --checkpoint checkpoints/runs/A0_QB_s42/best.pt
-```
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 `run.py`는 Kaggle 한 셀 실행 코드입니다. 파일 전체를 셀에 넣고 상단 설정을 지정합니다. 학습 당시 고정된 소스 경로는 재현을 위해 유지했습니다.
 

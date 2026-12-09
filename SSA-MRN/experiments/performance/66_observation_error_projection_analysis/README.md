@@ -4,7 +4,7 @@
 |:---:|:---:|:---:|:---:|
 | 성능 개선 | 이병현 | 사전 검증 완료 | **성능 비교 아님** |
 
-**변경:** 새로 학습하지 않았습니다. [성능 63번](../63_l1_reconstruction_loss/README.md)(L1)과 [성능 65번](../65_l1_spectral_loss/README.md)(L1 + 분광 손실)이 보조 판정에서 원래 해상도 관측 비율(1.32, 1.47)로 미달한 원인을 분석했습니다. 보관된 seed 42 가중치의 관측 오차를 성분별로 나누고, [성능 45번](../45_exact_observation_projection/README.md)의 관측 일치 사영을 추론 때 붙였을 때 RR·RR2·FR_WALD·FR 지표가 어떻게 바뀌는지 같은 test 20장에서 다시 평가했습니다.
+**변경:** 새로 학습하지 않았습니다. [성능 63번](../63_l1_reconstruction_loss/README.md)(L1)과 [성능 65번](../65_l1_spectral_loss/README.md)(L1 + 분광 손실)이 보조 판정에서 원래 해상도 관측 비율(1.32, 1.47)로 미달한 원인을 분석했습니다.
 
 **결과:** L1 계열의 관측 오차 증가는 MS 나이퀴스트 아래의 저주파 성분에서 나왔습니다(65번 seed 42 22.6 DN, C2MS 14.9 DN). 고주파 에일리어싱은 오히려 줄었습니다. 사영은 관측 오차를 0으로 만들면서 RR PSNR을 세 시드 모두 약 +0.04 dB 올렸습니다. QB 3시드(42-44) 평균으로 65번 + 사영은 같은 시드 53번 C2MS 대비 RR PSNR +0.072 dB·SAM −0.102°·ERGAS −0.027이었고, RR2(고정 대조값 대비 −0.001 dB / +0.051°)·FR_WALD·관측 일치를 포함한 v2.3 수치 항목을 모두 허용폭 안에서 통과했습니다. 사영끼리 비교하면(C2MS + 사영 대비) PSNR +0.033 dB로 잡음 문턱 미만입니다. 65번 3단계(54번 C2MS 대비 3시드 평균)에 사영을 붙이면 GF2 RR PSNR +0.191 dB·SAM −0.028°, WV3 +0.130 dB·SAM −0.090°, WV2 전이 +0.171 dB·SAM −0.348°로 세 대상 모두 수치 항목을 통과했습니다. WV2는 시드별로 −0.52에서 +0.76 dB까지 갈립니다.
 
@@ -54,7 +54,7 @@
 
 ### 시드별 결과 (seed 42-44)
 
-seed 43·44는 [analysis_s43.json](results/analysis_s43.json)·[analysis_s44.json](results/analysis_s44.json)에 있습니다. 65번 seed 43·44 가중치는 [성능 65번](../65_l1_spectral_loss/README.md)의 2단계 학습에서 나온 best.pt(148·149에폭)입니다. 사영하지 않은 값은 서버 평가와 같습니다.
+seed 43·44는 [analysis_s43.json](results/analysis_s43.json)·[analysis_s44.json](results/analysis_s44.json)에 있습니다. 사영하지 않은 값은 서버 평가와 같습니다.
 
 | 시드 | 모델 | RR PSNR | RR SAM | RR ERGAS | RR2 PSNR / SAM | FR_WALD PSNR / SAM | 관측 RMSE | 저주파 성분 |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
@@ -207,7 +207,7 @@ MSE로 학습한 모델은 입력이 같을 때 가능한 정답들의 평균을
 - **사영끼리 비교한 이득:** 사영은 C2MS에도 +0.040 dB를 주므로, L1 + 분광의 순수 이득은 사영끼리 비교한 RR PSNR +0.083 dB, SAM −0.102°입니다.
 - **비용:** 사영은 장면당 공액 기울기법 108회 반복이 붙습니다(로컬 CPU에서 512×512 한 장 약 30초). 한 번에 출력하는 CNN과는 구분해서 보고해야 합니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 학습한 후보가 아닌 사후 분석이므로 **성능 비교 아님**입니다.
 
@@ -231,7 +231,7 @@ MSE로 학습한 모델은 입력이 같을 때 가능한 정답들의 평균을
 
 2026-10-26 사용자 요청으로 로컬 CPU에서 seed 42를 실행했고(1,312초), 2026-10-27 65번 seed 43 학습이 끝난 뒤 seed 43을 같은 스크립트로 추가했습니다(660초). seed 44는 같은 날 65번 평가가 끝난 뒤 서버 CPU에서 자동으로 실행했습니다(01:10-01:16, 359초). 서버에서 돌리기 위해 [prepare.py](prepare.py)에 test 파일·65번 가중치·출력 위치 인자(`--rr`, `--fr`, `--l1s`, `--out`)를 추가했고 기본값과 계산은 바꾸지 않았습니다. seed 44의 사영하지 않은 값은 서버 GPU 평가(65번)와 최대 1.4e-6 차이로 같았고, FFT 연산 확인값도 2.4e-15였습니다. seed 43에는 63번(L1만) 가중치가 없어 C2MS와 65번만 계산했습니다. 결과 이미지까지 만들었습니다. 같은 계산을 먼저 임시 스크립트로 한 번 돌렸고, 저장소의 [prepare.py](prepare.py)로 다시 돌린 평균 지표가 완전히 같은 것을 확인했습니다. 기준 모델은 C2MS로 유지합니다.
 
-2026-10-27 사용자 요청으로 65번 3단계의 GF2·WV3 가중치에도 사영을 붙였습니다(WV2 전이 포함). 65번 seed 44가 서버 GPU에서 학습 중이어서, 서버 자원을 확인한 뒤 남는 CPU(4스레드, 낮은 우선순위)로 실행 중인 학습 폴더와 분리된 폴더에서 돌렸습니다. seed 42는 18:26-18:57, seed 43은 사용자 요청으로 18:37부터 병렬로 돌려 19:06에 끝났습니다. seed 44는 65번이 끝난 뒤 성능 67번이 GPU에서 학습하는 동안 같은 방식으로 23:41-00:03에 돌렸습니다. 이를 위해 [prepare.py](prepare.py)에 `--sensor`(GF2·WV3), `--data`, `--c2ms`, `--threads` 인자를 추가했고, QB 기본 계산은 바꾸지 않았습니다.
+2026-10-27 사용자 요청으로 65번 3단계의 GF2·WV3  학습 모델에도 사영을 붙였습니다(WV2 전이 포함). 65번 seed 44가 서버 GPU에서 학습 중이어서, 서버 자원을 확인한 뒤 남는 CPU(4스레드, 낮은 우선순위)로 실행 중인 학습 폴더와 분리된 폴더에서 돌렸습니다. seed 42는 18:26-18:57, seed 43은 사용자 요청으로 18:37부터 병렬로 돌려 19:06에 끝났습니다. seed 44는 65번이 끝난 뒤 성능 67번이 GPU에서 학습하는 동안 같은 방식으로 23:41-00:03에 돌렸습니다. 이를 위해 [prepare.py](prepare.py)에 `--sensor`(GF2·WV3), `--data`, `--c2ms`, `--threads` 인자를 추가했고, QB 기본 계산은 바꾸지 않았습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -470,15 +470,15 @@ WV2에서는 사영이 밴드 밝기 치우침을 지워 장면 PSNR이 0.48-0.8
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-- [prepare.py](prepare.py): 관측 오차 분해, 사영 전후 재평가, 그래프·결과 이미지 생성. `--seed`로 시드를 고르고, 결과 이미지는 고정 seed 42로만 만듭니다. 53·63·65번 보관 가중치와 65번 `model.py`·`prepare.py`(54번 C2MS 구조·센서 연산)를 그대로 씁니다. `--plot-only`, `--images-only`로 일부만 다시 만들 수 있고, `--median-test`는 평균 대 중앙값 확인을 실행합니다.
+- [prepare.py](prepare.py): 관측 오차 분해, 사영 전후 재평가, 그래프·결과 이미지 생성. `--seed`로 시드를 고르고, 결과 이미지는 고정 seed 42로만 만듭니다. `--plot-only`, `--images-only`로 일부만 다시 만들 수 있고, `--median-test`는 평균 대 중앙값 확인을 실행합니다.
 - [config.json](config.json): 분석 설정.
 - [results/analysis_s42.json](results/analysis_s42.json)·[analysis_s43.json](results/analysis_s43.json)·[analysis_s44.json](results/analysis_s44.json): 시드별, 모델·사영 여부별 평균과 장면별 RR·RR2·FR_WALD·FR 지표, 관측 오차 분해, 공액 기울기법 반복 수, FFT 연산 확인값.
-- `provenance/server_seed44/`: seed 44 서버 실행 기록입니다. 65번 종료를 기다린 대기 스크립트와 실행 스크립트, 완료 표시, 입력 해시(`inputs_sha256.json`: test RR·FR 파일, 65번·53번 seed 44 `best.pt`, `prepare.py`)가 있으며, test 파일과 가중치의 입력 해시는 저장소의 파일과 같습니다. `prepare.py`의 해시는 GF2·WV3 인자를 더하기 전 판과 같습니다(QB 계산은 그 뒤에도 바뀌지 않았습니다).
+- `provenance/server_seed44/`: seed 44 서버 실행 기록입니다. `prepare.py`의 해시는 GF2·WV3 인자를 더하기 전 판과 같습니다(QB 계산은 그 뒤에도 바뀌지 않았습니다).
 - `results/images/L1S_vs_L1S_projected_<GF2|WV3|WV2>/`: 65번 3단계 seed 42의 사영 전후 결과 이미지와 `result_images.json`(장면·확대 창·PSNR).
-- `results/analysis_<GF2|WV3>_s<42-44>.json`과 대상별 그래프 `analysis_<센서>_s<seed>_<대상>.png`: 65번 3단계 가중치의 사영 전후 지표, 관측 오차 분해, 대상별 v2.3 비교(65번·65번 + 사영·C2MS + 사영 대 C2MS, 65번 + 사영 대 C2MS + 사영). `python prepare.py --sensor WV3 --seed 42`처럼 다시 만들 수 있습니다(가중치는 65·54번 보관본).
-- `provenance/server_stage3/`: GF2·WV3 서버 실행 기록입니다. 실행 스크립트(`run66s3.ps1`, seed 43 병렬용 `run66s3b.ps1`, seed 44용 `run66s44.ps1`, 시작 스크립트), 완료 표시(`done43.json`·`done44.json`), 입력 해시(`inputs_<센서>_s<seed>.json`: 65번·54번 `best.pt`, `prepare.py`)가 있으며, 가중치의 입력 해시는 저장소의 파일과 같습니다. `prepare.py`의 해시는 seed 42·43이 결과 이미지 생성(`sensor_images`)을 더하기 전 판, seed 44가 평균 대 중앙값 확인(`median_test`)을 더하기 전 판과 같습니다. 이후 바뀐 것은 이미지 생성과 이 확인뿐이고 지표 계산은 같습니다. 실행·대기 로그는 Git에서 제외하는 `.log` 파일이라 보관하지 않았고, 모든 실행의 오류 출력은 비어 있었으며 결과 파일은 끝까지 기록됐습니다.
+- `results/analysis_<GF2|WV3>_s<42-44>.json`과 대상별 그래프 `analysis_<센서>_s<seed>_<대상>.png`: 65번 3단계 가중치의 사영 전후 지표, 관측 오차 분해, 대상별 v2.3 비교(65번·65번 + 사영·C2MS + 사영 대 C2MS, 65번 + 사영 대 C2MS + 사영).
+- `provenance/server_stage3/`: GF2·WV3 서버 실행 기록입니다. `prepare.py`의 해시는 seed 42·43이 결과 이미지 생성(`sensor_images`)을 더하기 전 판, seed 44가 평균 대 중앙값 확인(`median_test`)을 더하기 전 판과 같습니다. 이후 바뀐 것은 이미지 생성과 이 확인뿐이고 지표 계산은 같습니다. 실행·대기 로그는 Git에서 제외하는 `.log` 파일이라 보관하지 않았고, 모든 실행의 오류 출력은 비어 있었으며 결과 파일은 끝까지 기록됐습니다.
 - [results/median_vs_mean.json](results/median_vs_mean.json): 평균 대 중앙값 확인의 모델 경로, 관측 RMSE, 비교별 국소 상관·평균 차이·밝기/PAN 표준편차 분위·밴드별 값, RR 정답 − LMS 잔차 통계(`prepare.py --median-test`).
 - [manifest.json](manifest.json): 이 폴더 파일의 크기·SHA-256.
 

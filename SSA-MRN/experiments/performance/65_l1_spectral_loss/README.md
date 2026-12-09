@@ -62,7 +62,7 @@ QB RR·FR test 20장 평균을 시드별로 같은 시드의 53번 C2MS와 짝�
 - 같은 시드 53번 대비 RR2는 시드 평균 −0.219 dB / +0.175°입니다(참고, 판정에는 고정 대조값 사용).
 - 참고 지표(시드 평균, C2MS → 후보): FR QNR 0.810 → 0.949, Ds 0.169 → 0.030, Dλ 0.026 → 0.022, 관측 RMSE 15.51 → 22.13 DN입니다.
 - 58번 분광 손실 C2MS(MSE + 0.01) 대비(같은 시드, 참고): seed 43은 RR PSNR −0.028 dB·SAM −0.051°, seed 44는 −0.010 dB·−0.045°입니다. L1 + 분광은 MSE + 분광보다 SAM을 약 0.05° 더 낮추지만 PSNR은 조금 낮습니다.
-- **validation(선택 가중치, 53번 선택 가중치 대비):** PSNR −0.045 / −0.018 / −0.047 dB(평균 −0.037), SAM −0.073 / −0.078 / −0.067°(평균 −0.073°)입니다. SAM은 test와 같은 방향이고, PSNR은 validation에서 세 시드 모두 조금 낮았습니다.
+- **validation(선택 모델, 53번 선택 모델 대비):** PSNR −0.045 / −0.018 / −0.047 dB(평균 −0.037), SAM −0.073 / −0.078 / −0.067°(평균 −0.073°)입니다. SAM은 test와 같은 방향이고, PSNR은 validation에서 세 시드 모두 조금 낮았습니다.
 - 선택 에폭은 150 / 148 / 149, AMP가 건너뛴 업데이트는 80,400회 중 24 / 24 / 25회입니다.
 
 ### seed 42 상세 (1단계 선별)
@@ -96,13 +96,13 @@ QB RR·FR test 20장 평균입니다. 네 모델을 같은 서버·같은 코드
 |---|---|
 | test RR SAM ≤ −0.05° | −0.111° ✓ |
 | test RR PSNR ≥ −0.04 dB | +0.077 dB ✓ |
-| validation도 같은 방향 (선택 가중치, 53번 선택 가중치 대비) | SAM −0.073° ✓, PSNR −0.045 dB (조건 −0.04 dB에 0.005 dB 미달) |
+| validation도 같은 방향 (선택 모델, 53번 선택 모델 대비) | SAM −0.073° ✓, PSNR −0.045 dB (조건 −0.04 dB에 0.005 dB 미달) |
 
 63번과 같이 test 조건은 통과했지만 validation PSNR이 조건에 조금 못 미쳤습니다. 2단계(seed 43·44)는 사용자 결정으로 진행했습니다.
 
 ### validation과 학습 기록
 
-- 선택 가중치는 validation MSE 최소인 150에폭입니다. 53번 선택 가중치 대비 validation은 PSNR −0.045 dB·SAM −0.073°, 거친 축척 PSNR +0.264 dB·SAM −0.088°입니다.
+- 선택 모델은 validation MSE 최소인 150에폭입니다. 53번 선택 모델 대비 validation은 PSNR −0.045 dB·SAM −0.073°, 거친 축척 PSNR +0.264 dB·SAM −0.088°입니다.
 - 거친 쌍 ÷ 원래 쌍 학습 L1은 첫 에폭 0.833, 마지막 에폭 0.434로 63번(0.833, 0.421)과 비슷합니다.
 - 80,400회 중 24회 업데이트가 건너뛰어졌습니다. EMA(β 0.99)는 148에폭이 validation 최소였지만(PSNR 40.238 dB), test 평가는 하지 않았습니다.
 
@@ -122,7 +122,7 @@ QB RR·FR test 20장 평균입니다. 네 모델을 같은 서버·같은 코드
 - **관측 일치 악화는 일관됩니다.** 원래 해상도 출력의 관측 RMSE가 세 대조군 모두 대비 1.31-1.47배로 허용폭(1.10)을 넘었고, 63번(L1만)보다도 1.11배 컸습니다. L1 학습과 분광 손실이 모두 원래 해상도 출력을 입력 MS와 덜 맞게 만드는 방향입니다. 같은 출력에서 FR Ds·QNR은 크게 좋아져, 원래 해상도 출력의 성질이 크게 달라졌다는 점은 분명합니다.
 - 단일 시드이고 QB만 확인했습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 네 대상 모두 **부분 개선**입니다. 기준 모델은 C2MS로 유지합니다.
 
@@ -401,13 +401,12 @@ WV2에서는 65번이 여섯 장면 모두 0.9-1.1 dB 낮아, 후보에 가장 �
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [train.py](train.py): 58번 학습기에 L1 치환만 적용한 학습 진입점. [model.py](model.py)·[prepare.py](prepare.py)는 54번 C2MS 구조와 센서 연산을 그대로 씁니다.
 - [run.py](run.py)·[evaluate.py](evaluate.py): 63번과 같은 컨트롤러와 평가(53번 대조군과 57번 두 참조 대비 v2.3, 결과 이미지).
 - [config.json](config.json): 학습 전에 고정한 설정·계수·대조군 방침·관문. [분광 계수 측정 기록](provenance/spectral_weight_calibration.json). 서버에 봉인된 설정·소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다. 저장소의 학습 소스는 봉인 해시와 같고, config.json은 평가 후 첫머리의 상태·개선 여부 필드만 바꿨습니다.
-- 가중치: seed별 `checkpoints/C2MS_L1S_QB_s<seed>/best.pt`(선택 에폭 150 / 148 / 149)와 `best_ema.pt`는 Git에 있습니다. 재개용 `latest.pt`와 초기 `initial.pt`(세 시드)는 GitHub Release `weights-experiments-performance-65`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다.
-- 3단계 가중치: `checkpoints/C2MS_L1S_<GF2|WV3>_s<42-44>/best.pt`(선택 에폭 GF2 149·150·148, WV3 149·148·144)와 `best_ema.pt`는 Git에, `latest.pt`·`initial.pt`는 같은 Release에 있습니다. 결과는 `results/C2MS_L1S_<GF2|WV3>_s<seed>/`(WV3는 `evaluation/WV2_v2_3.json` 포함)에 있습니다. 실행 기록은 `provenance/stage3/`(서버 소스 manifest·검증, 실행 스크립트, `run_records/`)에 있고, 봉인 설정은 [runtime_config.json](provenance/stage3/run_records/runtime_config.json)입니다.
+- 결과는 `results/C2MS_L1S_<GF2|WV3>_s<seed>/`(WV3는 `evaluation/WV2_v2_3.json` 포함)에 있습니다. 실행 기록은 `provenance/stage3/`(서버 소스 manifest·검증, 실행 스크립트, `run_records/`)에 있고, 봉인 설정은 [runtime_config.json](provenance/stage3/run_records/runtime_config.json)입니다.
 - 결과: `results/C2MS_L1S_QB_s<seed>/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`, `evaluation/QB_v2_3.json`(장면별 수치), 그래프와 결과 이미지.
 - 실행 기록: seed 42는 `provenance/run_records/`(준비·벤치마크·preflight·컨트롤러 기록, 캐시 manifest, 환경)와 자동 시작 대기 스크립트·기록(`wait65.ps1`, `watcher.log`), seed 43·44는 `provenance/stage2/`(서버 소스 manifest·검증, 실행 스크립트, `run_records/`)에 있습니다. stage2의 봉인 설정은 [runtime_config.json](provenance/stage2/run_records/runtime_config.json)입니다. 실행·대기 로그(`.log`)는 Git에서 제외하므로 저장소에는 없고, 같은 폴더의 JSON 기록과 봉인 설정으로 실행을 확인할 수 있습니다.
 

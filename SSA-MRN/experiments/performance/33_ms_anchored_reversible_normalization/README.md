@@ -66,7 +66,7 @@ RR PSNR은 peak2047의 밴드별 값을 장면 안에서 평균한 뒤20장 평�
 
 UniPAN의 분포 통일과 RevIN의 통계 제거·복원 개념을 참고했습니다. 이번 공유 affine 변환은 UniPAN의 비선형 변환을 완전히 재현한 구현이 아니며 세계 최초라고 주장하지 않습니다. RevIN의 시계열 성과를 팬샤프닝 성과로 간주하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **개선·단일 시드 확인, 최종 채택 보류**입니다. 같은 조건에서 주요 RR·잠정 FR이 함께 개선해 저장소 분류는 개선으로 기록합니다. 현재 연구 기준 모델을 자동으로 교체하지 않습니다.
 
@@ -81,7 +81,7 @@ UniPAN의 분포 통일과 RevIN의 통계 제거·복원 개념을 참고했습
 
 팀의 기존 성능 개선 연구에서 RR 정확도와 FR 일관성을 함께 높일 수 있는 학습 방법을 검토했습니다. 선행 실험의 RR 개선·FR 악화 현상을 참고해, 입력의 밝기·대비 변화에 대한 의존을 줄이면 두 평가가 함께 개선될 수 있다는 가설을 세웠습니다. 분포 차이가 선행 실패의 유일한 원인이라고 확정하지 않습니다.
 
-2026-10-16 01:48:59 KST에 두 군의 RR·FR 각20장 평가가 끝났고 결과 ZIP도 생성했습니다. 업로드된 ZIP의 원본 해시와 내부57개 항목의 크기·해시·CRC를 확인하고 이력·선택 가중치·장면별 평균을 대조했습니다. 본 결과는 QuickBird·seed42의 단일 학습 비교입니다. 전체 모델을 다시 학습하거나 원본 H5로 재평가한 결과는 아닙니다.
+2026-10-16 01:48:59 KST에 두 군의 RR·FR 각20장 평가가 끝났고 결과 ZIP도 생성했습니다. 업로드된 ZIP의 원본 해시와 내부57개 항목의 크기·해시·CRC를 확인하고 이력·선택 모델·장면별 평균을 대조했습니다. 본 결과는 QuickBird·seed42의 단일 학습 비교입니다. 전체 모델을 다시 학습하거나 원본 H5로 재평가한 결과는 아닙니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -156,22 +156,15 @@ N0는 수치·그래프 대조군으로 유지하며 같은5장면의 원본 패
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[단일 셀 실행기](run.py) · [학습 없는 검사](prepare.py) · [현행 설정](config.json) · [학습 당시 원본 설정](provenance/config.json) · [실제 실행 셀](provenance/run_cell.py) · [학습 당시 원본 소스](provenance/source) · 가중치 · [데이터 manifest](provenance/data_manifest.json) · [예시 선택](provenance/selection.json) · [보존 manifest](manifest.json)
+[단일 셀 실행기](run.py) · [학습 없는 검사](prepare.py) · [현행 설정](config.json) · [학습 당시 원본 설정](provenance/config.json) · [실제 실행 셀](provenance/run_cell.py) · [학습 당시 원본 소스](provenance/source) · [데이터 manifest](provenance/data_manifest.json) · [예시 선택](provenance/selection.json) · [보존 manifest](manifest.json)
 
 [N0 장면별 전체 지표](results/N0/metrics.json) · [N1 장면별 전체 지표](results/N1/metrics.json) · [N0 이력](results/N0/history.json) · [N1 이력](results/N1/history.json) · [장면별 차이](results/paired_scene_deltas.json) · [검증 기록](results/verification.json)
 
-실제 초기 가중치2개와 best/latest4개의 원본 바이트를 보존했습니다. latest에는 optimizer·scaler·RNG·배치 생성기·순서·다음 배치 위치·best_model과 실제history가 포함됩니다. 체크포인트 내부 설정과 학습 당시 소스는 수정하지 않았습니다. 원본 보관근거와 현재 파일의 해시는 provenance와manifest에 연결합니다. 현행 실행기는 새 실험의 등록 정보만 적용하며 모델·worker의 내장 소스는 원본과 같습니다. 기존runtime에 새 코드를 덮어써 재개하지 않습니다.
+학습 당시 소스와 설정은 `provenance/`에 있습니다.
 
-Kaggle 실행 당시 두 군의 유한forward/backward·GPU상주·짧은AMP 중단재개 검사가 통과했습니다. 이는4개 학습샘플의 두 업데이트 경로 검사이며 장시간 세션 강제종료 복구까지 검증한 것은 아닙니다. 보관 환경에서도 실제 초기·best·latest 6개를 strict load하고 유한 CPU 합성 추론을 확인했습니다. latest 안의 best_model과 실제 best.pt의 일치도 확인했습니다. 이번 검사는 원본 H5 전체 재추론이나 장시간 CUDA 재개 검증과 다르며 구체적 수행 범위를 검증 기록에 분리했습니다.
-
-```bash
-python SSA-MRN/common/verify.py --research-track performance --experiment 33
-python SSA-MRN/experiments/performance/33_ms_anchored_reversible_normalization/prepare.py
-```
-
-추가 시드는 같은 33번 아래 후보·센서·시드별로 보관합니다. run.py의 SEED와 RUN_ID만 함께 바꾸고 RESUME_FROM은 비워 처음부터 학습합니다. 코드·학습 조건과 선택 기준을 유지합니다. 실행·재개·Saved Output 보관 절차는 [기존 안내](provenance/source/KAGGLE_GUIDE.md)를 따르되 새 실행의 기본 RUN_ID는 현행 실행기를 사용합니다. Draft 저장과 가중치 보관은 별개이며 실제 Saved Output의 best/latest·manifest와 다운로드를 확인합니다.
+Kaggle 실행 당시 두 군의 유한forward/backward·GPU상주·짧은AMP 중단재개 검사가 통과했습니다. 이는4개 학습샘플의 두 업데이트 경로 검사이며 장시간 세션 강제종료 복구까지 검증한 것은 아닙니다. 이번 검사는 원본 H5 전체 재추론이나 장시간 CUDA 재개 검증과 다르며 구체적 수행 범위를 검증 기록에 분리했습니다.
 
 참고 문헌: [UniPAN](https://arxiv.org/abs/2510.22217), [RevIN 공식 구현](https://github.com/ts-kim/RevIN).
 

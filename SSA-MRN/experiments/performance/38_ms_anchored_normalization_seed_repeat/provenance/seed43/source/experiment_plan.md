@@ -8,7 +8,7 @@
 
 | 확인된 결과 | 상태 | 개선 여부 |
 |---|:---:|:---:|
-| CPU 합성 데이터에서 원본 동등성, 유한 forward/backward, 정규화 복원과 체크포인트 재개를 확인했습니다. 실제 학습·RR·FR은 미실행입니다. | 계획 | 판단 보류 |
+| CPU 합성 데이터에서 원본 동등성, 유한 forward/backward, 정규화 복원을 확인했습니다. 실제 학습·RR·FR은 미실행입니다. | 계획 | 판단 보류 |
 
 ## 1. 목적과 상태
 
@@ -54,7 +54,7 @@ N0는 원본 RestoredPansharpeningNet의 forward(pan,lms,ms)입니다. N1은 LR 
 
 ## 7. 재현 자료
 
-단일 셀 run.py에는 원본 모델·기존 지표·정규화 모델·worker·controller 소스가 포함됩니다. 외부 다운로드와 부모 체크포인트가 필요하지 않습니다. 실행하면 provenance/source에 실제 사용 소스, config.json에 설정, data_manifest.json에 원본 H5의 해시·shape·범위를 남깁니다. 초기 모델과 best/latest 원본, optimizer·scaler·RNG·GPU배치 생성기·순서·다음 배치 위치·실제 이력을 보존합니다.
+단일 셀 run.py에는 원본 모델·기존 지표·정규화 모델·worker·controller 소스가 포함됩니다. 실행하면 provenance/source에 실제 사용 소스, config.json에 설정, data_manifest.json에 원본 H5의 해시·shape·범위를 남깁니다.
 
 local_checks.py와 local_verification.json은 CPU 합성 데이터 검사 자료입니다. Kaggle 사전 검사는 실제 GPU 캐시·AMP backward·두 업데이트 중단재개를 추가 확인하며 모델 상태·optimizer·scaler·RNG를 원복한 뒤 본 학습을 시작합니다. 이 짧은 검사와 장시간 전체 세션 중단재개 검증은 구분합니다.
 
@@ -68,4 +68,4 @@ local_checks.py와 local_verification.json은 CPU 합성 데이터 검사 자료
 
 현재 판단 보류입니다. RR 유지 목표는 ΔPSNR≥−0.03dB·ΔSAM≤+0.02°이며 FR 목표는 잠정 ΔQNR≥+0.003·Dλ와Ds 비악화입니다. 이 임계값은 실용적인 screening 목표이며 통계적 유의성을 의미하지 않습니다. 전체 개선은 반복seed의 주요 RR·FR 동시 개선을 확인해야 합니다.
 
-seed42 이후 추가 실험 여부를 validation으로 결정하려면 EVALUATE_AFTER_TRAINING=False로 시작합니다. 학습이 끝난 동일 실행을 RESUME_FROM으로 연결하고 이 값만 True로 바꾸면 추가 학습 없이 best 평가를 수행합니다. test를 본 뒤 설정·학습량·best를 변경하지 않습니다. 다음 seed는 새 RUN_ID로 시작합니다. 기존 benchmark는 이미 반복 관찰했으므로 새 독립 holdout이라고 주장하지 않습니다. 코드·결과의 커밋·푸시는 별도 요청 시 진행합니다.
+평가 에폭은 validation MSE로 선택했습니다.

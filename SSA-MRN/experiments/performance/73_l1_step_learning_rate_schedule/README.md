@@ -54,7 +54,7 @@ QB RR·FR test 20장 평균입니다. 다섯 모델을 같은 서버·같은 코
 
 두 갈래 모두 통과하지 못해 2단계(GF2·WV3)와 3단계(seed 43·44)는 진행하지 않았습니다. 통과한 갈래에 적용하기로 한 72번 주파수 분해도 하지 않았습니다.
 
-### validation (선택 가중치)
+### validation (선택 모델)
 
 | 모델 | 선택 에폭 | 원래 축척 PSNR / SAM | 거친 축척 PSNR / SAM |
 |---|---:|---:|---:|
@@ -76,7 +76,7 @@ AMP에서 건너뛴 업데이트는 L1S 74회·L1C 72회(각 192,960회 중 0.04
 - **SAM은 모든 L1 모델에서 조금씩 낮았습니다.** 53번 대비 RR SAM은 63번 −0.060°, L1C −0.043°, L1S −0.027°이고, 세 모델 모두 20장 전부에서 낮아졌습니다. 이번 판정이 개선 없음이 아니라 부분 개선인 것은 이 SAM 때문입니다.
 - **상위 모델의 학습 조건을 그대로 옮기는 것은 C2MS에 맞지 않았습니다.** 상위 모델은 0.6M 안팎으로 C2MS(2.85M)보다 3-5배 작습니다. 같은 학습률·길이에서 C2MS는 학습 데이터 분포에 더 빨리, 더 많이 맞춰지는 것으로 보입니다. C2MS의 남은 여지는 학습 일정보다 다른 곳에 있다고 판단합니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 QB seed 42에서 두 갈래 모두 RR SAM만 조금 낮아지고 PSNR·ERGAS는 나빠져 **부분 개선**입니다. C2MS_L1S는 validation이 가장 좋았지만 test RR PSNR이 −0.295 dB로, 실제로는 C2MS보다 나쁩니다. 1단계 관문을 통과한 갈래가 없어 센서·시드 확장은 하지 않았습니다. 기준 모델은 C2MS로 유지합니다.
 
@@ -122,7 +122,7 @@ QB에서 C2MS보다 수치가 높은 모델들은 C2MS보다 3-5배 작지만 �
 | 학습률 | 1e-4 → 1e-6 cosine | 같음 | **4e-4, 100에폭마다 ×0.7** | 1e-4 → 1e-6 cosine |
 | 에폭 | 150 | 150 | **360** | **360** |
 | 그 밖의 조건 | Adam, batch 32, FP16 AMP, channels_last, seed 42 | 같음 | 같음 | 같음 |
-| 가중치 선택 | 원래 축척 validation MSE 최소(에폭 0 포함) | 같음 | 같음 | 같음 |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소(에폭 0 포함) | 같음 | 같음 | 같음 |
 
 C2MS_L1S의 학습률은 1-100에폭 4e-4, 101-200에폭 2.8e-4, 201-300에폭 1.96e-4, 301-360에폭 1.372e-4입니다. S2WMamba와 PAKAN의 일정을 그대로 따랐습니다.
 
@@ -255,14 +255,13 @@ C2MS_L1S의 학습률은 1-100에폭 4e-4, 101-200에폭 2.8e-4, 201-300에폭 1
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 학습 전에 고정한 가설·갈래·학습률 일정·비교·관문·데이터 해시. 서버에 봉인된 설정과 소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다. 저장소의 학습·평가 소스는 봉인 해시와 같고, config.json은 평가 후 첫머리의 상태·개선 여부 필드만 바꿨습니다.
 - [train.py](train.py): 54번 학습기에서 L1 손실(63번과 같은 다섯 곳), 갈래별 학습률 일정, 3에폭 안정성 확인만 바꿉니다. 각 치환은 정확히 한 번 일치해야 실행됩니다.
 - [run.py](run.py): 캐시를 H5에서 새로 만들어 63번 기록 해시와 대조하고, 설정을 봉인한 뒤 두 갈래를 차례로 학습·평가합니다.
 - [evaluate.py](evaluate.py): 각 갈래를 53번(공식), 57번·63번(참조)과 v2.3으로 비교하고, 마지막에 두 갈래를 비교합니다([comparisons.json](results/comparisons.json)).
 - [model.py](model.py), [prepare.py](prepare.py): C2MS 구조와 54번 센서 연산을 그대로 씁니다.
-- 가중치: `checkpoints/C2MS_L1S_QB_s42/best.pt`(204에폭), `checkpoints/C2MS_L1C_QB_s42/best.pt`(360에폭). 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-73`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다.
 - 결과: 갈래마다 `results/<갈래>_QB_s42/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`, `evaluation/QB_v2_3.json`(장면별 RR·RR2·FR_WALD·FR), 학습 곡선과 결과 이미지. L1S에는 `stability_check.json`도 있습니다.
 - 그래프: [provenance/figures73.py](provenance/figures73.py)가 보관된 결과만 읽어 `results/comparison.png`와 `results/validation_curves.png`를 그립니다(평가 후 로컬에서 생성).
 - 실행 기록: `provenance/run_records/`(준비·벤치마크·preflight·컨트롤러 기록, 캐시 manifest, 환경), 서버 소스 manifest·검증 결과, 설치·전송·실행 스크립트, 설치한 패키지 목록(`pip_freeze.txt`).

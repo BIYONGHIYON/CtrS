@@ -41,7 +41,7 @@ QB RR·FR test 20장 평균입니다. 네 모델을 같은 서버·같은 코드
 
 같은 seed 42 비교라 C2MS의 원본 대비 이득이 3시드 평균(+0.873 dB)과 조금 다릅니다.
 
-### validation (선택 가중치)
+### validation (선택 모델)
 
 | 모델 | 선택 에폭 | 원래 축척 PSNR / SAM | 거친 축척 PSNR |
 |---|---:|---:|---:|
@@ -72,7 +72,7 @@ AMP에서 건너뛴 업데이트는 80,400회 중 21회였습니다.
 - **학습 시간은 줄지 않았습니다.** 스텝 시간이 C2MS와 거의 같았고(0.138초), 학습 중 GPU 사용률이 절반 정도였습니다. 이 모델에서 시간은 W2 가지가 아니라 SSA 단계의 작은 연산에서 주로 쓰입니다. 그래서 두 학습을 동시에 돌리면 처리량이 늘어납니다.
 - 폭(128 → 64)과 깊이(8 → 4)가 함께 바뀌어, 둘 중 어느 쪽이 더 중요한지는 이번 결과로 나눌 수 없습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 QB seed 42에서 53번 C2MS 대비 RR 세 지표가 모두 나빠져 **개선 없음**입니다. 원본 대비로는 개선이지만 C2MS 이득의 42%만 남았고, C2MS 이득의 절반 이상은 W2 가지의 용량에서 나온다는 것을 확인했습니다. 기준 모델은 C2MS로 유지합니다.
 
@@ -116,10 +116,10 @@ flowchart LR
 | 모델 전체 | 2,853,918 | **755,166** |
 | 그 밖의 구조 | 원본 SSA-MRN K4 + 가지 출력을 원본 backbone 출력에 더함 | 같음 |
 | 학습 | 원래 쌍 MSE + 1.0 × 2배 거친 쌍 MSE, Adam 1e-4 → 1e-6 cosine 150에폭, batch 32, FP16 AMP | 같음 |
-| 가중치 선택 | 원래 축척 validation MSE 최소(에폭 0 포함) | 같음 |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소(에폭 0 포함) | 같음 |
 
 - 블록은 원본 backbone의 `Resblock`과 같은 구조(3×3 합성곱 → ReLU → 3×3 합성곱 + 건너뛰기 연결)입니다.
-- 마지막 1×1을 0으로 초기화해 초기 출력이 같은 시드의 원본 SSA-MRN(43번 C0)과 정확히 같습니다. 사전 검사에서 원본 부분의 가중치 해시와 초기 출력이 같은지 확인합니다.
+- 마지막 1×1을 0으로 초기화해 초기 출력이 같은 시드의 원본 SSA-MRN(43번 C0)과 정확히 같습니다.
 - 용량(폭 128 → 64)과 깊이(8 → 4)가 함께 바뀝니다. 둘의 효과는 이번 실험으로 나누지 않습니다.
 
 | 비교 | 의미 |
@@ -148,7 +148,7 @@ flowchart LR
 
 ### 학습·평가 그래프
 
-학습 MSE(원래 축척), validation PSNR·SAM, 학습률입니다. 점선은 53번 C2MS의 선택 가중치 validation PSNR입니다. 가중치는 validation MSE 최소인 150에폭이 선택됐습니다.
+학습 MSE(원래 축척), validation PSNR·SAM, 학습률입니다. 점선은 53번 C2MS의 선택 모델 validation PSNR입니다. 가중치는 validation MSE 최소인 150에폭이 선택됐습니다.
 
 ![학습 곡선](results/C2MS_M_QB_s42/evaluation/learning.png)
 
@@ -224,7 +224,7 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 학습 전에 고정한 가설·구조·비교·데이터 해시. 서버에 봉인된 설정과 소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다. 저장소의 학습·평가 소스는 봉인 해시와 같고, config.json은 평가 후 첫머리의 상태·개선 여부 필드만 바꿨습니다.
 - [model.py](model.py): 원본 backbone과 같은 처리를 하는 축소 가지(`MatchedParallel`).
@@ -232,7 +232,6 @@ flowchart LR
 - [run.py](run.py): 캐시를 H5에서 다시 만들어 63번 기록 해시와 대조(정규화·거친 쌍 모두 일치)하고, 설정을 봉인한 뒤 학습·평가합니다.
 - [evaluate.py](evaluate.py): 53번(공식), 57번, 원본(43번 C0)과 RR로 비교하고 결과 이미지·그래프를 만듭니다.
 - [prepare.py](prepare.py): 54번 센서 연산을 그대로 씁니다.
-- 가중치: `checkpoints/C2MS_M_QB_s42/best.pt`(150에폭). 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-74`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다.
 - 결과: `results/C2MS_M_QB_s42/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`, `evaluation/QB_v2_4.json`(장면별 RR·FR), 그래프와 결과 이미지.
 - 실행 기록: `provenance/run_records/`(준비·벤치마크·두 학습 동시 실행 벤치마크·preflight·컨트롤러 기록, 캐시 manifest, 환경), 서버 소스 manifest·검증 결과, 전송·실행·벤치마크 스크립트.
 

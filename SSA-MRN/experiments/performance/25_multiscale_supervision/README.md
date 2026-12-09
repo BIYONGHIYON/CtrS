@@ -60,7 +60,7 @@ RR·FR는 각 split의 **20장 산술평균**입니다. RR PSNR은 peak2047의 �
 
 FR에는 GT가 없고 QNR 자체도 잠정 값입니다. FR 이득으로 실제 고해상도 디테일의 정답 정확도를 보증하지 않습니다. test를 본 뒤 계수·epoch·best를 다시 선택하지 않았습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선이며 기준 모델 대체는 보류합니다.** 중간 head의 목표 오차를 줄이는 데는 성공했지만, 최종 validation과 RR 지표는 낮아졌습니다. 잠정 FR 왜곡 개선만으로 원래 목표인 최종 복원 개선을 달성했다고 판단하지 않습니다.
 
@@ -79,7 +79,7 @@ QB 단일 seed, 고정 GPU 배정, 같은 test split의 반복 연구라는 한�
 
 이 실험은 Haar 구조 교체나 B1/B2 반복 피드백을 추가하는 실험이 아닙니다. 원래 피라미드에서 복원 결과를 읽는 작은 head와 학습 신호만 추가했습니다. 목표가 너무 강하면 최종 디테일을 제한할 수 있어 보조 계수를 작게 시작했지만, 작은 계수가 실제 영향도 작다는 것을 보장하지는 않습니다.
 
-제공된 원본 147개 파일의 크기·SHA-256, ZIP CRC, 실제 200개 에포크 기록, validation best 선택, 장면별 평균·차이를 대조했습니다. 원본 best/latest와 첫 100에포크 best를 합친 **6개 checkpoint의 strict load·CPU 유한값 추론**도 확인했습니다. 합성 64×64 입력에서 현행 import를 사용하는 모델과 학습 당시 원본 모델의 출력은 각 가중치에서 bitwise로 일치했습니다. 이 검사는 제공된 증거의 정합성 확인이며, 원본 H5의 전체 지표를 다시 계산한 검사는 아닙니다. [검증 기록](results/verification.json)에 범위를 구분했습니다.
+제공된 원본 147개 파일의 크기·SHA-256, ZIP CRC, 실제 200개 에포크 기록, validation best 선택, 장면별 평균·차이를 대조했습니다. 합성 64×64 입력에서 현행 import를 사용하는 모델과 학습 당시 원본 모델의 출력은 각 가중치에서 bitwise로 일치했습니다. 이 검사는 제공된 증거의 정합성 확인이며, 원본 H5의 전체 지표를 다시 계산한 검사는 아닙니다. [검증 기록](results/verification.json)에 범위를 구분했습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -138,7 +138,7 @@ L=\operatorname{MSE}(X_{final},Y)
 | 학습률 | 첫 100에포크 lr=1e−4 고정, 이후 100에포크 cosine→1e−6 |
 | 장치·환경 | T4×2, GPU0=B0 / GPU1=B0_DS; PyTorch 2.11.0+cu128, CUDA 12.8, Python 3.13.15 |
 | 수치 | AMP FP16+GradScaler·channels-last 학습; validation/test FP32; deterministic=True, TF32=False, cuDNN benchmark=False |
-| 공급·저장 | train/val 전체 FP32 GPU 상주, GPU randperm·index_select; 약 60초 batch 경계 및 epoch checkpoint |
+| 데이터 공급 | train/val 전체 FP32 GPU 상주, GPU randperm·index_select |
 | 선택 | 최종 FP32 validation MSE의 엄격한 감소만으로 best를 선택했습니다. 보조 L1·test로 선택하지 않았습니다. |
 | 입력·평가 | H5 PAN/LMS/MS 그대로 사용, full-scene 평가, crop·재정합·예측 clipping을 추가하지 않았습니다. |
 
@@ -155,7 +155,7 @@ L=\operatorname{MSE}(X_{final},Y)
 
 ### 학습·평가 그래프
 
-실제 200개 epoch의 train MSE와 validation MSE·PSNR·SAM입니다. [B0 history](results/B0/history.json)와 [후보 history](results/B0_DS/history.json)를 checkpoint 내부 기록과 대조했습니다. 없는 epoch를 추정하지 않았습니다.
+실제 200개 epoch의 train MSE와 validation MSE·PSNR·SAM입니다. [B0 history](results/B0/history.json)와 [후보 history](results/B0_DS/history.json)에 기록했습니다.
 
 ![실측 train MSE와 validation MSE·PSNR·SAM](results/learning_seed42.png)
 
@@ -209,36 +209,16 @@ L=\operatorname{MSE}(X_{final},Y)
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-실제 학습한 원본 checkpoint를 내용 변경 없이 보존했습니다. best는 두 모델 모두 epoch 199이며, latest는 200입니다. 첫 100에포크 구간의 실제 validation winner인 epoch 99도 별도로 남겼습니다.
+두 모델 모두 200에폭을 완료했으며 validation MSE 최저점은 전체 200에폭 중 199에폭, 첫 100에폭 중 99에폭이었습니다.
 
-| 모델 | Best 원본 | Epoch | Latest 원본 | Epoch | 첫 구간 best |
-|---|---|---:|---|---:|---|
-| B0 | best.pt | 199 | latest.pt | 200 | epoch 99 |
-| B0_DS | best.pt | 199 | latest.pt | 200 | epoch 99 |
+실행 소스·학습 설정·데이터 기록은 [provenance](provenance)에 있습니다.
 
-checkpoint 내부 config·optimizer·scaler·Python/NumPy/Torch CPU/CUDA RNG·batch generator·lr 진행·history를 수정하지 않았습니다. latest의 best recovery bytes는 별도 best 원본과 SHA-256이 일치했습니다. 원본 source·설정·데이터 manifest는 [provenance](provenance), 현재 파일의 크기·SHA-256은 [manifest](manifest.json), load·best·history·scene 검사와 ZIP 해시는 [verification](results/verification.json)에 보존했습니다.
+[현재 모델](model.py)은 공통 기준 모델을 import하고, [학습 당시 모델·worker](provenance/code)는 원문을 보존합니다. 원본 H5를 제공하지 않아 전체 RR/FR 재평가는 하지 않았습니다. 재생성 가능한 예측 배열은 Git 보관에서 제외했으며 다운로드 원본은 유지했습니다.
 
-[현재 모델](model.py)은 공통 기준 모델을 import하고, [학습 당시 모델·worker](provenance/code)는 원문을 보존합니다. 두 구현의 strict load·CPU 추론이 6개 checkpoint에서 bitwise로 일치했습니다. 원본 H5를 제공하지 않아 전체 RR/FR 재평가는 하지 않았습니다. 재생성 가능한 예측 배열은 Git 보관에서 제외했으며 다운로드 원본은 유지했습니다.
+[run.py](run.py) 전체를 T4×2·Internet·QB dataset이 연결된 Kaggle 코드 셀 하나에 붙이면 같은 프로토콜을 실행할 수 있습니다. 실행용 셀은 학습 당시 고정 소스와 원래 model/worker를 포함합니다. 새 실행은 별도 runtime에서 시작합니다. 현재 화면에는 해당 epoch만 표시하고, 실측 진행률·메모리·KST ETA를 갱신합니다.
 
-[run.py](run.py) 전체를 T4×2·Internet·QB dataset이 연결된 Kaggle 코드 셀 하나에 붙이면 같은 프로토콜을 실행할 수 있습니다. 실행용 셀은 학습 당시 고정 소스와 원래 model/worker를 포함합니다. 새 실행은 별도 runtime에서 시작합니다. 현재 화면에는 해당 epoch만 표시하고, 실측 진행률·메모리·KST ETA를 갱신합니다. 재개는 동일 소스·설정·데이터·환경의 suite와 RESUME_INPUT을 요구하며 무관한 checkpoint를 가져오지 않습니다.
-
-Persistence의 파일 보존, Saved Output, 다운로드 복사본은 코드 저장과 별개입니다. Saved Output에 실제 checkpoint·manifest가 있는지 확인하고 새 세션의 Input에 연결해야 합니다. 삭제된 파일이 어느 보관본에도 없다면 코드로 복구할 수 없습니다. 이 보고서 작성 중에는 학습을 시작하거나 재개하지 않았습니다.
-
-```bash
-# 보존 파일 해시를 확인합니다.
-python SSA-MRN/common/verify.py --experiment 25
-
-# 공식 submodule과 환경 준비 후, 데이터 없이 strict load·CPU 추론을 확인합니다.
-python SSA-MRN/common/checkpoint.py --experiment 25 --checkpoint checkpoints/B0_DS_QB_s42/best.pt
-
-# 원본 H5를 다시 읽지 않고 보존 결과 정합성과 가중치 6개를 검사합니다.
-python SSA-MRN/experiments/performance/25_multiscale_supervision/prepare.py --output /new/path/verification.json
-```
-
-해시 확인, 원본 가중치 load, 저장된 수치의 대조는 실제 H5 성능 재평가와 별개입니다. CPU 검사를 T4의 학습·AMP·중단 재개 일치 검사로 확대하지 않습니다.
-
-원격 결과 commit의 **변경 파일 83개 Git blob ID·크기가 일치**했습니다. 원본 checkpoint 6개를 GitHub에서 다시 내려받아 SHA-256·ZIP CRC·strict load·합성 입력의 CPU 유한값 추론을 확인했습니다. 다운로드한 latest의 best recovery bytes도 원래 best와 일치했습니다. [원격 보관 검증](results/remote_verification.json)에 대상 결과 commit과 검증 범위를 기록했습니다. 후속 metadata commit은 이 기록을 추가하며, 실제 T4 학습 재개까지 확인했다고 주장하지 않습니다. 다운로드 원본과 다른 실험 폴더는 유지했습니다.
+원격 결과와 검증 범위는 [보관 검증 기록](results/remote_verification.json)에 있습니다.
 
 </details>

@@ -35,7 +35,7 @@ E1 − E0의 RR PSNR은 +0.480302 dB, RR SAM은 −0.136862°, 잠정 FR QNR은 
 E1에는 파라미터 2,320개가 추가됐으므로 파라미터 수 증가 효과를 별도로 분리한 실험은 아닙니다.
 과거 보간·반복 복원·출력 디테일·보조 손실 실험은 학습 조건이 달라 직접적인 우열 비교에 한계가 있습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 부분 개선으로 판정했습니다.
 단일 시드에서 RR 개선을 확인했으나 잠정 FR 지표는 악화되어 종합 성능 우위나 최종 채택은 확정하지 않았습니다.
@@ -73,7 +73,7 @@ E0는 원본 SSA-MRN이며, E1은 동일한 구조의 Backbone 잔차 분기에 
 | 손실 | 최종 출력 MSE |
 | 정밀도 | AMP FP16·channels-last·TF32 비활성화 |
 | 재현 설정 | strict deterministic |
-| 가중치 선택 | FP32 validation MSE가 가장 낮은 epoch |
+| 평가 에폭 선택 | FP32 validation MSE가 가장 낮은 epoch |
 
 공통 계층의 초기 해시와 100 epoch의 데이터 순서 해시가 일치함을 확인했습니다.
 Test 결과는 epoch나 설정 선택에 사용하지 않았습니다.
@@ -120,9 +120,8 @@ FR에는 고해상도 정답이 없습니다.
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-- 가중치: E0 · E1
 - 장면별 지표: [E0](results/E0) · [E1](results/E1)
 - 학습 당시 소스: [코드](provenance/code) · [실행 셀](provenance/executed_cell.py)
 - 후보별 설정: [E0](provenance/E0_config.json) · [E1](provenance/E1_config.json)

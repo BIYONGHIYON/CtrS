@@ -45,7 +45,7 @@ RR MSE는 B1 대비 **2.61% 감소**했습니다. RR의 PSNR·SAM·ERGAS·SCC·Q
 
 [전체 수치](results/results.json) · [CSV](results/summary.csv) · [B2−B1 paired 차이](results/paired_comparison.json) · [B1 RR 장면별](results/runs/B1_QB_B1_k6_s42/RR_per_scene.json) · [B2 RR 장면별](results/runs/B2_QB_B2_k6_s42/RR_per_scene.json) · [B1 FR 장면별](results/runs/B1_QB_B1_k6_s42/FR_per_scene.json) · [B2 FR 장면별](results/runs/B2_QB_B2_k6_s42/FR_per_scene.json)
 
-학습+validation 누적은 B1 **155.78분**, B2 **188.84분**으로 B2가 **21.23%** 더 오래 걸렸입니다. 병렬 실행이므로 두 시간을 합해 벽시계 시간으로 표시하지 않습니다. 시동·checkpoint·test는 이 합계 밖이며 [세션 시간](results/runs/B2_QB_B2_k6_s42/session_timing.json)에 별도 기록돼 있습니다. 추론은 다운로드 결과의 단일 장면 CUDA event 시간이고 추가 MTF 지표·CPU 복사·평가·저장은 제외합니다. 별도 warm-up이 없어서 안정적인 latency benchmark로 해석하지 않습니다.
+학습+validation 누적은 B1 **155.78분**, B2 **188.84분**으로 B2가 **21.23%** 더 오래 걸렸습니다. 병렬 실행이므로 두 시간을 합해 벽시계 시간으로 표시하지 않습니다. 시동·부가 처리·test는 이 합계 밖이며 [세션 시간](results/runs/B2_QB_B2_k6_s42/session_timing.json)에 별도 기록돼 있습니다. 추론은 다운로드 결과의 단일 장면 CUDA event 시간이고 추가 MTF 지표·CPU 복사·평가·저장은 제외합니다. 별도 warm-up이 없어서 안정적인 latency benchmark로 해석하지 않습니다.
 
 <a id="verdict"></a>
 
@@ -59,7 +59,7 @@ RR MSE는 B1 대비 **2.61% 감소**했습니다. RR의 PSNR·SAM·ERGAS·SCC·Q
 | B1 | 37.604745 | 4.832698 | 0.000205615557702 | +0.150865 | -0.122744 | -9.49556919417e-06 |
 | B2 | 37.720504 | 4.814416 | 0.00020025117562 | +0.266624 | -0.141027 | -1.48599512757e-05 |
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -148,15 +148,11 @@ TRAIN 17,139개 모두 MTF 정합 검사를 통과했습니다. FP64 GPU FFT 검
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 10 --checkpoint checkpoints/runs/B1_QB_B1_k6_s42/best.pt
-```
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 `run.py`는 Kaggle 한 셀 실행 코드입니다. 파일 전체를 셀에 넣고 상단 설정을 지정합니다. 학습 당시 고정된 소스 경로는 재현을 위해 유지했습니다.
 

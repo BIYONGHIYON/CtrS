@@ -75,7 +75,7 @@ RR PSNR은 peak 2047의 밴드별 값을 장면 안에서 평균한 뒤 20장을
 - **FR 지표에 대한 관찰입니다.** 모든 이상적인 결과가 만족해야 하는 관측 일관성(Wald 일관성)을 정확히 강제했는데 Ds가 나빠졌습니다. [성능 35번](../35_cross_scale_consistency/README.md)에서 validation 오차가 작을수록 Ds가 큰 경향(Spearman −0.57)과 같은 방향입니다. "RR을 높이면 FR이 나빠진다"는 맞바꿈의 일부가 toolbox 기본 Ds 정의의 성질일 가능성이 있지만, 이번 실험으로 확인하지는 않았습니다.
 - 이 결과는 QB 한 센서, 43번 조건(150에폭 cosine·AMP 학습)의 가중치, 탐색에 반복 사용한 test에 한정됩니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **성능 비교 아님**입니다. 학습 없는 관문 검사이며, 주 기준을 통과하지 못해 관측 일치 층을 넣은 학습은 진행하지 않았습니다. 기준 모델은 원본 A0로 유지합니다.
 
@@ -90,7 +90,7 @@ RR PSNR은 peak 2047의 밴드별 값을 장면 안에서 평균한 뒤 20장을
 
 [성능 29·43번](../43_normalized_parallel_capacity/README.md)의 W2 병렬 용량 확장은 RR PSNR을 약 +0.7 dB 높였지만 FR Ds를 크게 악화시켰습니다. 관측 연산자를 정확히 넣은 반복 복원(deep unfolding)으로 이 RR 이득을 지키면서 FR을 회복할 수 있는지 판단하려고, 학습하기 전에 가장 단순한 형태를 확인했습니다. 이미 학습된 출력에 정확한 관측 일치 층을 씌웠을 때 Ds가 줄어드는지 보는 검사입니다.
 
-2026-10-20 02:00-02:13에 서버에서 실행했습니다. 옵티마이저 업데이트와 가중치 저장은 없습니다.
+2026-10-20 02:00-02:13에 서버에서 실행했습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -101,7 +101,7 @@ RR PSNR은 peak 2047의 밴드별 값을 장면 안에서 평균한 뒤 20장을
 | 풀이 | 밴드별 공액 기울기(CG), FP32, 상대 잔차 1e-6, 최대 300회. Dᵀ는 자동 미분으로 구한 정확한 adjoint |
 | P5 (주 변형) | M = MS 격자에서 가장자리 5화소를 뺀 내부(3번 확인 범위와 같음) |
 | P0 (보조 변형) | M = MS 격자 전체 |
-| 대상 | 43번 validation-best 가중치 12개. C0 원본, C1 MS 기준 정규화, C2 원본+W2, C3 정규화+W2 |
+| 대상 | 43번 validation-validation 선택 모델 12개. C0 원본, C1 MS 기준 정규화, C2 원본+W2, C3 정규화+W2 |
 | 평가 | RR20·FR20 전체 장면, DN/2047 입출력, clipping 없음, `common/metrics.py` |
 
 ```mermaid
@@ -152,11 +152,9 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [관문 검사](prepare.py) · [설정과 사전 기준](config.json) · [실행 당시 설정](provenance/config.json) · [전체 결과](results/projection.json) · [완료 기록](results/complete.json) · [manifest](manifest.json)
-
-평가한 가중치는 43번 폴더의 `checkpoints/<군>_QB_s<시드>/best.pt`이며, 해시는 결과 파일에 기록했습니다.
 
 ```bash
 python SSA-MRN/experiments/performance/45_exact_observation_projection/prepare.py --data <QB_H5_폴더> --output <새_출력_폴더>

@@ -63,7 +63,7 @@ B1의 validation MSE는 B0보다 **4.382% 감소**했습니다. RR PSNR은 **20/
 | K·가중치 shape·초기 가중치 | K6→K4, 서로 다른 차원·가중치; K 사이 동일 초기화 주장 안 함 |
 | B0 학습 | 이전 별도 세션·foreach Adam → 이번 새 대조군·fused Adam |
 | B1 재개 | 이전200셀의 초반 상태를 가져와100에포크 완료 → 이번 처음부터100에포크 |
-| 모델군·worker·checkpoint 형식 | 이전 B1/B2 → 이번 B0/B1; 전체 코드·저장 형식은 다름 |
+| 모델군과 실행 코드 | 이전 B1/B2 → 이번 B0/B1 |
 
 따라서 다음은 **별도 실행의 관측 차이(K4−K6)**입니다. K만의 구조 효과나 통제된 K 선택 결과가 아닙니다.
 
@@ -74,7 +74,7 @@ B1의 validation MSE는 B0보다 **4.382% 감소**했습니다. RR PSNR은 **20/
 
 과거 K6 B1−B0는 PSNR **+0.236541dB**, SAM **−0.133224°**, MSE **−1.36760636e−5**, 잠정 QNR **−0.037049**였습니다. 이번 통제 K4에서도 RR 개선·FR 악화 방향은 같지만 그 개선량을 평균하거나 K4가 K6보다 우세하다고 결론내리지 않습니다. [기계 검증된 조건·모델별 전체 차이](results/verification.json)
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -104,15 +104,15 @@ Run ID는 `ssa_B0_B1_K4_s42_20261011T090100414462Z`. 모델 status에 기록된 
 | B0 | 원본 SSA-MRN 단일 출력 adapter, K4; 23탭·추가 손실·관측 오차 피드백 없음 |
 | B1 | 동일 core·4→4 3×3 Conv error encoder·scalar α를 3회 공유; observation error=0 |
 | B1 갱신식 | conditioned=current+encoder(0); proposal=core(PAN,conditioned,MS); current←current+α(proposal−current), current 초기값=LMS |
-| encoder / α | bias 학습 가능, α 초기0.1·범위 제한 없음; best α=0.114275217, latest α=0.111207850 |
+| encoder / α | bias 학습 가능, α 초기0.1·범위 제한 없음; 평가 에폭 α=0.114275217, 마지막 에폭 α=0.111207850 |
 | optimizer / loss | 두 모델 fused Adam, betas=(0.9,0.999), eps=1e−8, weight_decay=0, lr1e−4 고정, 최종 출력 MSE |
 | seed / batch / budget | seed42, effective=micro32, 마지막 불완전 batch 포함, 각각100에포크 새 학습 |
 | 실행 | T4×2, GPU0=B0/GPU1=B1; AMP FP16+GradScaler, channels-last; strict deterministic·TF32=False·CUBLAS :4096:8 |
 | 환경 | PyTorch2.11.0+cu128, CUDA12.8, Python3.13.15, Tesla T4 |
 | best / test | FP32 validation MSE 최소, 동률이면 먼저 선택한 best 유지; best FP32로 전체 장면, 추가 crop·재정합 없음 |
-| GPU 데이터·저장 | train/val FP32 GPU 상주, GPU randperm/index_select; 약60초·배치 경계·에포크 저장, 모델/optimizer/scaler/RNG/순서/커서/누적loss 보존 |
+| GPU 데이터 | train/val FP32 GPU 상주, GPU randperm/index_select |
 
-초기 core SHA-256은 양쪽 모두 `4efb4367e985d49f043a1014bb10f9e249415e5db2e96f0774df525575088e34`입니다. [초기화 증거](results/initialization_pair.json)와 checkpoint history의100개 sample-order SHA-256이 일치합니다. 양쪽 config는 `resume=false`이고 원시 worker 기록에도 resume 이벤트가 없습니다. 과거 체크포인트를 가져온 실행으로 표시하지 않습니다.
+초기 core SHA-256은 양쪽 모두 `4efb4367e985d49f043a1014bb10f9e249415e5db2e96f0774df525575088e34`입니다. 두 모델은 처음부터 학습했습니다.
 
 원본 upstream에서 정의되지 않은 `ms` 입력을 기존 adapter가 명시합니다. B0는 논문 표의 수치나 논문 bitwise 재현이 아니라 이 원본 구조 adapter의 새 실측 기준선입니다. B1은 zero error에서 encoder weight가 출력에 기여하지 않지만 bias는 학습됩니다. 과거 B1 zero-error 분기의 세 번 갱신식과 일치하며, 사용하지 않는 observation buffer·위상·FFT를 제거했습니다. B2는 이번 실험에서 제외했습니다.
 
@@ -127,7 +127,7 @@ Run ID는 `ssa_B0_B1_K4_s42_20261011T090100414462Z`. 모델 status에 기록된 
 
 ### 학습·평가 그래프
 
-실제100에포크 학습 MSE·validation MSE·PSNR·SAM입니다. 원본 [B0 history](results/B0/history.json) · [B1 history](results/B1/history.json)를 checkpoint 내부 history와 대조했습니다. 없는 에포크·과거 곡선을 만들어 넣지 않았습니다.
+실제100에포크 학습 MSE·validation MSE·PSNR·SAM입니다. 원본 [B0 history](results/B0/history.json) · [B1 history](results/B1/history.json)에서 확인했습니다. 없는 에포크·과거 곡선을 만들어 넣지 않았습니다.
 
 ![K4 B0/B1 실측 학습·validation 곡선](results/learning.png)
 
@@ -158,15 +158,11 @@ Run ID는 `ssa_B0_B1_K4_s42_20261011T090100414462Z`. 모델 status에 기록된 
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 15 --checkpoint checkpoints/B0/best.pt
-```
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 `run.py`는 Kaggle 한 셀 실행 코드입니다. 파일 전체를 셀에 넣고 상단 설정을 지정합니다. 학습 당시 고정된 소스 경로는 재현을 위해 유지했습니다.
 

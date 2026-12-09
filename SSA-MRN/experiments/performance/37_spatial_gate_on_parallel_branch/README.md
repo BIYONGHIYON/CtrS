@@ -46,7 +46,7 @@ MSE 감소는 약 0.0188%입니다. 선택은 전체 validation MSE로 했고 te
 
 FR에는 GT가 없습니다. ratio=4의 보관된 평가 구현을 그대로 사용했습니다. FR PAN 축소·보간의 공식 센서 MTF/위상 및 MATLAB 대응과 RR SCC·Q2n 기준 대응은 미검증이므로 해당 지표를 잠정 값으로 표시합니다. 게시 과정에서 원본 H5 추론을 다시 수행하지 않았습니다.
 
-### Latest · 마지막 epoch150의 보조 결과
+### 마지막 150에폭의 보조 결과
 
 | 지표 | W2 | W2 + 위치별 게이트 | 변화량 | 개선 장면 |
 |---|---:|---:|---:|---:|
@@ -78,9 +78,9 @@ RR 평균은 모두 개선 방향이지만 PSNR +0.0282 dB와 SAM −0.0114°는
 | best RR forward 중앙값, ms | 42.816 | 43.384 |
 | best FR forward 중앙값, ms | 98.693 | 104.705 |
 
-학습 구간 시간에는 구간 내 checkpoint 비용이 포함되고 데이터 적재·validation은 제외됩니다. 약 3.88% 증가했습니다. 추론 시간은 각 장면 FP32 forward 실측이며 별도 warmup 반복이 없는 기록이라 순수 이론 연산량 비교로 해석하지 않습니다. 평가 포함 전체 peak 메모리는 원본 results에 따로 있습니다.
+학습 구간 시간에는 구간 내 기록 시간이 포함되고 데이터 적재·validation은 제외됩니다. 약 3.88% 증가했습니다. 추론 시간은 각 장면 FP32 forward 실측이며 별도 warmup 반복이 없는 기록이라 순수 이론 연산량 비교로 해석하지 않습니다. 평가 포함 전체 peak 메모리는 원본 results에 따로 있습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선·채택 보류**로 기록합니다. 같은 조건에서 RR은 소폭 좋아졌지만 잠정 FR 분광·공간 왜곡은 악화하여 전체 성능 향상으로 채택할 근거가 부족합니다. 단일 QB·seed42 결과이며 반복 시드·다른 센서·독립 holdout·공식 지표 대응은 확인하지 못했습니다.
 
@@ -184,18 +184,13 @@ g는 모든 특징 채널에 공통인 1채널 지도입니다. 게이트 마지
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [실제 조건](config.json), [원본 고정 프로토콜](provenance/experiment.json), [실행 환경](provenance/environment_contract.json), [데이터 분할과 해시](provenance/data_contract.json), [실제 군별 설정](provenance/configs/)을 보존했습니다.
-- 공통 초기·실제 best/latest 가중치, [학습 당시 원본 소스](provenance/code/), [파일별 보존 해시](manifest.json), [원본 ZIP 해시](provenance/archive.json)를 연결합니다. 원본 checkpoint 내부 설정은 변경하지 않았습니다.
+
 - [전체 결과·이력·장면별 숫자](results/), [비교 검증](results/pair_checks.json), [분석 근거](results/analysis.json), [원본 파일 대응](results/source_artifact_map.json)을 보존했습니다. 완료된 상세 로그와 smoke 가중치는 게시하지 않습니다.
-- 원본 ZIP CRC·모든 182개 manifest 항목·실제 실행 소스 해시·공통 초기 파라미터·epoch 순서·best/latest 평가 증거·20장 평균 재계산을 확인했습니다. 초기 1개와 best/latest 4개를 strict load하고 합성 CPU 입력의 유한 출력을 확인했습니다. 원본 비공개 H5의 성능 재평가는 하지 않았습니다. 해시 검증과 성능 재평가는 별개입니다.
+- 원본 비공개 H5의 성능 재평가는 하지 않았습니다. 해시 검증과 성능 재평가는 별개입니다.
 
-```bash
-python SSA-MRN/common/verify.py --experiment 37 --research-track performance
-python SSA-MRN/experiments/performance/37_spatial_gate_on_parallel_branch/prepare.py
-```
-
-`model.py`는 보관된 구현을 로드하는 진입점입니다. `run.py`는 당시 제공한 소스와 controller가 포함된 Kaggle 단일 셀이며 기본은 smoke입니다. 원본 QB를 Input으로 연결하고 smoke 통과 후 PHASE를 final_train/final_test, SEED를 42로 설정합니다. 새 실험은 새 RUN_TAG로 시작하고, 재개는 동일 설정의 원본 누적 결과만 사용합니다. 과거 29번 가중치로 이번 학습을 재개하지 않습니다. 코드 준비·합성 CPU 검증이 실제 원본 H5 성능 재평가 완료를 뜻하지 않습니다.
+`model.py`는 실험의 모델을 정의하고 `run.py`에는 당시 Kaggle 실행 소스가 담겨 있습니다.
 
 </details>

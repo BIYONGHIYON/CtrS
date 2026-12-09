@@ -80,7 +80,7 @@
 
 **F0의 원본 대비 개선은 QB·GF2에서 확인했지만, 단순 반복 복원을 넘어서는 추가 RR 이득과 모든 센서에서의 우위는 확인하지 못했습니다.** 각 센서의 validation best MSE는 repeat가 가장 낮았습니다. Test 결과로 선택 기준을 변경하지 않았습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정은 부분 개선입니다.** QB·GF2는 반복 복원 계열의 원본 대비 주요 RR·잠정 QNR 개선을 확인했습니다. WV3는 지표가 엇갈려 세 센서 전체 개선으로 표시하지 않았습니다. F0는 기준 비교 후보로 유지하지만 특징 전달의 추가 이득이 반복 복원보다 안정적이라고 결론내리지 않습니다.
 
@@ -265,27 +265,14 @@
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [학습·평가 코드](run.py), [세 모델 구조](model.py), [데이터 준비](prepare.py), [구조 점검](verify.py)을 보존했습니다.
-- `checkpoints/<모델>_<센서>_s46/`에 최종 best/latest와 best_at_50·best_at_100·best_at_150를 보존했습니다. 9개 모델, 총 45개 가중치입니다. 이전 임시 복구용 previous는 최종 보관 대상에서 제외했습니다.
 - `results/`에 150에포크 compact 이력, 초기값 확인, 완료 기록, 데이터 manifest, 27개 모델·시점 평가와 고정 이미지를 보존했습니다. 상세 로그·데이터 캐시·예측 배열은 추가하지 않았습니다.
-- [45개 가중치 strict load·FP32 4/8밴드 순전파 확인](results/checkpoint_verification.json)을 완료했습니다. 최신 가중치 9개의 optimizer·GradScaler·RNG·150에포크 재개 상태도 확인했습니다. 새 전체 test 재추론은 수행하지 않았습니다.
-- [실제 실행 소스](provenance/code), [실제 실행 설정](provenance/settings/suite_plan.json), [보관 검증 범위](results/archive_verification.json), [파일 manifest](manifest.json)를 보존했습니다. 원본 소스와 가중치 내부 설정은 변경하지 않았습니다.
+- [실제 실행 소스](provenance/code), [실제 실행 설정](provenance/settings/suite_plan.json), [보관 검증 범위](results/archive_verification.json), [파일 manifest](manifest.json)를 보존했습니다.
 
 보관 해시는 다음 명령으로 확인합니다. 해시 확인은 새 성능 재평가가 아닙니다.
 
-```bash
-python SSA-MRN/common/verify.py --experiment 23
-```
-
-가중치 strict load·FP32 순전파와 특정 H5 재평가는 공통 도구로 수행합니다. 아래 예시는 실험 폴더 상대 경로를 사용합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 23 --checkpoint checkpoints/F0_GF2_s46/best.pt
-python SSA-MRN/common/checkpoint.py --experiment 23 --checkpoint checkpoints/F0_GF2_s46/best.pt --h5 /path/to/test_gf2_multiExm1.h5 --protocol RR --device cuda --output /path/to/fresh_metrics.json
-```
-
-새 학습은 별도 runtime에서 준비·시작합니다. 보관된 latest 내부의 실행 설정을 임의로 변경해 재개하지 않습니다.
+아래 예시는 실험 폴더 상대 경로를 사용합니다.
 
 </details>

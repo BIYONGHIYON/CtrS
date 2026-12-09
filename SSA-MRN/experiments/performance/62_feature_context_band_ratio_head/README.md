@@ -49,7 +49,7 @@ F0는 61번 H1(test PSNR +0.0339, SAM −0.0404)을 거의 그대로 재현했�
 - 61번 오라클(밴드 비율만 정답 −2.11°)과 학습으로 얻는 값(약 −0.04°)의 차이는, C2MS 출력·내부 특징·PAN·LMS에 그 정보가 거의 없기 때문으로 해석합니다. PAN은 한 채널이라 세부가 밴드마다 어떻게 다른지 알려주지 못하고, LMS는 그 해상도의 세부를 담지 못합니다.
 - **한계:** 이번 헤드는 C2MS를 고정한 채 MSE로 학습된 특징만 썼습니다. C2MS를 처음부터 함께 학습하면 다른 특징을 배울 가능성은 남아 있습니다. 다만 C2MS 전체를 분광 손실로 학습한 [성능 58번](../58_spectral_loss_multi_sensor/README.md)도 QB SAM −0.048°였습니다. 단일 시드, QB만 확인했습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 QB seed 42 단일 시드 선별에서 네 군 모두 RR 세 지표와 보조 판정을 통과했지만 PSNR 이득이 잡음 문턱(0.06 dB) 미만이어서 **부분 개선**입니다. SAM 목표에는 모두 크게 미달했습니다. 확장 관문을 통과한 군이 없고 학습 패치 SAM도 0.10° 미만이라, 사전 규칙에 따라 **C2MS 출력 뒤에 붙이는 고주파 밴드 비율 헤드 방식은 여기서 정리합니다.** 기준 모델은 C2MS로 유지합니다.
 
@@ -101,7 +101,7 @@ flowchart LR
 
 | 항목 | 설정 |
 |---|---|
-| 대조군 | C2MS QB seed 42([성능 53번](../53_scale_mixed_training/README.md) best.pt), 고정 |
+| 대조군 | C2MS QB seed 42([성능 53번](../53_scale_mixed_training/README.md)), 고정 |
 | C2MS 실행 | 모든 군에서 매 step FP32(TF32 끔)로 forward해 같은 입력을 봄 |
 | 손실 | 원래 쌍 MSE + 2배 거친 쌍 MSE(가중치 1.0) |
 | 데이터 | QB train 17,139 / validation 1,905 패치(성능 59번 캐시를 SHA-256 확인 후 하드링크) |
@@ -210,13 +210,12 @@ test에서 RR·RR2·FR_WALD의 C2MS 대비 차이입니다. 왼쪽 점선은 단
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [model.py](model.py): F0-F3 헤드와 C2MS 내부 특징 hook. 61번 [model.py](../61_high_frequency_band_ratio_correction/model.py)의 구성 요소를 가져옵니다.
 - [train.py](train.py)·[run.py](run.py): 서버 학습·평가 작업자와 컨트롤러(캐시 하드링크, preflight와 step 벤치마크, 순차 큐).
 - [evaluate.py](evaluate.py): 서버 평가 기록으로 관문·v2.3 판정·그래프를 만들고 결과 이미지를 그립니다.
 - [config.json](config.json): 학습 전에 고정한 설정과 관문. 서버에 봉인된 설정·소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다. 저장소의 학습 소스는 봉인 해시와 같고, config.json은 평가 후 첫머리의 상태·개선 여부 필드만 바꿨습니다.
-- 가중치: `checkpoints/<군>/best.pt`(Git). 재개용 `latest.pt`는 GitHub Release `weights-experiments-performance-62`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다. 헤드는 0 초기화와 seed로 결정되므로 `initial.pt`는 따로 두지 않았습니다.
 - 결과: `results/<군>/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`(장면별 RR·RR2·FR_WALD·FR), [judgement_v2_3.json](results/judgement_v2_3.json), 결과 이미지와 `result_images.json`.
 - 실행 기록: `provenance/run_records/`(준비·preflight·컨트롤러 로그, 데이터·캐시 manifest, 환경), 서버 소스 manifest와 실행 스크립트.
 

@@ -4,7 +4,7 @@
 |:---:|:---:|:---:|:---:|
 | 성능 개선 | 이병현 | 사전 검증 완료 · 3seed | **성능 비교 아님** |
 
-**변경:** 새로 학습하지 않았습니다. 보관된 가중치로 test 출력을 다시 만들어, 원본 SSA-MRN 대비 C2MS의 이득이 어떤 주파수 대역과 어떤 크기의 구조에서 나왔는지 나눴습니다. QB에서는 W2 가지 추가(C0 → C2)와 축척 혼합 학습(C2 → C2MS)의 몫도 따로 봤습니다. 남은 4 px 미만 오차의 원인도 진단했습니다.
+**변경:** 새로 학습하지 않았습니다. QB에서는 W2 가지 추가(C0 → C2)와 축척 혼합 학습(C2 → C2MS)의 몫도 따로 봤습니다. 남은 4 px 미만 오차의 원인도 진단했습니다.
 
 **결과:** QB RR 이득 +0.873 dB(3시드)의 87.3%가 주기 8 px 미만(4-8 px 46.9%, 2-4 px 40.2%)에서 나왔고, 16 px 초과 대역은 0.8%였습니다. 구조별로는 미세 구조+작은 세부가 화소의 25.0%로 이득의 57.8%를 냈고, 큰 구조·외곽선은 13.6%로 10.9%였습니다. GF2·WV3도 8 px 미만이 83.9%·88.2%였습니다. 학습하지 않은 WV2만 16 px 초과가 62.9%로, 밝기·색 보정이 중심이었습니다. 4 px 미만 오차는 QB·WV3에서 위치 어긋남이 아니었고 PAN 선형 보정 여지도 1-2%였으며, GF2만 17-23%였습니다.
 
@@ -166,7 +166,7 @@ QB 학습 패치 1,500개에서는 PAN 어긋남 평균이 −0.07, +0.13 px, �
 - 축척 혼합 몫은 시드별 차이가 있습니다(2-4 px 72.9-88.9%). 이득 자체가 +0.137-+0.197 dB로 작기 때문입니다.
 - WV2 이득은 시드별 차이가 크므로(+0.465-+1.061 dB) 대역 몫도 3시드 평균으로만 읽어야 합니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **성능 비교 아님**입니다. 학습 없는 사후 분석이며 기준 모델은 C2MS로 유지합니다.
 
@@ -264,7 +264,7 @@ C2MS가 원본보다 낫다는 것은 [성능 53번](../53_scale_mixed_training/
 | 시드 | 42·43·44, 같은 시드끼리 짝지어 평균 |
 | 지표 | [common/metrics.py](../../../common/metrics.py) 정의(밴드별 PSNR 평균, 최고값 2047) |
 | 불확실성 | 20개 장면 부트스트랩 95% 구간. 장면이 같은 원본 영상에서 나왔을 수 있어 실제 불확실성의 하한입니다. |
-| 재현 확인 | 27개 가중치·대상 조합의 장면별 RR PSNR이 보관값과 1.9e-6 dB 이내로 일치했고, QB RR2 평균도 53번 보고값과 같습니다. |
+| 재현 확인 | 27개 모델·평가 대상 조합의 장면별 RR PSNR이 보관값과 1.9e-6 dB 이내로 일치했고, QB RR2 평균도 53번 보고값과 같습니다. |
 | 장치 | 로컬 CPU(4스레드) FP32 추론, 지표는 float64 DN |
 
 </details>
@@ -340,15 +340,13 @@ C2MS가 원본보다 낫다는 것은 [성능 53번](../53_scale_mixed_training/
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-- [config.json](config.json): 대역·구조 분류 정의, 정의를 정한 순서, 가중치 경로, 데이터 해시, 재현 허용폭.
 - [prepare.py](prepare.py): 전체 계산. `--part check`(합성 영상 분류), `predict`(출력 생성·보관 PSNR 대조), `frequency`, `rr2`, `swap`, `structure`, `canny`(폐기한 분류), `headroom`, `selfcal`, `fine`, `images`, `summary`(집계·그래프). 예측 배열은 `--cache` 폴더에만 쓰고 보관하지 않습니다. [성능 68번 prepare.py](../68_ssai_folding_sam_split_seed_ensemble/prepare.py)의 Wald 연산과 추론 함수를 재사용합니다.
 - `results/frequency_<QB|GF2|WV3|WV2|QB_RR2>.json`: 대역별 MSE·세기·기여·시드별 값·SAM 분해.
 - `results/structure_<QB|GF2|WV3|WV2>.json`: 구조별 기여·장면별 값·임계값 민감도·대비 구간·대역 교차표·밝기와 색 분해.
 - `results/summary.json`, `results/band_swap_check.json`, `results/structure_check.json`, `results/structure_rejected_canny.json`, `results/reproduction.json`.
 - `results/fine_detail.json`(4 px 미만 원인 진단), `results/fine_headroom.json`(시드 평균·국소 PAN 세기 상한), `results/fine_selfcal.json`(입력 기반 세기 보정).
-- 보존 파일 해시는 [manifest.json](manifest.json)에 있고 `python SSA-MRN/common/verify.py --experiment 72_c2ms_gain_frequency_structure_analysis --research-track performance`로 확인합니다. 해시 확인과 성능 재평가는 별개입니다.
 - 실행: 저장소 루트에서 `python SSA-MRN/experiments/performance/72_c2ms_gain_frequency_structure_analysis/prepare.py --cache <임시 폴더>`(데이터는 `SSA-MRN/data/`).
 
 </details>

@@ -68,7 +68,7 @@ QB·GF2·WV3 test RR 20장 평균입니다. 시드가 하나라 시드별 값이
 - **연산 51%(B32W64):** 손실이 0.24-0.51 dB로 커서, 512²에서 얻는 20% 남짓의 시간 이득과 바꿀 수 없습니다.
 - **256²:** 85번처럼 시간이 거의 줄지 않아, 이 크기에서는 연산이 아닌 커널 호출 수가 시간을 정합니다([86번](../86_fft_adjoint_fast_inference/README.md) 프로파일).
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **개선 없음**입니다. 두 갈래 모두 QB·GF2·WV3에서 같은 시드 C2MS-SP보다 RR PSNR·SAM·ERGAS가 모두 나빴습니다([v2.4](../../../docs/judgement_criteria.md), 단일 시드 문턱 0.06 dB). 세 센서 모두 −0.04 dB 이내인 "경량 비열등"도 아니어서 3시드 확인은 하지 않습니다. 경량판 구조는 K2(C2MS-SP-Lite)를 유지하고, 84번 학습 일정과 K2 분해를 합친 [88번](../88_factorization_at_decay_start/README.md)에서 정확도를 높입니다.
 
@@ -93,11 +93,11 @@ QB·GF2·WV3 test RR 20장 평균입니다. 시드가 하나라 시드별 값이
 
 | 항목 | 내용 |
 |---|---|
-| 초기값 | 65번 C2MS_L1S `best.pt`(같은 센서, seed 42)에서 85번 방식으로 채널 선택 + 최소제곱 보정 |
+| 초기값 | 65번 C2MS_L1S 모델(같은 센서, seed 42)에서 85번 방식으로 채널 선택 + 최소제곱 보정 |
 | 데이터 | QB·GF2·WV3 학습·validation·test(각 20장면 RR·FR), 캐시는 H5에서 다시 만들고 해시 대조. WV3 모델은 WV2 test에도 적용(참고, 82번 보정 + 사영) |
 | 손실 | 65번과 같음: 원래 쌍 L1 + 1.0 × 2배 거친 쌍 L1 + 0.46 × 분광 손실 |
 | 학습 | Adam 5e-5 → 1e-6 cosine, 20에폭, batch 32, FP16 AMP(83·85번 학습기), 두 개씩 동시 학습 |
-| 가중치 선택 | 원래 축척 validation MSE 최소, 0에폭(축소 직후) 포함 |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소, 0에폭(축소 직후) 포함 |
 | 추론 | 네트워크 float32(TF32 끔), 사영 K10 float64(86번 동일성 검사를 통과하면 86번 구현, 아니면 83번 구현) |
 | 시드 | 42 |
 | 시간 | 85번 측정 규칙으로 공식 설정·참고 설정(자동 탐색·TF32, FP16), 256²·512² |
@@ -149,7 +149,7 @@ B32W64 그래프는 `results/<센서>_B32W64_s42/evaluation/learning.png`에 있
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 가설, 근거, 갈래, 학습 설정, 비교, 데이터 해시
 - [model.py](model.py): 85번 축소 구조와 채널 선택·최소제곱 보정을 두 갈래로 제한해 다시 내보냅니다
@@ -157,9 +157,7 @@ B32W64 그래프는 `results/<센서>_B32W64_s42/evaluation/learning.png`에 있
 - [train.py](train.py): 83·85번 학습기 구성에 축소 초기값 불러오기를 적용
 - [evaluate.py](evaluate.py): 실행별 평가, 단일 시드 갈래별 요약(`summarize_arms`), 시간 측정
 - [run.py](run.py): `prepare` → `stage0`(축소 초기값, 86번 동일성 결과 확인) → `optimize` → `run`
-- 가중치: `checkpoints/<센서>_<갈래>_s42/best.pt`·`best_ema.pt`는 Git에, `latest.pt`·`initial.pt`(축소 직후 초기값)는 GitHub Release `weights-experiments-performance-87`에 있고 [manifest.json](manifest.json)의 `release_assets`에 크기·SHA-256이 있습니다
 - 결과: [summary.json](results/summary.json)(갈래별 판정), [stage0.json](results/stage0.json)(축소 보고, 86번 동일성 확인), [final_timing.json](results/final_timing.json), 실행별 기록·장면별 수치(`results/<센서>_<갈래>_s42/`), [results/controls](results/controls/)(C2MS-SP 장면별 수치)
 - 실행 기록: [provenance/run_records](provenance/run_records/)(봉인된 실행 설정, 데이터 해시, 환경, 사전 점검), [provenance/source_manifest.json](provenance/source_manifest.json)(서버에 올린 86·87번 소스 해시), [provenance/server_cleanup.json](provenance/server_cleanup.json)(87번 시작 전 85번 실행 폴더 정리)
-- 보관 해시 확인: `python SSA-MRN/common/verify.py --experiment 87 --releases`
 
 </details>

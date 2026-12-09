@@ -16,7 +16,7 @@
 
 ## 결과
 
-2026-10-20 07:00-10:32(KST)에 WF seed 42를 150에폭 학습했습니다. 80,400회 갱신 중 18회는 AMP 오버플로로 건너뛰었습니다. validation 최소 MSE는 149에폭(1.3133e-4)이고, 43번 C2 seed 42(141에폭, 1.3205e-4)보다 0.5% 낮았습니다. 학습 후 [정답 기반 평가 도구](../../../common/evaluation_protocol.py)로 RR·RR2·FR_WALD·FR을 각 20장 평가했습니다. C0·C2는 43번 가중치를, F1은 같은 큐에서 학습한 49번 seed 42 가중치를 사용했습니다.
+2026-10-20 07:00-10:32(KST)에 WF seed 42를 150에폭 학습했습니다. 80,400회 갱신 중 18회는 AMP 오버플로로 건너뛰었습니다. validation 최소 MSE는 149에폭(1.3133e-4)이고, 43번 C2 seed 42(141에폭, 1.3205e-4)보다 0.5% 낮았습니다. 학습 후 [정답 기반 평가 도구](../../../common/evaluation_protocol.py)로 RR·RR2·FR_WALD·FR을 각 20장 평가했습니다. C0·C2는 43번  학습 모델을, F1은 같은 큐에서 학습한 49번 seed 42 가중치를 사용했습니다.
 
 ### 20장 평균 (seed 42)
 
@@ -51,7 +51,7 @@
 - **참고(49번):** 같은 절차의 F1 seed 42도 RR2가 −0.066 dB로 허용폭(−0.05 dB)을 조금 넘었습니다. 29 F01(+0.013 dB)·28 G5(+0.062 dB)와 방향이 다릅니다. F1의 판정은 49번의 3시드 평균으로 정합니다.
 - **한계:** WF는 단일 시드입니다. QB 한 센서이며, 탐색에 반복 사용한 test입니다. QNR류는 참고 지표입니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**(seed 42)입니다. 원본 대비 RR·FR_WALD·관측 일치는 크게 좋아졌지만 RR2 보조 판정에서 미달했습니다. 기준 모델은 원본 SSA-MRN K4로 유지합니다.
 
@@ -79,8 +79,8 @@ W2는 이득이 가장 크지만 한 단계 더 거친 축척(RR2)에서 나빠�
 
 | 군 | 구조 | 파라미터 | 학습 |
 |---|---|---:|---|
-| C0 | 원본 SSA-MRN K4 | 426,654 | 43번 가중치 재사용 |
-| C2 | 원본 + W2 | 2,853,918 | 43번 가중치 재사용 |
+| C0 | 원본 SSA-MRN K4 | 426,654 | 43번  학습 모델 재사용 |
+| C2 | 원본 + W2 | 2,853,918 | 43번  학습 모델 재사용 |
 | F1 | C0 + G5 보정기 두 개(29 F01과 같은 구조) | 461,804 | 49번에서 새로 학습 |
 | **WF** | C2 + G5 보정기 두 개 | 2,889,068 | **새로 학습(seed 42)** |
 
@@ -144,9 +144,7 @@ seed 42의 실제 150에폭 기록입니다. C0·C2는 43번 기록입니다. �
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
-
-[모델](model.py) · [학습](train.py) · [실행 관리](run.py) · [판정 평가](evaluate.py) · [설정과 사전 판정](config.json) · [실행 당시 설정](provenance/runtime_config.json) · [사전 검사](provenance/preflight/checks.json) · [동시 실행 측정](provenance/preflight/optimization.json) · [v2.2 평가 결과](results/v22_s42.json) · [학습 기록](results/WF_QB_s42/history.json) · [RR](results/WF_QB_s42/evaluation/RR.json) · [FR](results/WF_QB_s42/evaluation/FR.json) · 가중치(initial·best·latest) · [manifest](manifest.json)
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - **사전 검사:** 서버에서 F1·WF의 core 초기값이 43번 C0·C2의 기록된 초기 해시와 seed 42·43·44 모두 같았습니다. 학습 전 출력이 C0·C2와 정확히 같았고, 보정 경로는 28번 G5와 오차 0이었습니다. 4개 군 모두 AMP 2회 갱신·재개 검사를 통과했습니다.
 - **첫 사전 검사 시도:** 첫 시도는 G5 참조 모듈의 메모리 배치(channels_last)를 맞추지 않아 6e-8 차이로 멈췄습니다([기록](provenance/preflight/failure_preflight.json)). 배치를 맞춘 뒤 차이 0으로 통과했고, 학습은 그 뒤 시작했습니다.

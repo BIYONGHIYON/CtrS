@@ -87,7 +87,7 @@ C3 결합군은 원본 대비 PSNR +0.738092dB이나 잠정 QNR -0.115991였습�
 
 요인 상호작용(C3−C2)−(C1−C0)의 평균은 PSNR -0.065257dB·QNR -0.052623입니다. 이는 이 조건에서 두 변경의 결합이 단독 이득의 합보다 불리했다는 관측이며 FR 악화의 물리적 원인까지 입증하지는 않습니다. 원본 대비 개선을 논문 수치 대비 개선으로 해석하지 않습니다. 29·33·40번과 학습량·정밀도·샘플 순서가 완전히 같지 않으므로 기존 숫자를 이 실험의 대조군으로 대신 쓰지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선·결합 후보 채택 보류**입니다. 정규화 단독의 평균 이득과 결합군의 RR·FR 상충을 분리합니다. 다음에는 결합군의 공간 왜곡이 커진 장면과 추가 가지의 기여를 분석한 뒤 새 가설을 정합니다. 현재 결과만으로 통계 증강·고주파 제한·게이트 추가 학습을 자동 실행하지 않습니다. 추가 센서·독립 holdout 및 MATLAB 수치 대응은 미실시이며 기존 원본 기준을 유지합니다.
 
@@ -139,7 +139,7 @@ flowchart LR
 | 실행 | RTX3060Ti8GB, 최대2개 병렬, CPU1스레드·공유 FP32 mmap·pinned 전송·channels-last |
 | CUDA 설정 | cuDNN autotune·deterministic convolution, deterministic algorithms warn-only·CUBLAS workspace 고정 |
 
-실행 배치는 본 학습 전 두 W2 군의 처리 속도·메모리로 선택했습니다. validation/test로 최적화 조건을 고르지 않았습니다. 짧은 AMP 재개 검사를 통과했으며 첫 에폭 뒤 완료 로그 오류는 기존 모델·optimizer·scaler·RNG·shuffle·커서를 보존해 수정 후 재개했습니다. 원본 초기 학습 소스·설정·첫 에폭 가중치와 재개 근거는 provenance에 보존했습니다. FP16의 실제 업데이트 건너뜀은 아래에 모두 기록했으며 네 군의 실제 optimizer 업데이트 수가 완전히 같지는 않습니다.
+실행 배치는 본 학습 전 두 W2 군의 처리 속도·메모리로 선택했습니다. validation/test로 최적화 조건을 고르지 않았습니다. FP16의 실제 업데이트 건너뜀은 아래에 모두 기록했으며 네 군의 실제 optimizer 업데이트 수가 완전히 같지는 않습니다.
 
 </details>
 
@@ -185,16 +185,9 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[현행 모델](model.py) · [실제 학습·평가 실행기](train.py) · [2슬롯 제어기](run.py) · [설정](config.json) · [검증·보고서 재생성](prepare.py) · [요약](results/summary.json) · [시드·장면 차이](results/paired_scene_deltas.json) · [보관 검증](results/verification.json) · 가중치 · [원본 source snapshots](provenance/source_snapshots) · [원본 실행 설정](provenance/runtime_config.json) · [초기 학습 설정](provenance/initial_runtime_config.json) · [데이터·캐시 해시](provenance/data_manifest.json) · [서버 export manifest](provenance/server_export_manifest.json) · [완료 기록](provenance/all_complete.json) · [최종 보존 manifest](manifest.json)
-
-원본 initial·best·latest36개와 로그 수정 전 두 군의 best·latest4개, 총40개 체크포인트를 바이트 그대로 보존했습니다. 첫 에폭 initial 두 개는 최종 보관 initial과 바이트가 같아 중복 저장하지 않았습니다. 원본 export220개 파일의 해시를 확인했고40개 strict load·CPU FP32 합성 유한 추론,12개 latest의 optimizer step·내부 best 상태와 실제 best 일치를 검증했습니다. 전체150에폭의 샘플 순서와 validation 최소 선택,24개 전체20장 지표 평균과 평가 가중치 해시,60개 고정 이미지도 확인했습니다. 이는 원본 H5의 새로운 전체 재추론이나 장시간 CUDA 강제 종료 복구 시험과 다릅니다. 데이터·공유 정규화 캐시·대량 예측 배열은 Git에 추가하지 않았습니다.
-
-```bash
-python SSA-MRN/experiments/performance/43_normalized_parallel_capacity/prepare.py
-python SSA-MRN/common/verify.py --research-track performance --experiment 43
-```
+첫 에폭 initial 두 개는 최종 보관 initial과 바이트가 같아 중복 저장하지 않았습니다. 이는 원본 H5의 새로운 전체 재추론이나 장시간 CUDA 강제 종료 복구 시험과 다릅니다. 데이터·공유 정규화 캐시·대량 예측 배열은 Git에 추가하지 않았습니다.
 
 실제 서버 실행 폴더와 소스 경로는 provenance 원본 설정에 보존했습니다. 새 학습은 데이터 경로·runtime을 새 실행 위치로 명시적으로 구성하고 기존 완료 runtime을 덮어쓰지 않습니다. 자동 평가에는 validation best만 사용했으며 latest나 중간 에폭을 test로 재선택하지 않았습니다.
 

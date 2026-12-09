@@ -1,12 +1,12 @@
 # 성능 개선 실험
 
-[연구 소개](../../../README.md) · [실행 안내](../../README.md) · [판정 기준](../../docs/judgement_criteria.md) · [보고서 양식](../../docs/experiment_template.md)
+[연구 소개](../../../README.md) · [자료 안내](../../README.md) · [판정 기준](../../docs/judgement_criteria.md) · [보고서 양식](../../docs/experiment_template.md)
 
-SSA-MRN의 구조·학습·손실을 바꿔 수치를 개선하는 연구입니다. **진행 중**이며 새 실험은 모두 여기에 등록합니다.
+SSA-MRN의 구조·학습·손실을 바꿔 성능을 개선한 연구입니다. **연구를 종료했으며**, 아래에 실험 결과와 보고서를 보관합니다.
 
 | 항목 | 내용 |
 |---|---|
-| 대조군 | 기준 모델 **SMOC** ([90번](90_dataset_matched_internal_resampling/README.md) `CK`, 2026-11-24 확정). 새 실험에 적용하며 이전 실험의 대조군·판정은 보존합니다. |
+| 대조군 | 기준 모델 **SMOC** ([90번](90_dataset_matched_internal_resampling/README.md) `CK`, 2026-11-24 확정). 이전 실험은 당시 대조군과 판정을 따릅니다. |
 | 판정 | 같은 조건 대조군과 짝지은 RR test 20장의 PSNR·SAM·ERGAS ([v2.4](../../docs/judgement_criteria.md)) |
 | 이전 기준 모델 | C2MS-SP ([81번](81_l1_spectral_loss_projection/README.md), 2026-11-14)와 경량판 C2MS-SP-Lite ([83번](83_factorized_c2ms_finetuning/README.md)), C2MS ([53번](53_scale_mixed_training/README.md), 2026-10-21), F1 ([49번](49_observation_refinement_seed_repeat/README.md), 2026-10-20) |
 | 47번 이전 실험의 판정 | [47번 재평가](47_ground_truth_criteria_reevaluation/README.md)의 측정값을 v2.4로 다시 집계한 값 |

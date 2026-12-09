@@ -21,14 +21,13 @@
 | 환경 | Python 3.10.6·PyTorch 2.7.1+cu128·cuDNN 90701·RTX 3060 Ti, N1 학습 환경과 같음 |
 | 소스 | 공용 suite·원본 모델·8번 model/train/diagnostics가 N1 학습 당시 snapshot과 바이트 단위로 같음 |
 | 데이터·캐시 | 원본 H5 해시 일치. 기존 캐시가 없어 원본 H5로 다시 만들었고 8번 기록과 해시 일치 |
-| 대조군 가중치 | A0·N1 best/latest 해시 일치, strict load 통과 |
 | 초기값 | B2·B3 모두 A0·N1과 같은 공통 초기값 해시, 추가 파라미터 0개 |
 | N1 일치 | 원 PAN 입력 시 N1 best와 64×64 validation·32×48 출력이 정확히 같음 |
 | 유한 출력 | 64·256·512·32×48 통과 |
 | 기울기(업데이트 0회, N1 진단 배치 20개) | 세 SSAI 단계 L2 B2 0.01422·0.00478·0.00311, N1 기록 0.01413·0.00474·0.00304 |
 | SSA 출력/PAN 특징 RMS | 세 단계 모두 약 1.000 |
 
-첫 실행은 N1 기준 출력을 결정론·TF32 off 설정 전에 계산해 일치 검사에서 멈췄습니다. 설정 순서만 고쳐 다시 실행했고, 첫 실행에서 학습이나 가중치 저장은 없었습니다.
+첫 실행은 N1 기준 출력을 결정론·TF32 off 설정 전에 계산해 일치 검사에서 멈췄습니다.
 
 ### train에서 고정한 정합 상수
 
@@ -106,7 +105,7 @@ RR PSNR은 peak 2047의 밴드별 값을 장면 안에서 평균한 뒤 20장 �
 
 정합 PAN은 N1에서 SSA를 활성화하며 생긴 손실(validation +0.64%, RR PSNR −0.053 dB)을 대부분 되돌렸습니다. 하지만 원본 A0를 RR·FR 모두에서 넘지는 못했습니다. 이 결론은 QB seed42 단일 학습과 이번 정합 정의(5×5 창, 4×4 평균 PAN, train 백분위 상수)에 한정됩니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선, 가설 기각**입니다. B2는 A0 대비 RR이 나빠지고 잠정 FR QNR·Dλ만 좋아져 지표가 엇갈립니다. 주 가설인 Ds 감소는 B1·A0 대비 모두 나타나지 않았습니다. 사전 기준에 따라 seed43·44 반복은 진행하지 않으며 원본 기준 모델을 유지합니다. test 결과를 본 뒤 정합 창·상수·후보를 바꾸지 않았습니다.
 
@@ -234,7 +233,7 @@ A0·N1은 SSAI 4·8번의 실제 기록이며 B2·B3와 같은 초기값·학습
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [모델](model.py) · [학습 없는 사전 검사](prepare.py) · [실행](run.py) · [평가](evaluate.py) · [설정](config.json) · [manifest](manifest.json)
 
@@ -248,6 +247,6 @@ B2 가중치 · B3 가중치 · [학습 기록](results/training) · [best 선�
 python SSA-MRN/experiments/ssai/12_observation_matched_pan_guide/prepare.py --runtime <새_runtime> --data <QB_H5_폴더>
 ```
 
-사전 검사는 옵티마이저 업데이트 없이 실행하며 후보 가중치를 저장하지 않습니다. 학습(`run.py benchmark`, `run.py start`)은 별도 승인 후에만 실행합니다.
+학습(`run.py benchmark`, `run.py start`)은 별도 승인 후에만 실행합니다.
 
 </details>

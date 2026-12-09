@@ -22,7 +22,7 @@
 |43|96|96|0.000184140269|0.000184071824|-0.0372%|
 |44|99|98|0.000182930159|0.000183379284|+0.2455%|
 
-선택에는 전체 validation MSE만 사용했습니다. validation MSE·PSNR·SAM은 전체 분할이며 ERGAS·SCC·Q2n은 앞32개 고정 패치의 보조 지표입니다. test로 checkpoint를 다시 고르지 않았습니다.
+선택에는 전체 validation MSE만 사용했습니다. validation MSE·PSNR·SAM은 전체 분할이며 ERGAS·SCC·Q2n은 앞32개 고정 패치의 보조 지표입니다.
 
 ### Best: 3 seed 평균 ± 표본 표준편차
 
@@ -65,7 +65,7 @@
 |44|잠정 Ds ↓|0.0438287|0.0429916|-0.0008371|9/20|
 |44|잠정 QNR ↑|0.9136888|0.9030836|-0.0106052|3/20|
 
-### Latest: epoch100의 보조 결과
+### 마지막 100에폭의 보조 결과
 
 | 지표 | baseline 평균 ± SD | aug 평균 ± SD | paired 변화 평균 ± SD |
 |---|---:|---:|---:|
@@ -90,7 +90,7 @@ RR PSNR은 seed42·43에서 각각+0.02750·+0.04569dB, seed44에서−0.00071dB
 
 FR은 seed42의 분광 왜곡 감소와 공간 왜곡 증가가 상쇄되어 QNR 변화가+0.00010에 가깝습니다. seed43·44에서는 공간 지표가 개선되더라도 분광 Dλ가 악화하여 QNR은 각각−0.00217·−0.01061이었습니다. 전체 Ds 평균 변화는약−0.0000045로 사실상 비슷한 수준이며 Dλ는+0.00444, QNR은−0.00422입니다. RR과 FR을 함께 안정적으로 개선한다는 가설은 현재 구성에서 지지되지 않았습니다.
 
-latest의 평균 QNR 변화는+0.0015567로 best와 부호가 다르고 paired SD는0.0088569입니다. 이는 checkpoint와 seed에 민감한 상충을 보여줍니다. test에서 유리한 latest를 보고 주 결과나 best 선택 규칙을 바꾸지 않습니다.
+마지막 에폭의 평균 QNR 변화는 +0.0015567로 validation 선택 에폭과 부호가 달랐고, 짝지은 차이의 표준편차는 0.0088569였습니다. QNR 변화는 평가 에폭과 시드에 민감했습니다.
 
 공통 affine 증강이 분광 관계를 보존하는 물리적 센서 변화와 같은지는 미검증입니다. offset의 상대 크기, PAN/MS 응답의 차이, 학습 분포와 실제 FR 분포의 불일치가 원인 후보이나 이번 비교로 각각의 인과를 분리하지 못했습니다. 단순 증강만으로 정규화 실험의 이득을 대체했다고 주장하지 않습니다. validation은2/3 seed에서 악화해 후보 선택 근거도 강하지 않습니다.
 
@@ -100,9 +100,9 @@ latest의 평균 QNR 변화는+0.0015567로 best와 부호가 다르고 paired S
 |43|49.53|49.54|3.11|3.07|
 |44|50.04|49.76|3.11|3.07|
 
-학습 구간에는 구간 내 checkpoint 비용이 포함되고 데이터 적재·validation·test·ZIP은 제외됩니다. 전체 세션 시간이나 이론 연산량과 다릅니다. peak 메모리와 장면별 forward 시간·warmup3회 후 첫 장면5회 중앙값은 원본 validation/evaluation JSON에 보존했습니다. 이전 FP32·유효32 실험과 같은 조건의 속도 비교는 아닙니다.
+학습 구간에는 구간 내 기록 시간이 포함되고 데이터 적재·validation·test·ZIP은 제외됩니다. 전체 세션 시간이나 이론 연산량과 다릅니다. peak 메모리와 장면별 forward 시간·warmup3회 후 첫 장면5회 중앙값은 원본 validation/evaluation JSON에 보존했습니다. 이전 FP32·유효32 실험과 같은 조건의 속도 비교는 아닙니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선·채택 보류**입니다. RR에는 작지만 관측된 이득이 있어 기록하며 FR 왜곡·QNR의 안정적인 개선과 validation 우위를 확인하지 못해 기준 모델로 채택하지 않습니다. seed44 RR 일부 악화와 seed별 FR 상충도 함께 남깁니다.
 
@@ -149,7 +149,7 @@ validation/test에는 **증강·역변환·추론 평균**을 적용하지 않�
 | optimizer / LR | Adam 기본 옵션 / 고정1e-4, scheduler 없음 |
 | 정밀도 | 학습 AMP FP16, 변환·역변환·MSE·validation/test FP32, TF32 끔, GradScaler 시작1024 |
 | 난수 | 모델 초기화 / CUDA 샘플 순서(seed+100000) / CUDA 증강(seed+200000) 분리 |
-| 선택 | epoch0 포함 전체 validation MSE 최저, 정확히 동률이면 먼저 나온 checkpoint |
+| 선택 | epoch0 포함 전체 validation MSE 최저, 정확히 동률이면 이른 에폭 |
 | 장치 | 동일 Tesla T4×2, GPU0 baseline·GPU1 aug |
 
 두 군이 같은 epoch 샘플 순서·증강 계획을 기록하되 baseline은 gain1·offset0을 적용합니다. 각 epoch 실제 적용 범위·샘플 수와 계획 해시를 확인했습니다. 6개 학습 모두 AMP 업데이트 생략0회였습니다. 마지막 불완전 유효 batch는 실제 원소 수로 평균했습니다. EMA·FFL·W2·N1·국소 정규화는 사용하지 않았습니다.
@@ -201,25 +201,20 @@ validation/test에는 **증강·역변환·추론 평균**을 적용하지 않�
 
 ![밝기·대비 증강 장면 19](results/seed_42/aug/evaluations/best/RR_scene_019.png)
 
-[seed43의 동일 장면](results/seed_43/aug/evaluations/best/)과 [seed44의 동일 장면](results/seed_44/aug/evaluations/best/)도 원본 그대로 보존했습니다. 모든 seed·군의 best/latest 예시와 원본 장면별 수치는 결과 폴더에 있습니다.
+[seed43의 동일 장면](results/seed_43/aug/evaluations/best/)과 [seed44의 동일 장면](results/seed_44/aug/evaluations/best/)도 원본 그대로 보존했습니다. 시드·실험군별 예시와 원본 장면별 수치는 결과 폴더에 있습니다.
 
 </details>
 
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [조건·예시 선택](config.json), [원본 프로토콜](provenance/experiment.json), [군별 설정](provenance/configs/), [환경](provenance/environment_contract.json), [데이터 해시](provenance/data_contract.json)를 보존했습니다.
-- 초기·best/latest15개 가중치, [실제 학습 소스](provenance/code/), [원본 ZIP 해시](provenance/archive.json), [파일 manifest](manifest.json)를 보존했습니다. 원본 소스와 checkpoint 내부 설정은 변경하지 않았습니다.
+
 - [전체 결과](results/), [검증·분석](results/analysis.json), [epoch별 증강 적용 확인](results/augmentation_verification.json), [원본 파일 대응](results/source_artifact_map.json)을 연결합니다. 상세 로그·smoke 가중치·예측 배열은 게시하지 않습니다.
-- ZIP CRC·334개 원본 artifact 해시·실제 소스·3 seed 초기 가중치·실제 샘플/증강 계획·고정 증강 범위·원본 test 입력·epoch0 포함 validation best 선택·평가 가중치와 결과 해시·전체20장 평균을 검증했습니다. 초기3개와 best/latest12개 strict load 및12개 합성 CPU 유한 출력을 확인했습니다. 게시 과정의 원본 비공개 H5 재추론과 추가 학습은 수행하지 않았습니다.
+- 게시 과정의 원본 비공개 H5 재추론과 추가 학습은 수행하지 않았습니다.
 
-```bash
-python SSA-MRN/common/verify.py --experiment 41 --research-track performance
-python SSA-MRN/experiments/performance/41_joint_photometric_augmentation/prepare.py
-```
-
-`model.py`는 같은 N0를 로드하는 진입점입니다. `run.py`는 당시 고정 소스를 포함한 Kaggle 단일 셀이며 기본은smoke입니다. 원본 QB를 연결하고 PHASE를smoke→final_train→final_test, SEED를42·43·44 순서로 진행합니다. 새 실행은 새 RUN_TAG, 재개는 동일 설정의 최신 누적 결과를 사용합니다. 과거 N1/LocalNorm checkpoint를 이 코드로 재개하지 않습니다. 코드 기반 버전과 해시는 원본 출처·snapshot에 보존했습니다.
+`model.py`는 N0의 모델 정의를 연결하며, `run.py`에는 학습 당시 실행 소스가 담겨 있습니다.
 
 </details>

@@ -73,7 +73,7 @@
 |44|D_s|0.0438287|0.0518261|+0.0079973|4/20|
 |44|QNR|0.9136888|0.9173325|+0.0036436|11/20|
 
-### Latest 보조 기록
+### 마지막 에폭의 보조 기록
 
 선택 규칙을 바꾸지 않고 epoch100도 보조 평가했습니다.
 
@@ -112,9 +112,9 @@ RR 평균 PSNR·SAM·ERGAS·SCC·Q2n은 모두 유리하며 seed별20장 평균�
 |43|48.05|49.80|3.05|3.34|2.977 / 2.977|
 |44|48.31|49.79|3.05|3.35|2.977 / 2.977|
 
-학습 시간은 기록된 active 구간 합으로 구간 내 checkpoint 비용을 포함하고 데이터 적재·validation·test·ZIP은 제외합니다. 이론적 커널 곱셈 수는 같지만 실제 학습 시간은 변경군이 약간 더 길었습니다. 장면별 forward 시간과 warmup 후 반복 측정, 평가 메모리는 원본 evaluation JSON에 보존했습니다. GPU 할당·연산 구현의 영향을 분리한 독립 속도 벤치마크는 아닙니다.
+학습 시간은 기록된 active 구간 합으로 구간 내 기록 시간을 포함하고 데이터 적재·validation·test·ZIP은 제외합니다. 이론적 커널 곱셈 수는 같지만 실제 학습 시간은 변경군이 약간 더 길었습니다. 장면별 forward 시간과 warmup 후 반복 측정, 평가 메모리는 원본 evaluation JSON에 보존했습니다. GPU 할당·연산 구현의 영향을 분리한 독립 속도 벤치마크는 아닙니다.
 
-Best checkpoint의 첫 장면에서 warmup3회 후5회 forward 중앙값입니다. 전송·지표 계산을 제외하며 전체20장 평균 추론 시간과 다릅니다.
+Validation으로 선택한 모델의 첫 장면에서 warmup3회 후5회 forward 중앙값입니다. 전송·지표 계산을 제외하며 전체20장 평균 추론 시간과 다릅니다.
 
 | seed | RR baseline / dilated, ms | FR baseline / dilated, ms | 평가 peak GiB baseline / dilated |
 |---|---:|---:|---:|
@@ -122,7 +122,7 @@ Best checkpoint의 첫 장면에서 warmup3회 후5회 forward 중앙값입니�
 |43|20.703 / 23.483|53.606 / 64.048|0.331 / 0.331|
 |44|22.648 / 23.525|48.666 / 50.030|0.331 / 0.331|
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**입니다. 세 seed의 validation과 RR 정확도 개선은 확인했으나 FR 공간 왜곡의 악화와 seed별 상충으로 기준 모델 자동 승격은 보류합니다. 현재 test를 보고 dilation 위치·강도나 best 규칙을 바꾸지 않습니다. 후속으로 위치별 영향 또는 밀집·확장 경로의 결합을 별도 가설로 사전 고정해 검증할 수 있습니다. 공식 지표 대응과 다른 센서의 재현은 별도 확인이 필요합니다.
 
@@ -160,7 +160,7 @@ baseline은 같은 위치의 dilation1·padding1입니다. 두 군 모두426,654
 | optimizer / LR | Adam 기본 옵션, 고정1e-4, scheduler 없음 |
 | 손실 / 정밀도 | 기존 MSE, 학습 AMP FP16·MSE/평가 FP32, TF32 끔, GradScaler 시작1024 |
 | 난수 | 모델 초기화와 CUDA 샘플 순서(seed+100000) 분리, 같은 seed 두 군의 실제 순서 일치 |
-| best 선택 | epoch0 포함 전체 validation MSE 최저, 정확한 동률은 먼저 나온 checkpoint |
+| best 선택 | epoch0 포함 전체 validation MSE 최저, 정확한 동률은 이른 에폭 |
 | 장치 | 동일 Tesla T4×2, GPU0 baseline·GPU1 dilated |
 
 마지막 불완전 유효 batch는 실제 원소 수로 평균했습니다. 환경·데이터 해시와 GPU 정보는 원본 계약에 남겼습니다. 사전 고정한 dilation2 하나를 비교했으며 test를 이용한 후보 선택은 하지 않았습니다.
@@ -219,18 +219,13 @@ baseline은 같은 위치의 dilation1·padding1입니다. 두 군 모두426,654
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [실행 조건·예시 선택](config.json), [원본 프로토콜](provenance/experiment.json), [군별 설정](provenance/configs/), [환경](provenance/environment_contract.json), [데이터 해시](provenance/data_contract.json)를 보존했습니다.
-- 초기·best/latest15개 원본 가중치, [실제 소스](provenance/code/), [ZIP 해시](provenance/archive.json), [파일 manifest](manifest.json), [원본 파일 대응](results/source_artifact_map.json)을 남겼습니다. checkpoint 내부 config와 원본 소스는 수정하지 않았습니다.
+
 - [검증·분석](results/analysis.json), [전체 수치·장면별 변화](results/)와 각 군의 compact history·배치 순서·evaluation 증거를 보존했습니다.
-- ZIP CRC·333개 원본 artifact 해시·소스 일치·smoke 재개 증거·3seed 초기 가중치와 실제 순서·전체 데이터 사용·epoch0 포함 validation best·평가 가중치/결과 해시·RR/FR20장 평균을 검증했습니다. 15개 checkpoint strict load·12개 합성 CPU 유한 출력·실제 dilation/alias와 테두리 가중 MSE도 확인했습니다. 비공개 H5 재추론과 추가 학습은 수행하지 않았습니다.
+- 비공개 H5 재추론과 추가 학습은 수행하지 않았습니다.
 
-```bash
-python SSA-MRN/common/verify.py --experiment 42 --research-track performance
-python SSA-MRN/experiments/performance/42_dilated_backbone_context/prepare.py
-```
-
-`model.py`에서 올바른 arm을 생성해야 dilation 설정까지 복구됩니다. `run.py`는 고정 소스를 포함한 Kaggle 단일 셀이며 기본smoke입니다. 원본 QB를 연결하고 smoke 후 seed별 final_train→final_test 순서로42·43·44를 진행합니다. 새 실행은 새 RUN_TAG를 사용하고 다른 구조의 checkpoint로 재개하지 않습니다. 실제 코드 버전·해시는 provenance에 보존했습니다.
+`model.py`에서 실험군별 dilation 설정을 정의합니다. 당시 코드 버전은 `provenance/`에 있습니다.
 
 </details>

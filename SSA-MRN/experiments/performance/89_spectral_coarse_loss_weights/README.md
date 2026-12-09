@@ -58,7 +58,7 @@
 
 **QB:** validation은 88번 K2D보다 높지만(+0.023 dB) test는 낮습니다(−0.103 dB, 2/20장). 84번에서 학습을 늘렸을 때 QB에서 본 validation·test 엇갈림과 같은 모양입니다. 89번 선별 실행의 test(보고용)에서 QB는 λ·c를 바꿔도 C2MS-SP 대비 −0.10 - −0.14 dB로 비슷해, λ나 c 하나 때문이라고 할 근거는 없습니다. W2 2×2 확인에서도 QB test는 −0.027 dB였습니다. 단일 시드라 QB 시드 편차일 가능성도 있습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 [v2.4](../../../docs/judgement_criteria.md) 단일 시드 문턱 0.06 dB로 88번 K2D + 사영 대비 GF2·WV3는 PSNR·SAM·ERGAS가 모두 좋아지고 PSNR이 문턱을 넘어 개선, QB는 세 지표가 모두 나빠져 개선 없음입니다. 세 센서가 모두 개선은 아니므로 **부분 개선**입니다(seed 42, 보고용). 기준 모델은 바꾸지 않습니다. 이 확정 모델(λ 1.2, c 0.25, W2 2×2, K2D)이 [90번](../90_dataset_matched_internal_resampling/README.md)(#203)의 기반(N 갈래)이고, 기준 모델 교체 판정은 최종 모델 3시드에서 한 번만 합니다.
 
@@ -82,7 +82,7 @@
 
 **중단 규칙(사용자 결정):** 프로세스 오류, 끝나지 않은 실행, validation 이상(best 에폭 0, 유한하지 않은 값, 같은 시드 C2MS-SP보다 validation PSNR이 1.0 dB 넘게 낮음), 2×2 확인 −0.06 dB 미만 중 하나라도 생기면 새 학습을 띄우지 않습니다. 돌고 있는 학습은 강제로 끝내지 않고 마치게 둔 뒤 `stopped.json`을 남기고 멈춥니다. 2026-11-19 14시 사용자 결정으로 validation PSNR 1.0 dB 문턱은 뺐습니다. 실행 중인 컨트롤러는 그대로 두고, 이 문턱만으로 멈추면 [continue_without_margin.py](provenance/continue_without_margin.py)가 문턱 없이 이어서 실행합니다(학습 코드·설정은 같음, 감시: [watch_margin_stop.ps1](provenance/watch_margin_stop.ps1)). 나머지 중단 조건은 그대로입니다.
 
-**B단계 범위 축소(2026-11-20 사용자 결정):** A단계 선택은 λ\* = 1.2입니다. B단계에서 c = 0·0.5·1.0의 validation이 c가 클수록 낮아져, 시간을 줄이려고 c ≥ 1.25(1.25·1.5·1.75·2.0)는 학습하지 않고 작은 c 구간을 촘촘히 봅니다. 실행 중인 컨트롤러는 그대로 두고, [block_high_c.py](provenance/block_high_c.py)가 c ≥ 1.25 실행의 작업 잠금을 미리 잡아 첫 c ≥ 1.25 학습이 체크포인트 없이 끝나면 컨트롤러가 멈춥니다. 그 뒤 [run_fine_c.py](provenance/run_fine_c.py)가 같은 학습 코드·설정으로 GF2·WV3·QB c = 0.25와 QB c = 0.75를 학습·평가하고, 선택 규칙을 줄인 격자(QB 0-1.0, 0.25 간격, 중심 0.25-0.75, 세 센서 공통 점 0·0.25·0.5·1.0, 기준점 c = 1.0)로 적용합니다(`selection_B_reduced.json`).
+**B단계 범위 축소(2026-11-20 사용자 결정):** A단계 선택은 λ\* = 1.2입니다. B단계에서 c = 0·0.5·1.0의 validation이 c가 클수록 낮아져, 시간을 줄이려고 c ≥ 1.25(1.25·1.5·1.75·2.0)는 학습하지 않고 작은 c 구간을 촘촘히 봅니다. 그 뒤 [run_fine_c.py](provenance/run_fine_c.py)가 같은 학습 코드·설정으로 GF2·WV3·QB c = 0.25와 QB c = 0.75를 학습·평가하고, 선택 규칙을 줄인 격자(QB 0-1.0, 0.25 간격, 중심 0.25-0.75, 세 센서 공통 점 0·0.25·0.5·1.0, 기준점 c = 1.0)로 적용합니다(`selection_B_reduced.json`).
 
 **확정 학습(2026-11-20 사용자 결정):** c\* = 0.25가 뽑히면 서버 정리 뒤 자동으로 시작합니다. 확정 모델은 [90번](../90_dataset_matched_internal_resampling/README.md)의 대조군(N 갈래)과 같은 모델이라, 90번 컨트롤러에서 함께 학습합니다(λ = 1.2, c = 0.25, W2 2×2, 88번 K2D 150에폭, QB·GF2·WV3 seed 42). 결과(88번 K2D + 사영 대비 RR test, WV2 전이·FR 참고)는 이 보고서에 적습니다.
 
@@ -177,7 +177,7 @@
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 가설, 2×2 확인과 적용 규칙, 선별 학습, A·B단계 후보, 선택 규칙과 잡음 문턱 근거, 중단 규칙, 확정과 비교
 - [model.py](model.py): W2 2×2 변환(`to_2x2`, 입력 쪽은 시드 초기값을 그대로 재배열해 초기 함수가 같음), 출력 쪽 두 구현, 갈래 이름(`W2T`·`W2K`·`L<λ>C<c>`·`BL<λ>C<c>`)
@@ -189,6 +189,5 @@
 - 확정 학습 소스: [provenance/confirmation_source](provenance/confirmation_source)(90번 컨트롤러가 학습 당시 쓴 파일, 봉인된 `source_hashes`와 같음)
 - 실행 기록: [provenance/run_records](provenance/run_records)(선별 runtime 설정·데이터 manifest·사전 점검·중단·선택 기록, 잠금으로 막은 GF2 c = 1.5 실행의 실패 기록), [provenance/confirmation_run_records](provenance/confirmation_run_records)(확정 runtime 설정·분해 기록·사전 점검)
 - 결과: [results](results)의 실행별 `training_complete.json`·`history.json`·`evaluation/`, `selection_A.json`, `selection_B_reduced.json`, `w2_check.json`, 대조군 평가(`controls/`)
-- 가중치: 확정 모델(`{QB,GF2,WV3}_NT_s42`, `_NK_s42`)과 2×2 확인(`QB_W2T_s42`, `QB_W2K_s42`)은 `checkpoints/<실행>/best.pt`·`best_ema.pt`(Git)와 `latest.pt`·`initial.pt`(Release `weights-experiments-performance-89`). 50에폭 선별 47개는 `best.pt`만 같은 Release에 올렸습니다(2026-11-21 사용자 결정). 경로·크기·SHA-256은 [manifest.json](manifest.json)에 있습니다.
 
 </details>

@@ -14,9 +14,9 @@
 
 ## 결과
 
-### 학습과 가중치 선택
+### 학습과 평가 에폭 선택
 
-100에폭의 epoch 기록을 확인했습니다. best는97에폭이며 validation MSE0.000177051657, validation PSNR39.1387dB, SAM4.7374°입니다. latest100에폭 MSE는0.000181256066입니다. epoch별 train·validation 처리 시간 합계는4,285.50초(약71.43분)이며 준비·전체 장면 평가 시간은 포함하지 않습니다.
+100에폭의 epoch 기록을 확인했습니다. best는97에폭이며 validation MSE0.000177051657, validation PSNR39.1387dB, SAM4.7374°입니다. 마지막 100에폭 MSE는0.000181256066입니다. epoch별 train·validation 처리 시간 합계는4,285.50초(약71.43분)이며 준비·전체 장면 평가 시간은 포함하지 않습니다.
 
 ### 과거 원본 A0와 전체 장면 비교
 
@@ -35,7 +35,7 @@
 
 RR의 PSNR은 peak2047 밴드별 PSNR을 장면 안에서 평균한 뒤20장 평균했습니다. validation PSNR과 집계가 다릅니다. FR에는 GT가 없으며 QNR·Dλ·Ds 및 Q2n·SCC MATLAB parity는 미검증인 잠정 지표입니다. 예측 clipping 없이 평가하며, Q2n 내부 uint16 모사 처리는 원래 지표 구현을 유지합니다.
 
-논문 Table V의 Ours는 PSNR37.6645dB·SAM4.8478°·ERGAS4.0726·QNR0.9311입니다. 이번 수치를 논문 점수 재현으로 볼 수 없습니다. 보간·softmax 축·세부 채널·학습 분할·정밀도·가중치 선택·지표 구현의 저자 실행 정합을 모두 확인한 비교가 아닙니다.
+논문 Table V의 Ours는 PSNR37.6645dB·SAM4.8478°·ERGAS4.0726·QNR0.9311입니다. 이번 수치를 논문 점수 재현으로 볼 수 없습니다. 보간·softmax 축·세부 채널·학습 분할·정밀도·평가 에폭 선택·지표 구현의 저자 실행 정합을 모두 확인한 비교가 아닙니다.
 
 <a id="verdict"></a>
 
@@ -45,7 +45,7 @@ RR의 PSNR은 peak2047 밴드별 PSNR을 장면 안에서 평균한 뒤20장 평
 
 초기 출력 일치를 강제한 대조군이나 같은 K6·bicubic의 convolution 대조군은 학습하지 않았습니다. 기존 A0 가중치를 변경된 구조에 이식하지 않고 처음부터 학습했습니다. 작은 validation 차이로 전체 장면 이득을 확정하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 개선 없음입니다. 이번 조건에서 RR·FR 주요 지표의 동반 개선을 확인하지 못했고 원본 기준을 유지합니다. 단일 QB seed42, 미명시 구현 선택, 여러 조건의 동시 변경, 잠정 지표라는 한계를 유지합니다. 반복 시드·다른 센서·동일 K6 대조군은 미실시입니다. 기존 탐색 test를 다시 사용했으므로 독립 최종 holdout 결과가 아닙니다.
 
@@ -130,20 +130,13 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [현행 모델](model.py) · [실행](run.py) · [학습 없는 검사](prepare.py) · [학습](train.py) · [보존 best 재평가](evaluate.py) · [현행 설정](config.json)
 
-[실제 학습 소스·설정](provenance/training_source) · [계획·환경·데이터 해시](provenance/plan.json) · [실제 지표·미리보기 코드](provenance/evaluation_source) · [논문 대응](provenance/paper_mapping.json) · best/latest · [100에폭 기록](results/history.json) · [best 선택](results/selection.json) · [RR20](results/RR.json) · [FR20](results/FR.json) · [비교 수치](results/comparison.json) · [검증](results/checkpoint_verification.json) · [manifest](manifest.json)
+과거 A0는 [참조 기록](provenance/reference_A0)에 결과만 보존했으며 원본 가중치를 중복하지 않았습니다.
 
-원본 export ZIP의 CRC·크기·SHA-256, 학습 소스·설정6개 해시, best/latest strict load·CPU 유한 출력, best 선택과20장 평균을 확인했습니다. 과거 A0는 [참조 기록](provenance/reference_A0)에 결과만 보존했으며 원본 가중치를 중복하지 않았습니다.
-
-학습 당시 내부 번호와 runtime 경로는33이었으며 원본 checkpoint config와 source snapshot은 변경하지 않았습니다. 저장소 등록은 기존33번을 보존해34번으로 했습니다. 현행 evaluate는 명령행 재평가와 보관 이력 경로를 지원하도록 보완했으며 학습 당시 원본은 별도 보존했습니다.
-
-```bash
-python SSA-MRN/common/verify.py --research-track performance --experiment 34
-python SSA-MRN/experiments/performance/34_paper_equation_reproduction/evaluate.py --data <원본_데이터> --runtime SSA-MRN/experiments/performance/34_paper_equation_reproduction
-```
+학습 당시 내부 번호와 runtime 경로는33이었습니다. 저장소 등록은 기존33번을 보존해34번으로 했습니다. 현행 evaluate는 명령행 재평가와 보관 이력 경로를 지원하도록 보완했으며 학습 당시 원본은 별도 보존했습니다.
 
 재평가 시 원본 숫자를 보존하려면 보관 폴더 복제본을 runtime으로 사용합니다. 새 학습은 별도 runtime에서만 시작합니다.
 

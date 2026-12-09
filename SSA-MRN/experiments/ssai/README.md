@@ -1,8 +1,8 @@
 # SSAI 개선 실험
 
-[연구 소개](../../../README.md) · [실행 안내](../../README.md) · [판정 기준](../../docs/judgement_criteria.md)
+[연구 소개](../../../README.md) · [자료 안내](../../README.md) · [판정 기준](../../docs/judgement_criteria.md)
 
-PAN 공간 정보와 MS 분광 정보를 결합하는 SSAI 연산을 바꾸는 연구입니다. **2026-10-16 종료**했으며 새 실험은 [성능 개선](../performance/README.md)에 등록합니다. 대조군은 원본 SSA-MRN(K=4, MSE, 공간 4배)입니다.
+PAN 공간 정보와 MS 분광 정보를 결합하는 SSAI 연산을 바꾸는 연구입니다. **2026-10-16 종료**했습니다. 대조군은 원본 SSA-MRN(K=4, MSE, 공간 4배)입니다.
 
 ## 결론
 
@@ -19,7 +19,7 @@ PAN 공간 정보와 MS 분광 정보를 결합하는 SSAI 연산을 바꾸는 �
 
 - 공개 코드 기반 SSAI 구현, QB 단일 시드, 탐색에 반복 사용한 test에 한정한 결론입니다. 큰 용량의 비선형 결합이나 다른 센서·배율은 확인하지 않았습니다.
 - 논문 식 (10)-(12)의 K×K 채널 상관 SSAI는 [성능 34번](../performance/34_paper_equation_reproduction/README.md)에서 다른 조건과 함께 바뀐 형태로만 확인했습니다.
-- 12번 B2의 FR Dλ 개선은 test 결과를 본 뒤 관찰한 것이라, 이어 보려면 새 시드를 쓰는 별도 가설로 등록해야 합니다.
+- 12번 B2의 FR Dλ 개선은 test 결과를 본 뒤 관찰한 것이라, 별도 시드에서는 검증하지 않았습니다.
 - **연산:** 각 밴드는 PAN과 MS 특징을 K채널로 바꿔 곱해 공간 가중치를 만들고 PAN 특징을 가중합니다. 밴드별 출력을 모아 합성곱으로 혼합하며 전체·절반·1/4 해상도에 적용합니다. 공간 softmax의 평균은 각 채널에서 `1/(H×W)`입니다. K는 내부 특징 차원이며 공간 4배 확대와 별개입니다.
 - **선행 실험:** [성능 9번](../performance/9_ssai_fusion/README.md), [12번](../performance/12_feature_dimension/README.md), [17번](../performance/17_structural_ablation/README.md)
 

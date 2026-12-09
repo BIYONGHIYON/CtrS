@@ -14,7 +14,7 @@
 
 ## 결과
 
-각 배율의 전체 RR20표본에 대해 표본별 지표를 계산하고 평균했습니다. 기록된 UNVERIFIED ID는 독립 원본 장면으로 확인된 ID가 아닙니다. PSNR은 peak1의 밴드별 PSNR 평균, SAM은 degree, ERGAS는 실제 입력 배율을 사용했습니다. prediction clip과 경계 제외는 하지 않았습니다. 아래는 validation으로 선택한 단일 best checkpoint의 test 결과입니다.
+각 배율의 전체 RR20표본에 대해 표본별 지표를 계산하고 평균했습니다. 기록된 UNVERIFIED ID는 독립 원본 장면으로 확인된 ID가 아닙니다. PSNR은 peak1의 밴드별 PSNR 평균, SAM은 degree, ERGAS는 실제 입력 배율을 사용했습니다. prediction clip과 경계 제외는 하지 않았습니다. 아래는 validation으로 선택한 단일 validation 선택 모델의 test 결과입니다.
 
 | 모델 | 배율 | PSNR↑ | SAM↓ | ERGAS↓ | SSIM↑ | MSE↓ |
 |---|---:|---:|---:|---:|---:|---:|
@@ -66,7 +66,7 @@ FiLM은 C보다 세 배율 PSNR을 높였지만4배 SAM은+0.0087° 악화했습
 | D_mixed | 3 | 38.4433 | 38.6423 | +0.1989 |
 | D_mixed | 4 | 37.7748 | 37.9896 | +0.2148 |
 
-| 모델 | parameter 수 | 실제 updates | 누적 CUDA batch 시간(분) | best round | latest 완료 round |
+| 모델 | parameter 수 | 실제 updates | 누적 CUDA batch 시간(분) | best round | 완료 라운드 |
 |---|---:|---:|---:|---:|---:|
 | B_x2 | 426,654 | 53,600 | 72.47 | 97 | 100 |
 | B_x3 | 426,654 | 53,600 | 72.63 | 100 | 100 |
@@ -76,7 +76,7 @@ FiLM은 C보다 세 배율 PSNR을 높였지만4배 SAM은+0.0087° 악화했습
 
 전용3개 합계의 CUDA batch 시간은217.57분이며 공동 C는217.07분·D는220.18분입니다. 배율별 학습량을 맞춘 비교에서 공동 모델의 학습 시간 절감은 확인하지 못했습니다. 공동 D의 parameter 수는전용3개 합계1,279,962개의 약33.5%입니다. 배포 모델 수·parameter 수 절감과 학습 비용을 구분합니다. CUDA batch 시간은 validation·저장·시작·대기를 포함하는 suite 경과 시간과 다릅니다. 같은 GPU의 작업은 순차, 두 GPU는 병렬로 실행했습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판단 보류**입니다. 같은 배율별 노출량에서는 공동 C/D의3·4배 RR 개선을 관측했지만2배는 전용 모델에 못 미쳤습니다. FiLM 자체의4배 SAM은 C보다 악화했으며 FR·반복 시드·독립 장면 검증이 남아 있습니다. 따라서 모든 배율 개선이나 최종 기준 모델 채택으로 표시하지 않습니다.
 
@@ -265,18 +265,14 @@ Gaussian은 합성 proxy입니다. 실제 센서의 MTF/Wald 관측 모델 검�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [실제 설정](config.json) · [단일 셀 실행](run.py) · [실제 원본 소스](provenance/code/variable_scale) · [소스·데이터 식별](provenance/suite_identity.json) · [데이터 manifest](provenance/data_manifest.json) · [고정 예시 선택](provenance/selection.json)
 
-원본 best/latest10개 · [학습 노출량 검증](results/exposure_verification.json) · [체크포인트 검사](results/checkpoint_verification.json) · [복구 배치 검사](results/recovery_layout_verification.json) · [원격 가중치 복구 검사](results/remote_storage_verification.json) · [ZIP 검증](provenance/archive_verification.json) · [현재 보관 manifest](manifest.json) · [결과 비교](results/comparison.json) · [직전 실험 비교](results/previous_experiment_comparison.json)
+두 모델의 100라운드 학습 완료와 validation 최솟값 선택을 확인했습니다. 라운드별 validation 평균은 결과 기록에 있습니다.
 
-다운로드 ZIP의 외부 SHA-256과 내부194개 manifest 항목의 해시·CRC를 확인했습니다. 실제 best/latest10개의 원본 바이트를 유지했습니다. best의 validation 최솟값 선택·100 rounds 완료·latest 내 전체 학습 상태와 best 복구 정보를 확인했으며,10개 checkpoint의 strict load와 CPU 합성 입력18회 추론을 검사했습니다. compact100개 round 기록은 원본 latest의 validation 평균과 일치합니다. 이 검사는 실제 H5를 다시 입력한 성능 재평가나 GPU 재개 실행 검증과 별개입니다.
+원격 파일 다운로드 복구는 확인했지만 실제 H5·GPU로 학습을 재개한 검증은 수행하지 않았습니다.
 
-원본 가중치는 Git LFS로 보관했습니다. 원격 업로드 후 별도의 빈 LFS 저장소로10개를 다시 다운로드해 원본 ZIP 체크포인트와 SHA-256·크기가 모두 일치함을 확인했습니다. 가중치를 받을 때는 Git LFS를 설치하고 해당 브랜치에서 `git lfs pull`을 실행합니다. 원격 파일 다운로드 복구는 확인했지만 실제 H5·GPU로 학습을 재개한 검증은 수행하지 않았습니다.
-
-`run.py`는 보관된13개 원본 실행 소스가 모두 일치하는 단일 셀 래퍼입니다. 학습 데이터는 포함하지 않습니다. 다른 출력 폴더에서 새로 실행하고 기존 학습 runtime은 덮어쓰지 않습니다. 체크포인트 내부 설정·원본 소스는 변경하지 않았습니다. 원본 latest에는 재개에 필요한 전체 history가 있으므로 compact 기록으로 대체하지 않습니다.
-
-정리된 보관 폴더를 기존 runtime 배치로 복구할 때는 `python prepare.py --restore-output <새 경로>/seed_42`를 사용합니다. 원본 H5·동일 소스·호환 GPU/소프트웨어가 필요합니다. 복구 원본 폴더는 새 단일 셀의 `RESUME_INPUT`으로 연결합니다. `python prepare.py`와 `python SSA-MRN/common/verify.py --research-track variable_scale --experiment 3`은 보관 해시만 검사합니다. 실제 데이터 성능 재평가나 원격 재개 성공을 자동으로 뜻하지 않습니다.
+`run.py`에는 학습 당시 실행 소스가 담겨 있습니다.
 
 </details>
