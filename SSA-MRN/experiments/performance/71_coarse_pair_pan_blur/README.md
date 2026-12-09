@@ -32,7 +32,7 @@
 | WV2 | BLUR_COARSE | +0.4911 / +0.0660° | +0.4855 / +0.0578° | 0.9374 | 부분 개선 |
 | WV3 | BLUR_COARSE | +0.9278 / -0.1737° | +0.0132 / +0.0153° | 0.9224 | 개선 없음 |
 
-**학습하지 않은 센서 WV2는 WV3 가중치를 그대로 적용한 전이입니다.** FR에는 정답이 없으며 FR_WALD는 더 열화한 별도 정답 기반 시험입니다. RR2는 RR 장면을 추가 4배 Wald 열화하는 시험이며 2배 거친 학습 쌍과 구분합니다. QNR·Dλ·Ds는 원시 JSON에 참고값으로 보존하며 판정에 쓰지 않습니다.
+**학습하지 않은 센서 WV2는 WV3  학습 모델을 그대로 적용한 전이입니다.** FR에는 정답이 없으며 FR_WALD는 더 열화한 별도 정답 기반 시험입니다. RR2는 RR 장면을 추가 4배 Wald 열화하는 시험이며 2배 거친 학습 쌍과 구분합니다. QNR·Dλ·Ds는 원시 JSON에 참고값으로 보존하며 판정에 쓰지 않습니다.
 
 **사전 고정 validation 관문**
 
@@ -58,7 +58,7 @@ blur validation은 σ 0.4·0.8·1.2의 산술평균이며 전이의 대리 진�
 
 거친 쌍 전용은 양쪽 쌍 증강보다 WV3·WV2의 PSNR·SAM 모두 낫습니다. 다만 공식 기준 대비 WV3 손해를 없애지 못했고 WV2 SAM 감소는 매우 작습니다. 같은 실행기의 재학습 대조군 대비 WV2 +1.154 dB·SAM −0.303°이고 보조 항목도 통과하지만, 이 대조군 자체가 보관된 54번보다 WV2 −0.426 dB·SAM +0.297° 낮습니다. 재학습 대조군 대비 결과만으로 공식 기준 교체를 주장하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**입니다(seed42 한 번). 거친 쌍 전용 흐림은 WV2 RR +0.728 dB·SAM −0.006°였지만 WV3에서는 −0.026 dB·SAM +0.016°였고, WV2 RR2·FR_WALD SAM에 미달했습니다. 양쪽 쌍 흐림은 WV2 PSNR만 개선하고 SAM이 +0.703° 악화했습니다. 현재 기준 모델은 C2MS로 유지합니다. 원래 센서 PSNR·SAM 동시 개선과 WV2 전이 개선을 함께 달성하지 못했고 사전 관문도 전 센서에서 통과하지 못했습니다. 추가 시드·결합 실험은 시작하지 않습니다.
 
@@ -69,7 +69,7 @@ blur validation은 σ 0.4·0.8·1.2의 산술평균이며 전이의 대리 진�
 
 ### 목적과 상태
 
-PSNR·SAM 동시 개선과 WV2 전이 개선을 검증했습니다. 사용자 지시로 seed 42만 실행했습니다. 70번 4회와 71번 2회 모두 150에폭 학습 및 전체 RR·RR2·FR_WALD·FR 관측 일치 평가를 마쳤으며, 전체 실행은 2026-10-30 17:43 KST에 완료됐습니다. validation으로 체크포인트를 고르고 모든 사전 등록 군을 test에서 보고했습니다. 추가 시드와 결합 실험은 실행하지 않았습니다.
+PSNR·SAM 동시 개선과 WV2 전이 개선을 검증했습니다. 사용자 지시로 seed 42만 실행했습니다. 70번 4회와 71번 2회 모두 150에폭 학습 및 전체 RR·RR2·FR_WALD·FR 관측 일치 평가를 마쳤으며, 전체 실행은 2026-10-30 17:43 KST에 완료됐습니다. validation으로 평가 에폭을 고르고 모든 사전 등록 군을 test에서 보고했습니다. 추가 시드와 결합 실험은 실행하지 않았습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -78,7 +78,7 @@ PSNR·SAM 동시 개선과 WV2 전이 개선을 검증했습니다. 사용자 �
 | 구조 | 원본 SSA-MRN K4 + W2인 C2MS |
 | 학습 | Adam, batch32, AMP FP16, 150에폭 cosine 1e-4에서 1e-6 |
 | 손실 | 원래 쌍 MSE + 가중치 1의 2배 거친 쌍 MSE |
-| 선택 | 원래 축척 validation MSE 최소, 정확한 동률은 먼저 나온 checkpoint |
+| 선택 | 원래 축척 validation MSE 최소, 정확한 동률은 이른 에폭 |
 | 추론 | 단일 모델 한 번, 사영·앙상블·후처리 없음 |
 | 공식 비교 | WV3 및 WV2 전이 54번, 같은 seed42 |
 | 추가 비교 | 이번 실행기의 C2MS_R 재학습 대조군 |
@@ -97,7 +97,7 @@ BLUR_BOTH는 원래·거친 쌍 각각 확률 0.25, BLUR_COARSE는 원래 쌍 0�
 
 ### 학습·평가 그래프
 
-실제 history의 학습 MSE·validation PSNR·SAM과 공식 대조군 대비 평가 비교입니다. EMA는 기존 학습기의 기록으로만 보존하며 주 결과는 일반 best.pt입니다.
+실제 history의 학습 MSE·validation PSNR·SAM과 공식 대조군 대비 평가 비교입니다.
 
 **WV3_BLUR_BOTH_s42**
 
@@ -282,12 +282,10 @@ BLUR_BOTH는 원래·거친 쌍 각각 확률 0.25, BLUR_COARSE는 원래 쌍 0�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [설정](config.json) · [전체 수치 요약](results/summary.json) · [manifest](manifest.json)
 
-학습 당시 봉인 설정·환경·캐시 manifest·상태·validation 선별 결과는 provenance/run_records에, 실제 best·best_ema는 checkpoints에, 학습 compact history·완료 기록·장면별 지표·그래프·이미지는 results에 보존합니다. latest·initial은 실험별 GitHub Release에 저장하며 manifest의 release_assets에 실제 크기·SHA-256·복구 URL을 기록합니다.
-
-70번 학습 완료 후 validation 공통 모듈 검색 경로 누락으로 중단됐다가 PYTHONPATH를 지정한 외부 실행기로 검증부터 재개했습니다. 서버의 학습 당시 소스·가중치를 바꾸지 않았고 네 학습의 best·history 해시 불변을 확인했습니다. 원본 validation과 복구 근거는 각 provenance/recovery_20261030 및 70번 복구 기록에 있습니다. 재현 시 run_suite 실행 환경의 PYTHONPATH에 SSA-MRN을 지정합니다. 현행 validation.py에는 같은 경로 등록을 명시했습니다.
+70번 학습 완료 후 validation 공통 모듈 검색 경로 누락으로 중단됐다가 PYTHONPATH를 지정한 외부 실행기로 검증부터 재개했습니다. 원본 validation과 복구 근거는 각 provenance/recovery_20261030 및 70번 복구 기록에 있습니다. 재현 시 run_suite 실행 환경의 PYTHONPATH에 SSA-MRN을 지정합니다. 현행 validation.py에는 같은 경로 등록을 명시했습니다.
 
 </details>

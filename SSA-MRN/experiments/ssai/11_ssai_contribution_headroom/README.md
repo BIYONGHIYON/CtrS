@@ -4,7 +4,7 @@
 |:---:|:---:|:---:|:---:|
 | SSAI 개선 | 이병현 | 사전 검증 완료 · 2026-10-16 03:02 | **성능 비교 아님** |
 
-**변경:** 새 모델을 학습하지 않았습니다. 원본 A0 best 가중치(실험4, 98에폭)를 그대로 두고 forward 경로만 바꿔 SSA 출력 제거, SSAI 단계 전체 제거, decoder coarse 경로 제거, backbone 잔차 제거를 RR·FR test에서 비교했습니다. 또한 A0 오차를 PAN 기저의 국소 선형 결합으로 얼마나 줄일 수 있는지 GT를 쓰는 oracle 상한과 PAN을 섞은 null 대조군으로 측정했고, validation 축소 해상도 FR 대리 지표가 실제 FR test와 맞는지 15개 모델로 확인했습니다.
+**변경:** 새 모델을 학습하지 않았습니다. 원본 A0 validation 선택 모델(실험4, 98에폭)를 그대로 두고 forward 경로만 바꿔 SSA 출력 제거, SSAI 단계 전체 제거, decoder coarse 경로 제거, backbone 잔차 제거를 RR·FR test에서 비교했습니다. 또한 A0 오차를 PAN 기저의 국소 선형 결합으로 얼마나 줄일 수 있는지 GT를 쓰는 oracle 상한과 PAN을 섞은 null 대조군으로 측정했고, validation 축소 해상도 FR 대리 지표가 실제 FR test와 맞는지 15개 모델로 확인했습니다.
 
 **결과:** SSA 출력을 0으로 바꿔도 RR·FR 지표가 소수 5자리까지 같습니다. SSAI 단계 전체를 제거하면 RR PSNR −1.55 dB입니다. PAN 기저 결합 oracle의 null 초과 설명량은 8×8 칸에서 11.3%입니다. validation FR 대리 지표와 FR test Ds의 순위 상관은 −0.18입니다.
 
@@ -70,7 +70,7 @@ FR test에서 Ds가 크게 악화한 성능 29 W2·W3를 대리 지표는 A0와 
 
 이 결과는 내부 진단이며 논문 대비 비교가 아닙니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 성능 비교 아님입니다. 새 후보를 만들지 않은 진단 실험입니다. 한계는 다음과 같습니다.
 
@@ -99,7 +99,7 @@ SSAI 1-10번의 RR 변화는 대부분 ±0.06 dB 안에 머물렀고, 10번 진�
 
 ### 변경한 구조와 비교 조건
 
-경로 제거는 모두 A0 best 가중치를 strict load한 뒤 forward만 바꿨습니다. 재학습하지 않았으므로 각 수치는 "학습된 A0가 그 경로에 얼마나 의존하는가"를 뜻하며, 그 경로를 처음부터 빼고 학습했을 때의 성능이나 기여율을 뜻하지 않습니다.
+경로 제거는 모두 A0 validation 선택 모델을 strict load한 뒤 forward만 바꿨습니다. 재학습하지 않았으므로 각 수치는 "학습된 A0가 그 경로에 얼마나 의존하는가"를 뜻하며, 그 경로를 처음부터 빼고 학습했을 때의 성능이나 기여율을 뜻하지 않습니다.
 
 | 변형 | 바꾼 위치 | 남는 것 |
 |---|---|---|
@@ -164,14 +164,12 @@ FR 대리 지표 검증(D7)은 validation 256개 패치(64×64)에서 축소 해
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [설정](config.json) · [상한·대리 지표 진단](prepare.py) · [경로 제거 평가](evaluate.py)
 
 - 결과: [D6·D7 진단](results/diagnostics.json) · [D6 null 대조군](results/oracle_null_control.json) · [경로 제거](results/ablation.json)
 - 실행 당시 원본: [분석 소스](provenance/analysis_source.zip)(prepare.py, null 대조군 스크립트, evaluate.py 원본) · [기반 소스 commit](provenance/source_main_commit.txt)
 - [파일 크기·SHA-256 manifest](manifest.json)
-
-스크립트에는 실행 서버의 절대 경로(A0 가중치, 캐시, 기존 실험 가중치)가 그대로 남아 있습니다. 실행 당시 원본 보존을 위해 경로를 바꾸지 않았습니다. 새 가중치는 만들지 않았으므로 checkpoints 폴더가 없습니다.
 
 </details>

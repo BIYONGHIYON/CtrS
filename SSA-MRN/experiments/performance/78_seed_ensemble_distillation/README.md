@@ -16,13 +16,13 @@
 
 ### 0단계: 교사 점검
 
-학습 없이 보관된 가중치로 QB validation 1,905개와 학습 패치 17,139개(원래 쌍과 2배 거친 쌍)에서 앙상블과 구성원을 비교했습니다. 지표는 53/54번 학습 코드의 validation과 같은 누적 방식(패치·밴드별 PSNR 평균, 화소 SAM 평균)입니다. 관문은 학습 패치를 돌리기 전에 [config.json](config.json)의 `stage0`에 고정했습니다.
+지표는 53/54번 학습 코드의 validation과 같은 누적 방식(패치·밴드별 PSNR 평균, 화소 SAM 평균)입니다. 관문은 학습 패치를 돌리기 전에 [config.json](config.json)의 `stage0`에 고정했습니다.
 
 **재현 확인 (모두 통과)**
 
 | 항목 | 기준 | 결과 |
 |---|---|---|
-| 구성원 6개 validation과 best.pt 기록 | 1e-3 dB / 1e-3° 이내 | 1e-6 dB 이내 |
+| 구성원 6개의 기존 validation 기록과 대조 | 1e-3 dB / 1e-3° 이내 | 1e-6 dB 이내 |
 | E_C2MS validation 이득과 68번 | +0.191 dB / −0.083° | +0.191 dB / −0.083° |
 | C2MS 2배 거친 validation과 53번 기록 | 46.85 / 46.81 / 46.86 dB | 46.846 / 46.807 / 46.862 dB |
 
@@ -76,7 +76,7 @@ QB RR·FR test 20장 평균입니다. 모든 모델을 같은 서버·같은 코
 
 **원본 대비 C2MS 이득(+0.907 dB) 중 남은 비율:** E3 학생 96.1%(같은 구조 대조군 98.7%), W64D8 학생 86.6%(대조군 86.0%)입니다.
 
-**validation (선택 가중치, 정답 기준)**
+**validation (선택 모델, 정답 기준)**
 
 | 학생 | 선택 에폭 | validation PSNR / SAM | 같은 구조 대조군 대비 | 53번 C2MS 대비 | 교사 기준 validation MSE (원래 / 거친) |
 |---|---:|---:|---:|---:|---:|
@@ -108,7 +108,7 @@ validation과 test의 방향은 두 학생 모두 같았습니다(E3는 둘 다 
 - **경량화 관점:** W64D8 학생은 C2MS 연산량의 50%로 C2MS 이득의 86.6%를 유지했지만, 이는 같은 구조를 정답만으로 학습한 결과(86.0%)와 같습니다. 증류가 경량 모델의 성능 손실을 메우지 못했습니다.
 - **0단계 점검의 의미:** 구성원은 학습 패치에 과하게 맞춰져 있지 않았고(학습 패치 앙상블 이득이 validation의 94-98%), 교사 출력도 정상이었습니다. 실패 원인은 교사 신호의 부재가 아니라, 출력 증류가 그 신호를 학생의 정답 오차 감소로 바꾸지 못한 데 있습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **개선 없음**입니다(QB seed 42, 단일 시드). 공식 판정인 53번 C2MS 대비로 두 학생 모두 RR 세 지표가 나빠졌습니다(E3 학생 −0.035 dB, W64D8 학생 −0.121 dB). 교사 증류 효과만 보는 1단계 관문(같은 구조 대조군 대비 세 지표 개선과 PSNR +0.06 dB)도 두 학생 모두 넘지 못했습니다(E3 −0.024 dB 부분 개선, W64D8 +0.006 dB 잡음 수준 부분 개선). 미리 정한 규칙에 따라 2단계(seed 43·44)와 3단계(다른 센서)는 하지 않습니다.
 
@@ -164,7 +164,7 @@ flowchart LR
 | 교사 출력 | 학습 데이터가 무작위 자르기·뒤집기 없는 고정 패치라, 서버 준비 단계에서 원래 쌍과 2배 거친 쌍의 교사 출력을 FP32로 한 번 계산해 저장하고 해시를 기록했습니다(약 1.4 GB). 서버 교사 캐시의 validation 지표는 로컬 0단계 값과 PSNR 2e-7 dB(원래 쌍)·1e-7 dB(거친 쌍) 차이로 같았습니다 |
 | 손실 | 각 축척에서 MSE(출력, 정답) + λ · MSE(출력, 교사), λ = 1.0(학습 전 고정). 대조군과 같은 MSE 계열을 유지해 교사 항의 효과만 봅니다 |
 | 학습 | 53번 C2MS와 같음: Adam 1e-4 → 1e-6 cosine 150에폭, batch 32, FP16 AMP, 원래 쌍 + 1.0 × 2배 거친 쌍. 서버(RTX 3060 Ti)에서 두 학생을 동시에 학습했고(에폭 약 126-136초), 입력 캐시는 63번 해시와 같았습니다 |
-| 가중치 선택 | 원래 축척 validation MSE(정답 기준) 최소, epoch 0 포함. 교사 기준 validation은 기록만 합니다 |
+| 평가 에폭 선택 | 원래 축척 validation MSE(정답 기준) 최소, epoch 0 포함. 교사 기준 validation은 기록만 합니다 |
 | 초기값 | 같은 시드 대조군과 같은 초기 가중치. 서버 preflight에서 두 학생의 초기 상태 해시가 대조군의 기록(`initialization.json`)과 정확히 같음을 확인했습니다. 로컬 Apple 실리콘에서는 53번 C2MS를 그대로 만들어도 기록과 해시가 달라(같은 torch 2.7.1) 서버에서만 대조했습니다 |
 | 기록 | 학습 MSE는 정답 항만 기록해 대조군과 비교할 수 있게 하고, 에폭마다 교사 기준 validation MSE(원래·거친 축척)를 함께 기록합니다 |
 
@@ -188,7 +188,7 @@ flowchart LR
 
 ### 학습·평가 그래프
 
-학습 MSE(원래 축척, 정답 항), validation PSNR·SAM, 교사 기준 validation MSE(로그 축), 학습률입니다. 회색 점선은 53번 C2MS, 붉은 점선은 같은 구조를 정답만으로 학습한 대조군의 선택 가중치 validation PSNR입니다. 두 학생 모두 150에폭 가중치가 선택됐습니다.
+학습 MSE(원래 축척, 정답 항), validation PSNR·SAM, 교사 기준 validation MSE(로그 축), 학습률입니다. 회색 점선은 53번 C2MS, 붉은 점선은 같은 구조를 정답만으로 학습한 대조군의 선택 모델 validation PSNR입니다. 두 학생 모두 150에폭  학습 모델이 선택됐습니다.
 
 ![E3 학생 학습 곡선](results/C2MS_B64D8_W64D8_KD_QB_s42/evaluation/learning.png)
 
@@ -296,7 +296,7 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 가설, 0단계 관문과 결과, 교사 선택 규칙, 학생·대조군, 학습·판정 조건, 서버 실행 설정
 - [prepare.py](prepare.py): 54번 센서 표·거친 쌍 생성을 그대로 다시 내보내고, 교사 캐시 생성(`build_teacher`)·채점(`teacher_metrics`)과 0단계 교사 점검(`python prepare.py stage0 val|train`)을 담습니다. 0단계는 로컬 Apple MPS FP32에서 validation 약 2분, 학습 패치 약 17분 걸렸고, 이 파일로 validation을 다시 돌린 결과가 보관한 결과와 실행 시간 외에는 같았습니다
@@ -304,9 +304,8 @@ flowchart LR
 - [train.py](train.py): 54번 학습 코드를 그대로 읽고 일곱 곳만 바꿉니다(교사 캐시 열기, 두 축척의 교사 손실, 교사 기준 validation 기록, 초기 상태 대조). 각 교체는 원본에서 정확히 한 번 맞아야 실행됩니다
 - [run.py](run.py): 서버 실행 순서. `prepare`(H5에서 캐시 재생성·63번 해시 대조 → 교사 캐시 생성 → 0단계 validation 지표와 PSNR·SAM 0.002 이내 대조) → `optimize`(벤치마크·연산량·preflight) → `run`(두 학생 동시 학습 후 평가)
 - [evaluate.py](evaluate.py): 53번 C2MS(공식), 같은 구조 대조군(1단계 관문), 57번 C2MS·원본·교사(참고)를 같은 20장면에서 평가하고 결과 이미지·그래프를 만듭니다
-- [results/teacher_check_val.json](results/teacher_check_val.json), [results/teacher_check_train.json](results/teacher_check_train.json): 0단계 모델별·앙상블별 지표, 이득, 교사 신호 크기, 체크포인트 기록 대조
+- [results/teacher_check_val.json](results/teacher_check_val.json), [results/teacher_check_train.json](results/teacher_check_train.json): 0단계 모델별·앙상블별 지표, 이득, 교사 신호 크기, 기존 평가와 대조
 - `results/<학생>_QB_s42/`: 학습 기록(`history.json`, 에폭별 교사 기준 validation 포함), `training_complete.json`, `initialization.json`, 평가(`evaluation_complete.json`, `evaluation/QB_v2_4.json` 장면별 수치, 그래프, 결과 이미지)
-- `checkpoints/<학생>_QB_s42/best.pt`: validation으로 선택한 가중치. 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-78`에 있습니다
 - [results/teacher_distance_test.json](results/teacher_distance_test.json), [provenance/analysis/distance78.py](provenance/analysis/distance78.py): test에서 교사·정답까지의 거리 진단
 - [provenance/](provenance/): 서버 전송 소스 manifest와 검증 기록, 실행 스크립트, 서버 실행 기록(`run_records/`: 봉인된 설정, 캐시·교사 캐시 해시와 0단계 대조, preflight·벤치마크, 대기열 상태), 77번 서버 실행 폴더 정리 기록
 - [manifest.json](manifest.json): 현재 파일의 크기·SHA-256과 Release 자산

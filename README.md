@@ -4,16 +4,7 @@
 
 [최종 개선 모델](#최종-개선-모델) · [결과](#결과) · [다른 모델과 비교](#compare) · [실험과 문서](#experiments) · [팀원](#팀원) · **[결과 비교 사이트](https://biyonghiyon.github.io/CtrS/)**
 
-고해상도 흑백 위성영상 **PAN**과 저해상도 다중분광영상 **MS**를 합쳐 고해상도 MS를 복원하는 팬샤프닝 연구입니다. [SSA-MRN](https://ieeexplore.ieee.org/abstract/document/10902025)을 기반으로 성능을 개선합니다.
-
-> [!NOTE]
-> **저장소 정리 (2026-12-10).** 용량을 줄이려고 실험 가중치(`.pt` 등)와 예측 배열을 Git 기록 전체에서 지우고, Release는 아래 일곱 개만 남겼습니다. 실험 보고서에 적힌 `checkpoints/…` 경로와 Release 이름은 당시 기록이며, 지금은 받을 수 없습니다.
-> **2026-12-10 이전에 clone한 폴더는 지우고 새로 clone하세요.** 예전 clone에서 push하면 지운 기록이 다시 올라옵니다.
->
-> - 가중치: [`weights-final`](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-final)(SMOC 최종 `CK`, 원본 SSA-MRN 재현 `C0`, 3센서 × 3시드), [`weights-benchmarks-adwm`](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-benchmarks-adwm) · [`-fusionnet-retrain`](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-benchmarks-fusionnet-retrain) · [`-u2net`](https://github.com/BIYONGHIYON/CtrS/releases/tag/weights-benchmarks-u2net)(우리가 재학습한 비교 모델)
-> - 결과 비교 사이트 데이터: [`viewer-data`](https://github.com/BIYONGHIYON/CtrS/releases/tag/viewer-data)(현재 배포본 하나)
-> - 문서: [`docs-cs2-v1.1`](https://github.com/BIYONGHIYON/CtrS/releases/tag/docs-cs2-v1.1)(요구분석정의서), [`docs-cs4-v1.1`](https://github.com/BIYONGHIYON/CtrS/releases/tag/docs-cs4-v1.1)(상세설계서)
-> - 논문 제출용으로 정리한 코드와 가중치: [BIYONGHIYON/SMOC](https://github.com/BIYONGHIYON/SMOC)
+고해상도 흑백 위성영상 **PAN**과 저해상도 다중분광영상 **MS**를 합쳐 고해상도 MS를 복원하는 팬샤프닝 연구입니다. [SSA-MRN](https://ieeexplore.ieee.org/abstract/document/10902025)을 기반으로 성능을 개선했으며, 연구를 종료해 이 저장소에 최종 결과와 실험 기록을 보관합니다.
 
 <a id="decision"></a>
 
@@ -31,7 +22,7 @@
 
 | 항목 | SMOC |
 |---|---|
-| 구성 | [90번](SSA-MRN/experiments/performance/90_dataset_matched_internal_resampling/README.md) `CK` 가중치 + 사영(공액 기울기법 10회) |
+| 구성 | [90번](SSA-MRN/experiments/performance/90_dataset_matched_internal_resampling/README.md) `CK` 모델 + 사영(공액 기울기법 10회) |
 | 파라미터(실사용) | 1,873,210개 (분해 전 2,735,418개, 원본 426,654개) |
 | 연산(256²) | 39.1 GMAC (분해 전 59.6 GMAC의 66%, 고정 축소·확대 필터 제외) |
 | 근거 | 원본 대비 3시드 RR PSNR QB +0.935, GF2 +2.925, WV3 +1.571 dB, 분해 전 모델과 0.04 dB 안에서 같음, 2026-11-24 최종 확정 |
@@ -53,7 +44,7 @@
 | 5 | [성능 65번](SSA-MRN/experiments/performance/65_l1_spectral_loss/README.md) | 손실을 **L1 + 분광 손실**로 바꿔 학습 | SAM이 3시드 60/60장에서 줄었지만 원래 해상도 관측 일치가 나빠지고 WV2 전이에서 흐려짐 |
 | 6 | [성능 66번](SSA-MRN/experiments/performance/66_observation_error_projection_analysis/README.md)·[81번](SSA-MRN/experiments/performance/81_l1_spectral_loss_projection/README.md) | 추론 뒤 **관측 일치 사영**을 붙이고 정식 판정(**C2MS-SP**) | 세 센서 모두 C2MS 대비 3시드 개선, 사영은 10회 반복이면 충분 → **기준 모델 채택(2026-11-14)** |
 | 7 | [성능 82번](SSA-MRN/experiments/performance/82_cross_sensor_band_calibration/README.md) | 학습하지 않은 센서에 **밴드별 센서 보정** | WV2 흐림의 원인(센서 간 밴드 밝기 척도 차이)을 찾아 재학습 없이 +2 dB 회복 |
-| 8 | [성능 83번](SSA-MRN/experiments/performance/83_factorized_c2ms_finetuning/README.md) | 학습된 가중치를 **분해 + 짧은 미세조정**(**C2MS-SP-Lite**) | 연산 66%로 세 센서 모두 C2MS 대비 3시드 개선, C2MS-SP와 0.01-0.03 dB 차이 |
+| 8 | [성능 83번](SSA-MRN/experiments/performance/83_factorized_c2ms_finetuning/README.md) | 학습된 모델을 **분해 + 짧은 미세조정**(**C2MS-SP-Lite**) | 연산 66%로 세 센서 모두 C2MS 대비 3시드 개선, C2MS-SP와 0.01-0.03 dB 차이 |
 | 9 | [성능 88번](SSA-MRN/experiments/performance/88_factorization_at_decay_start/README.md) | 학습률을 120에폭 고정한 뒤 감쇠 구간을 분해 모델로 학습(K2D) | C2MS-SP 대비 QB +0.036, GF2 +0.154, WV3 +0.310 dB(1시드) |
 | 10 | [성능 89번](SSA-MRN/experiments/performance/89_spectral_coarse_loss_weights/README.md) | 분광 손실 계수 λ와 2배 거친 쌍 계수 c를 다시 찾고, W2 입·출력을 2×2 합성곱으로 | λ = 1.2, c = 0.25. 88번 대비 GF2·WV3 개선, QB 개선 없음(1시드) |
 | 11 | [성능 90번](SSA-MRN/experiments/performance/90_dataset_matched_internal_resampling/README.md) | 모델 안의 bilinear 축소·확대를 데이터셋 방식(MTF 블러 + 솎음, 23탭 보간)으로 바꾸고 120에폭 뒤 분해해 30에폭 감쇠(**SMOC**) | C2MS-SP 대비 3시드 GF2 +0.690, WV3 +0.434 dB, QB −0.009 dB(부분 개선). 분해하지 않은 150에폭 모델과 0.04 dB 안에서 같고 연산 66%, 300에폭으로 늘려도 test가 좋아지지 않음 → **최종 개선 모델 확정(2026-11-24)** |
@@ -211,7 +202,7 @@ SMOC의 개선(원본 대비)이 가장 큰 64×64 영역을 4배 확대했습�
 | PNN | 36.942 | 5.181 | 4.468 | 0.918 | [ADWM](https://arxiv.org/html/2503.13214v1) |
 | U2Net (Ours 환경 재학습, seed42·micro4×누적4) | 36.500 | 4.808 | 4.662 | 0.920 | [실제 MATLAB·학습법 차이](SSA-MRN/benchmarks/u2net/README.md) |
 | MTF-GLP-FS (고전 방법) | 32.709 | 7.792 | 7.373 | 0.835 | [ADWM](https://arxiv.org/html/2503.13214v1) |
-| FusionNet (Ours 환경 재현, 저자 QB 가중치) | 31.485 | 7.372 | 8.291 | 0.805 | [MATLAB 평가](SSA-MRN/benchmarks/fusionnet/README.md) |
+| FusionNet (Ours 환경 재현, 저자 QB 모델) | 31.485 | 7.372 | 8.291 | 0.805 | [MATLAB 평가](SSA-MRN/benchmarks/fusionnet/README.md) |
 
 - 다른 모델의 값은 출처 열의 논문이 보고한 값입니다. 비교군으로 다시 학습·보고된 값(예: LFormer·PanDiff·HFIN·HOIF는 SRINO 보충자료, LAGNet·FusionNet·PNN은 ADWM)도 포함하므로, 같은 모델이 논문마다 다른 값으로 보고될 수 있습니다.
 - 논문마다 데이터 분할·정규화·PSNR 구현·학습 예산이 다를 수 있어 같은 조건의 공인 순위가 아닙니다. 순위는 참고로만 봅니다.
@@ -221,7 +212,7 @@ SMOC의 개선(원본 대비)이 가장 큰 64×64 영역을 4배 확대했습�
 </details>
 
 - [논문 보고값 조사](SSA-MRN/docs/pansharpening_survey/QB_GF_WV2_WV3_팬샤프닝_성능조사_2026-10-27.md): 센서·학습 경로별 정리 ([QB 원표](SSA-MRN/docs/pansharpening_survey/QB_팬샤프닝_성능조사_2026-10-27.md))
-- [다른 팬샤프닝 모델 평가](SSA-MRN/benchmarks/README.md): 다른 모델을 우리 환경에서 직접 학습·평가한 결과. 실제 MATLAB 평가와 결과 보관이 끝나면 위 표에 `모델 (Ours 환경 재현)` 행으로 넣습니다(RGB 3밴드 생성형 모델은 별도 보고).
+- [다른 팬샤프닝 모델 평가](SSA-MRN/benchmarks/README.md): 다른 모델을 우리 환경에서 평가한 결과와 RGB 3밴드 생성형 모델의 별도 비교입니다.
 
 <a id="experiments"></a>
 
@@ -229,12 +220,12 @@ SMOC의 개선(원본 대비)이 가장 큰 64×64 영역을 4배 확대했습�
 
 | 문서 | 내용 |
 |---|---|
-| [성능 개선 실험](SSA-MRN/experiments/performance/README.md) | 진행 중인 연구의 실험 표와 보고서 |
+| [성능 개선 실험](SSA-MRN/experiments/performance/README.md) | 성능 개선 연구의 실험 표와 보고서 |
 | [SSAI 개선](SSA-MRN/experiments/ssai/README.md) · [가변 배율 확장](SSA-MRN/experiments/variable_scale/README.md) | 종료된 연구의 기록 |
 | [판정 기준 v2.4](SSA-MRN/docs/judgement_criteria.md) | 같은 조건 대조군과 짝지은 RR test의 PSNR·SAM·ERGAS로 개선 여부를 판정 |
 | [연구 설명](SSA-MRN/docs/research.md) | 팬샤프닝, SSA-MRN 처리 흐름, 지표 |
-| [실행 안내](SSA-MRN/README.md) | 폴더 구조, 환경, 평가·검증 명령 |
-| [작업 규칙](AGENTS.md) | Git, 실험 등록, 문서 작성, 보관 규칙 |
+| [자료 안내](SSA-MRN/README.md) | 폴더 구조, 환경, 결과 확인 |
+| [작업 규칙](AGENTS.md) | Git 작업과 연구 기록 관리 규칙 |
 
 ## 팀원
 

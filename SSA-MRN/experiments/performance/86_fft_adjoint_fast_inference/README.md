@@ -4,7 +4,7 @@
 |:---:|:---:|:---:|:---:|
 | 성능 개선 | 이병현 | 평가 완료 | **성능 비교 아님** |
 
-**변경:** 학습하지 않았습니다. [85번](../85_hidden_width_reduction_fast_projection/README.md)의 빠른 K10 사영(내부 저해상도 격자 계산)에서 마지막 전치 연산 Dᵀ를 float64 전치 합성곱 대신 FFT로 계산했습니다. 수식·반복·정밀도는 그대로입니다. 같은 C2MS-SP(65번 가중치 + 사영)로 네트워크 시간이 어디서 나오는지 프로파일러로 보고, 추론 설정(cuDNN 자동 탐색, TF32, FP16, CUDA Graphs)별 시간과 RR 지표 변화를 쟀습니다.
+**변경:** 학습하지 않았습니다. [85번](../85_hidden_width_reduction_fast_projection/README.md)의 빠른 K10 사영(내부 저해상도 격자 계산)에서 마지막 전치 연산 Dᵀ를 float64 전치 합성곱 대신 FFT로 계산했습니다. 수식·반복·정밀도는 그대로입니다. 같은 C2MS-SP(65번  학습 모델 + 사영)로 네트워크 시간이 어디서 나오는지 프로파일러로 보고, 추론 설정(cuDNN 자동 탐색, TF32, FP16, CUDA Graphs)별 시간과 RR 지표 변화를 쟀습니다.
 
 **결과:** FFT 사영은 65번 3시드의 모든 test 장면(QB·GF2·WV3·WV2, RR·FR)에서 79번 사영과 같았습니다(최대 차이 1.3e-14, 반복 횟수 동일). 공식 설정에서 C2MS-SP 시간은 QB 256² 58.6 → 26.1 ms, 512² 170.4 → 65.8 ms, WV3 256² 90.7 → 32.2 ms, 512² 276.6 → 76.7 ms였습니다. 85번 구현이 공식 설정 512²에서 느려지던 문제(QB 452.7 ms, WV3 847.1 ms)도 없어졌습니다. CUDA Graphs + FP16 설정에서는 13.3·38.8·15.4·47.1 ms로, 지금 C2MS-SP보다 3.6-5.9배 빨랐습니다. 이때 C2MS-SP-Lite(K2)도 같은 시간이었습니다. 설정에 따른 RR 변화는 최대 0.0013 dB(GF2, FP16)로 판정 문턱보다 훨씬 작았습니다. 이후 실험은 86번 사영을 기본 사영 구현으로 씁니다.
 
@@ -72,7 +72,7 @@ SAM 변화는 0.0003° 이하, ERGAS 변화는 0.0001 이하였습니다([accura
 - **Lite:** graph_fp16에서 depthwise 합성곱의 불리함이 사라져 C2MS-SP와 시간이 같았습니다. 그래서 경량판의 이점은 이 GPU에서 시간보다 파라미터·연산에 있습니다.
 - **남은 병목:** graph_fp16에서는 사영이 다시 시간의 약 37%(QB 256² 13.3 ms 중 약 5 ms)를 차지합니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 학습한 후보가 없는 구현·측정 실험이라 **성능 비교 아님**입니다. FFT 사영이 미리 정한 동일성 기준을 통과했으므로 이후 실험의 기본 사영 구현으로 씁니다([87번](../87_reduced_width_short_finetuning/README.md)·[88번](../88_factorization_at_decay_start/README.md)). 판정은 계속 공식 설정(float32)으로 하고, 실제 사용 시간은 graph_fp16 같은 설정으로 따로 보고합니다.
 
@@ -123,14 +123,12 @@ SAM 변화는 0.0003° 이하, ERGAS 변화는 0.0001 이하였습니다([accura
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 가설, 근거, 설정, 측정 규칙
 - [prepare.py](prepare.py): 85번 사영을 다시 내보내고 `FastProjectorV2`(FFT 전치)와 `Graphed`(CUDA Graphs 재생)를 정의합니다
 - [run.py](run.py): `identity` → `profile` → `timing` → `accuracy` (`--mode all`)
 - 결과: [identity.json](results/identity.json), [profile.json](results/profile.json), [timing.json](results/timing.json), [accuracy.json](results/accuracy.json), [started.json](results/started.json)(실행 소스 해시·환경), [complete.json](results/complete.json)
 - 실행 기록: [provenance/source_manifest.json](provenance/source_manifest.json)(서버에 올린 86·87번 소스 해시)
-- 가중치: 학습하지 않아 새 가중치가 없습니다. 65번·83번 가중치를 그대로 썼습니다
-- 보관 해시 확인: `python SSA-MRN/common/verify.py --experiment 86`
 
 </details>

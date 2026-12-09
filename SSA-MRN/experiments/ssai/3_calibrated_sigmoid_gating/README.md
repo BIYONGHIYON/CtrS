@@ -43,7 +43,7 @@ RR·잠정 FR의 관측 지표는 나아졌지만 A0는 처음3에폭 micro4, A2
 
 실험들을 서로 합치거나 학습 조건이 다른 과거K6·AMP 결과와 절댓값 순위를 매기지 않았습니다. 기존 test는 선행 탐색에 사용됐으므로 독립 최종 holdout으로 주장하지 않습니다. 작은 단일 시드 차이에 통계적 유의성을 부여하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 판단 보류.** RR·잠정 FR의 관측 지표는 나아졌지만 A0는 처음3에폭 micro4, A2는 처음부터 micro32입니다. 시드·초기값·샘플 순서·유효 배치가 같아도 FP32 합산 경로 차이가 포함되므로 SSAI만의 효과로 확정하지 않습니다. 처음부터 같은 micro batch 경로의 새 대조군과 반복 비교하기 전 판단을 보류합니다.
 
@@ -58,7 +58,7 @@ RR·잠정 FR의 관측 지표는 나아졌지만 A0는 처음3에폭 micro4, A2
 
 공간 전체의 경쟁을 픽셀별 기여 조절로 바꿨을 때 나타나는 관측 차이를 비교했습니다.
 
-2026-10-14에 학습 완료 원본과 validation-selected best를 확인하고 RR·FR 각20개 전체 장면 평가를 마쳤습니다. A0와 후보를 각100에폭 학습했습니다. best는100에폭 중 validation MSE가 가장 낮은98에폭이고 latest는100에폭입니다. 학습 완료와 전체 평가 완료를 실제 checkpoint·complete·장면별 JSON으로 각각 확인했습니다.
+2026-10-14에 A0와 후보의 100에폭 학습 및 RR·FR 각 20개 전체 장면 평가를 마쳤습니다. Validation MSE가 가장 낮았던 98에폭을 평가했습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -87,7 +87,7 @@ W --> Y
 | 초기값·순서 | 공통 초기 state와 시드별 DataLoader 순서를 유지했고, GPU cache의 샘플 순서·generator 상태 대응을 검증했습니다. 마지막 부분 배치도 포함했습니다. |
 | 환경 | Ryzen5600X·RAM16GB·RTX3060Ti8GB, Python3.10.6·PyTorch2.7.1+cu128·CUDA12.8입니다. |
 | 병렬·데이터 공급 | 동시2개·micro32·GPU 학습 데이터 cache입니다. 평가와 inference 비용은 단독 실행했습니다. |
-| 선택 | 최소validation MSE, 정확한 동률은 최초epoch를 유지했습니다. test로checkpoint·계수·예시를 선택하지 않았습니다. |
+| 선택 | validation MSE 최소, 동률이면 이른 에폭 |
 
 SSAI 외 backbone·복원 구조·연결부·손실·보간(`bilinear`, `align_corners=True`)·데이터 처리는 바꾸지 않았습니다. 내부 특징 차원K=4와 공간 확대4배는 서로 다른 설정입니다.
 
@@ -104,7 +104,7 @@ SSAI 외 backbone·복원 구조·연결부·손실·보간(`bilinear`, `align_c
 
 ![실제 학습·validation 기록](results/learning.png)
 
-대조군과 후보의 실제 100에폭 compact 기록입니다. 복구된 A0·A1의1에폭 train MSE·SAM·시간은 당시 미저장되어 빈값으로 유지했습니다. validation MSE는 실제checkpoint에서 복구했습니다. 누락값을 추정·보간하지 않았습니다.
+대조군과 후보의 실제 100에폭 compact 기록입니다. 복구된 A0·A1의1에폭 train MSE·SAM·시간은 당시 미저장되어 빈값으로 유지했습니다. 누락값을 추정·보간하지 않았습니다.
 
 ![전체 평균의 기준선 대비 차이](results/comparison.png)
 
@@ -131,18 +131,7 @@ SSAI 외 backbone·복원 구조·연결부·손실·보간(`bilinear`, `align_c
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
-
-원본 best/latest · [compact 학습 기록](results/training) · [전체 RR·FR 원본](results/evaluation) · [모델](model.py) · [설정](config.json) · [학습 당시 소스](provenance/training_source.zip) · [실제 실행 plan](provenance/plan.json) · [평가 당시 소스](provenance/evaluator.py) · [파일 해시](manifest.json)
-
-공유 A0도 실험 안에 원본 best/latest로 함께 보관했습니다. SSAI 1에는 최적화 이전 초기 A0·A1 best/latest와 해당 소스도 보존합니다. 학습 당시 source와 checkpoint 내부의 역사적 이름·경로·plan을 변경하지 않았습니다. 현재 모델의 경로는 strict load·CPU 추론으로 확인합니다. 파일 해시 검증과 실제 성능 평가는 별개입니다.
-
-```bash
-python SSA-MRN/common/verify.py --research-track ssai --experiment 3
-python SSA-MRN/common/checkpoint.py --research-track ssai --experiment 3 --checkpoint checkpoints/A2_QB_s42/best.pt
-```
-
-두 번째 명령은 데이터 없이 strict load·CPU 추론만 수행합니다. 전체 성능 재평가는 [공유 평가 도구](../../../common/ssai_evaluate.py)에 원본 H5와 보존한 validation-selected checkpoint를 지정하고 새 출력 경로를 사용합니다.
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 ```bash
 python SSA-MRN/common/ssai_evaluate.py --source-root SSA-MRN --runtime SSA-MRN/experiments/ssai/3_calibrated_sigmoid_gating --data /path/to/test_h5 --output /tmp/ssai_3_evaluation --arms A0 A2

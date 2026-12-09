@@ -69,7 +69,7 @@ PSNR·MSE·ERGAS·SCC·Q2n은 악화했고 SAM은 소폭 개선됐습니다. FR 
 
 따라서 edge0.1을 전반적 개선 손실로 확정하지 않습니다. 비교 기준은 K4 기본 MSE 모델을 유지하고, edge0.1은 SAM·FR 개선과 RR 정확도 악화의 절충 후보로 보관합니다. Linux K6 구조 개선과 서버·설정이 다르므로 수치를 합쳐 구조+손실 효과로 해석하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -88,7 +88,7 @@ PSNR·MSE·ERGAS·SCC·Q2n은 악화했고 SAM은 소폭 개선됐습니다. FR 
 
 **전체 계획 940에폭 완료**, 마지막 학습 종료는 **2026-10-10 05:28:35 KST**입니다. K4/K6 기준선 6개 × 100에폭, 손실 후보 9개 × 30에폭, 선택 후보 추가70에폭을 모두 확인했습니다. 08:23 확인 시 컨트롤러는 `finished`, 학습 Python 프로세스는 없었습니다.
 
-별도 WMI 평가 프로세스에서 QB K4 기준선·최종 후보의 **RR20장·FR20장 전체**를 각각 평가했고, 08:26:52 KST 종료를 확인했습니다. 원본 best/latest20개, 실제 학습 이력·코드·선택 근거·전체 지표·고정 장면 이미지를 함께 보관합니다. **GF2·WV3와 K6 기준선의 test 평가는 이번 범위에 포함하지 않았습니다.**
+별도 WMI 평가 프로세스에서 QB K4 기준선·최종 후보의 **RR20장·FR20장 전체**를 각각 평가했고, 08:26:52 KST 종료를 확인했습니다. **GF2·WV3와 K6 기준선의 test 평가는 이번 범위에 포함하지 않았습니다.**
 
 ### 변경한 구조와 비교 조건
 
@@ -99,7 +99,7 @@ PSNR·MSE·ERGAS·SCC·Q2n은 악화했고 SAM은 소폭 개선됐습니다. FR 
 | 학습 | seed42, Adam lr=1e-4, effective batch32, micro batch4, 모든 후보 동일 조건 |
 | 선별 | 기본 GT MSE에 spectral / consistency / edge 중 하나 추가, 계수0.001 / 0.01 / 0.1 |
 | 최종 후보 | 30에폭 내 best validation MSE 최소 후보 하나; latest의 model·Adam·CPU/CUDA/DataLoader RNG로 추가70에폭 |
-| test 가중치 | validation으로 선택한 best; 기준선·edge 최종 모두98에폭, latest100에폭은 평가 선택에 사용하지 않음 |
+| 평가 에폭 | 기준선과 edge 모두 validation으로 선택한 98에폭 |
 | RR·FR | QB 제공 H5 전체 각20장, 전체 장면 추론·평가, 타일 분할·추론 crop 없음 |
 | 장면 예시 | seed42, RR index1·8·11·13·19, test 추론·지표 관측 전에 고정 |
 
@@ -187,14 +187,8 @@ K4는 [3센서 K4/K6 통제 비교](../12_feature_dimension/README.md)의 valida
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [학습 코드](train.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
-
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 14 --checkpoint checkpoints/runs/02_spectral_w0.001_s42/best.pt
-```
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 </details>

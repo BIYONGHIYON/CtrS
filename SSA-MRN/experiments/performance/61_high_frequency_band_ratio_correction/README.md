@@ -66,15 +66,11 @@ validation에서도 선택 에폭의 C2MS 대비 차이는 H1 PSNR +0.044 dB·SA
 - **norm 보존 제약은 도움이 됐습니다.** 같은 손실(λ 0.003)에서 밴드 비율만 돌리는 H2가 출력을 자유롭게 바꾸는 H3보다 SAM을 두 배 줄였고(−0.037° 대 −0.019°), H3는 validation PSNR이 학습 초반 크게 흔들렸습니다.
 - 학습 곡선은 30에폭 끝에서 거의 평평해 학습량 부족보다는 정보·용량의 한계로 봅니다. 단일 시드이고 QB만 확인했습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 QB seed 42 단일 시드 선별에서 다섯 후보 모두 RR 세 지표와 보조 판정 RR2·FR_WALD를 통과했지만, PSNR 이득이 잡음 문턱(0.06 dB) 미만이어서 **부분 개선**입니다. H2 세 후보는 관측 RMSE 비율도 1.10을 넘었습니다. SAM 목표에는 모두 크게 미달했습니다. 기준 모델은 C2MS로 유지하고, 이 헤드 방식의 3시드·다른 센서 확장은 하지 않습니다.
 
-남은 질문은 "고주파 밴드 비율을 고칠 정보가 입력에 있는가"입니다. 다음 실험 후보는 다음과 같습니다.
-
-- 정답 고주파의 밴드 비율을 입력(PAN·LMS·C2MS 출력·C2MS 중간 특징)에서 얼마나 예측할 수 있는지 먼저 측정하는 진단.
-- C2MS 고정을 풀고 처음부터 같이 학습하는 2단계. 각도 손실은 이번 결과로 보아 쓰지 않거나 관측 일치 제약과 함께 씁니다.
-- WV2 전이는 고주파 세기 부족(정답의 0.62배)이 커서 학습 센서와 별도로 다룹니다.
+입력에서 정답 고주파의 밴드 비율을 얼마나 예측할 수 있는지는 확인하지 않았습니다. WV2 전이의 고주파 세기는 정답의 0.62배였습니다.
 
 <a id="method"></a>
 
@@ -99,7 +95,7 @@ QB seed 42 단일 시드 선별에서 다섯 후보 모두 RR 세 지표와 보�
 
 | 항목 | 정의 |
 |---|---|
-| 대상 모델 | C2MS best.pt: QB [성능 53번](../53_scale_mixed_training/README.md), GF2·WV3 [성능 54번](../54_multi_sensor_scale_mixed_training/README.md), seed 42·43·44. WV2는 WV3 모델의 전이 |
+| 대상 모델 | C2MS: QB [성능 53번](../53_scale_mixed_training/README.md), GF2·WV3 [성능 54번](../54_multi_sensor_scale_mixed_training/README.md), seed 42·43·44. WV2는 WV3 모델의 전이 |
 | 데이터 | 각 센서 RR test 20장 전체 |
 | 저주파 L | 센서 MS MTF를 전체 해상도에 적용(추출 없음). `H_y = y − L(y)`, `H_g = g − L(g)` |
 | O1 고주파 비율 오라클 | `L(y) + |H_y| · H_g/|H_g|`: 고주파 세기는 C2MS, 밴드 비율만 정답 |
@@ -244,13 +240,12 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [prepare.py](prepare.py): 0단계 진단·관문 계산(60번 로더 사용, 보관된 RR 평균을 재현하지 못하면 중단).
 - [model.py](model.py)·[train.py](train.py)·[run.py](run.py): 1단계 헤드, 학습·test 평가 작업자, 서버 컨트롤러(캐시 하드링크, C2MS 출력 미리 계산, preflight, 순차 큐).
 - [evaluate.py](evaluate.py): 서버 평가 기록으로 v2.3 판정·그래프를 만들고 결과 이미지를 그립니다.
 - [config.json](config.json): 측정 전에 고정한 0단계 관문, 1단계 설정(`phase1`)과 계획. 서버에 봉인된 설정·소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다. 저장소의 학습 소스(model·train·run.py와 공용 코드 13개)는 봉인 해시와 같고, config.json은 평가 후 첫머리의 상태·개선 여부 필드만 바꿔 해시가 다릅니다.
-- 가중치: `checkpoints/<후보>/best.pt`(Git). 재개용 `latest.pt`는 GitHub Release `weights-experiments-performance-61`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다. 헤드는 0 초기화와 seed로 결정되므로 `initial.pt`는 따로 두지 않았습니다.
 - 결과: `results/<후보>/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`(장면별 RR·RR2·FR_WALD·FR), [judgement_v2_3.json](results/judgement_v2_3.json), [phase0.json](results/phase0.json).
 - 실행 기록: `provenance/run_records/`(준비·preflight·컨트롤러 로그, 데이터·캐시 manifest, 환경), `provenance/attempt1_tf32_preflight_fail/`, 서버 소스 manifest와 실행 스크립트.
 

@@ -25,7 +25,7 @@
 | PSNR dB ↑ | 39.730430603 | 39.7404441833 | +0.0100135803 |
 | SAM ° ↓ | 4.39144229889 | 4.39119195938 | -0.000250339508 |
 
-PSNR·SAM은 각각 MSE로 선택된 best 시점의 값입니다. 첫100에폭의 validation best는 두 모델 모두96에폭으로 B1 MSE0.000164428158314, B1_AA0.000163826640346이며 `best_first100.pt`를 별도로 보관했습니다. 100에폭 가중치의 RR/FR은 이번에 추가 평가하지 않았습니다.
+PSNR·SAM은 각각 MSE로 선택된 best 시점의 값입니다. 100에폭 가중치의 RR/FR은 이번에 추가 평가하지 않았습니다.
 
 | 전체 장면 평균 | B1 | B1_AA | B1_AA−B1 |
 |---|---:|---:|---:|
@@ -71,7 +71,7 @@ RR PSNR·SAM·ERGAS는 각각11/20장 개선했지만 전체 평균은 모두 �
 
 학습 구간 평균은 약11.47% 느렸입니다. GPU event 추론 시간에는 metrics·I/O·저장·시각화가 포함되지 않습니다. 이번 세션 시간은 cache·benchmark·재개 이후 학습·평가를 포함하며 **실험 처음부터의 총 wall time이 아닙니다**. 이력의 구간 합도 중단 전·후 계측 범위가 달라 GPU-hours의 엄밀한 측정으로 표시하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 개선 없음.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -84,9 +84,9 @@ RR PSNR·SAM·ERGAS는 각각11/20장 개선했지만 전체 평균은 모두 �
 
 ### 목적과 상태
 
-2026-10-11 KST 산출물 검증. **QB K4·seed42, 두 모델 각200에폭, 각 RR20장·FR20장 전체 평가 완료.** B1은199에폭, B1_AA는198에폭의 validation MSE 최저 checkpoint를 평가했습니다. 총400개 완료 에폭 기록이며 test로 모델이나 에폭을 선택하지 않았습니다.
+2026-10-11 KST 산출물 검증. **QB K4·seed42, 두 모델 각200에폭, 각 RR20장·FR20장 전체 평가 완료.** validation MSE가 가장 낮았던 에폭은 B1 199, B1_AA 198이었습니다. 총400개 완료 에폭 기록이며 test로 모델이나 에폭을 선택하지 않았습니다.
 
-Kaggle T4×2에서 GPU0=B1, GPU1=B1_AA로 실행했습니다. 세션을 나눠 latest로 재개했으며 데이터·코드·설정 해시를 보존했습니다. [최종 원본 Output Version 5](https://www.kaggle.com/code/biyonghiyon/ssa-mrn-test/output?scriptVersionId=357135446)를 저장했고 가중치6개·실행 코드·로그·지표·이미지를 직접 확보했습니다. 단순 Draft 저장을 보관 근거로 삼지 않습니다.
+Kaggle T4×2에서 GPU0=B1, GPU1=B1_AA로 실행했습니다. 세션을 나눠 latest로 재개했으며 데이터·코드·설정 해시를 보존했습니다. 단순 Draft 저장을 보관 근거로 삼지 않습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -122,6 +122,7 @@ B1_AA는 `downsample1`, `downsample2`의 ×1/4 및 `downsample100`, `downsample2
 
 ### 학습·평가 그래프
 
+첫 100에폭의 validation MSE 최저점은 두 모델 모두 96에폭이었습니다(B1 0.000164428158314, B1_AA 0.000163826640346). 이 시점의 RR·FR은 평가하지 않았습니다.
 100에폭 점선은 고정 학습률에서 cosine으로 전환되는 경계입니다. 실제 완료 에폭 기록만 그렸습니다.
 
 ![200에폭 train 및 validation 곡선](results/validation_curves.png)
@@ -169,15 +170,11 @@ B1_AA는 `downsample1`, `downsample2`의 ×1/4 및 `downsample100`, `downsample2
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 16 --checkpoint checkpoints/runs/B1_AA_QB_B1_AA_k4_s42/best.pt
-```
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 `run.py`는 Kaggle 한 셀 실행 코드입니다. 파일 전체를 셀에 넣고 상단 설정을 지정합니다. 학습 당시 고정된 소스 경로는 재현을 위해 유지했습니다.
 

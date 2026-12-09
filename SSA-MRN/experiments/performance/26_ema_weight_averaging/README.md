@@ -60,7 +60,7 @@ FR에는 고해상도 GT가 없으므로 RR처럼 GT 기반 PSNR·SAM을 만들�
 
 학습 자체의 누적 시간 증가는 약 **1.02%**입니다. EMA군은 일반 가중치와 EMA를 모두 검증하므로 검증 시간이 약 두 배입니다. 실제 실행 한계는 EMA 평균 계산보다 중복 validation 비용이 더 컸습니다.
 
-병렬 컨트롤러의 train wall 기록은 두 군 모두 약 **123.33분**입니다. 이 타이머는 모든 프로세스가 끝난 뒤 기록되어 먼저 완료한 군의 대기까지 포함할 수 있습니다. 이를 각 GPU의 순수 학습 시간으로 해석하거나 두 값을 더해 총 벽시계 시간으로 표시하지 않습니다. 데이터 검사·초기 준비·ZIP 저장은 별도입니다. 학습 누적 타이머에는 epoch 내부 checkpoint 비용이 포함됩니다.
+병렬 컨트롤러의 train wall 기록은 두 군 모두 약 **123.33분**입니다. 이 타이머는 모든 프로세스가 끝난 뒤 기록되어 먼저 완료한 군의 대기까지 포함할 수 있습니다. 이를 각 GPU의 순수 학습 시간으로 해석하거나 두 값을 더해 총 벽시계 시간으로 표시하지 않습니다. 데이터 검사·초기 준비·ZIP 저장은 별도입니다. 학습 누적 시간에는 에폭 안에서 발생한 기록 시간도 포함됩니다.
 
 추론 타이머는 forward만 포함하고 전송·지표 계산을 제외합니다. 별도 warmup 제외가 없어 첫 RR 추론의 준비 비용이 평균에 들어갑니다. 중앙값은 보조 진단이며 새 측정값이나 확정 속도 벤치마크가 아닙니다. EMA가 추론을 빨라지게 했다는 결론은 내리지 않습니다.
 
@@ -76,7 +76,7 @@ FR에서는 Ds가 19장 개선됐지만 Dλ는 1장, QNR은 6장만 개선됐습
 
 20장 변화량은 동일 장면의 paired 비교입니다. 같은 모델의 20장 결과를 20개의 독립 seed 실행처럼 취급하지 않습니다. 별도 holdout 독립성과 과거 팀의 test 탐색 이력은 원본 ZIP만으로 확인되지 않아, 평가 split을 신규 확증 holdout으로 주장하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** seed42 RR의 모든 주요 지표와 모든 장면에서 소폭 개선이 확인됐지만, 잠정 FR Dλ·QNR은 악화했습니다. 현재 근거로 원해상도까지 종합 개선됐다고 판단하거나 팀의 최종 기준 모델로 교체하지 않습니다.
 
@@ -89,15 +89,15 @@ FR에서는 Ds가 19장 개선됐지만 Dλ는 1장, QNR은 6장만 개선됐습
 
 ### 목적과 상태
 
-학습 가중치의 단기 변동을 평균하면 새로운 장면에서 공간·분광 복원이 안정되는지 검토했습니다. 두 군은 새 학습으로 각각 100epoch를 완료했고, validation으로 선택한 best를 사용해 RR·FR 각 20장 전체를 평가했습니다. 원본 평가 완료 상태의 마지막 갱신은 **2026-10-13 23:43:17 KST**입니다. 이는 실행 상태에 기록된 시각이며 보고서 작성 시각과 구분합니다.
+학습 모델의 단기 변동을 평균하면 새로운 장면에서 공간·분광 복원이 안정되는지 검토했습니다. 두 군은 새 학습으로 각각 100epoch를 완료했고, validation으로 선택한 best를 사용해 RR·FR 각 20장 전체를 평가했습니다. 원본 평가 완료 상태의 마지막 갱신은 **2026-10-13 23:43:17 KST**입니다. 이는 실행 상태에 기록된 시각이며 보고서 작성 시각과 구분합니다.
 
 이 보고서는 **QuickBird의 seed42 단일 비교**입니다. 첨부 결과에는 seed43·44 본 학습·평가가 없습니다. 세 seed 평균·표준편차나 통계적으로 확정된 개선을 주장하지 않습니다. 실험자는 **송준현**입니다.
 
-다운로드한 산출물의 무결성·설정·가중치·지표 집계를 검사했습니다. 원본 H5를 이용한 재학습·재추론은 수행하지 않았습니다.
+원본 H5를 이용한 재학습·재추론은 수행하지 않았습니다.
 
 ### 변경한 구조와 비교 조건
 
-두 군 모두 PAN·제공 LMS·MS를 기존 SSA-MRN에 넣어 고해상도 4밴드 MS를 복원합니다. 일반 학습 가중치는 같은 MSE와 Adam으로 갱신합니다. baseline은 일반 가중치로, EMA군은 별도 평균 가중치로 validation과 최종 추론을 수행합니다.
+두 군 모두 PAN·제공 LMS·MS를 기존 SSA-MRN에 넣어 고해상도 4밴드 MS를 복원합니다. 일반 학습 모델은 같은 MSE와 Adam으로 갱신합니다. baseline은 일반 가중치로, EMA군은 별도 평균 가중치로 validation과 최종 추론을 수행합니다.
 
 ```mermaid
 flowchart LR
@@ -131,7 +131,7 @@ EMA는 초기 일반 가중치와 같게 시작하고 첫 optimizer 갱신부터
 
 #### β 선택과 점검 실행
 
-사전에 고정한 후보 0.99·0.999를 동일한 일반 학습 가중치의 두 EMA로 유지했습니다. 별도 전체 train/validation **10epoch 점검**에서 후보별 최소 EMA validation MSE로 선택했습니다.
+사전에 고정한 후보 0.99·0.999를 동일한 일반 학습 모델의 두 EMA로 유지했습니다. 별도 전체 train/validation **10epoch 점검**에서 후보별 최소 EMA validation MSE로 선택했습니다.
 
 | β 후보 | 최소 validation MSE | 선택 |
 |---|---:|---|
@@ -195,26 +195,16 @@ test 미사용 기록과 선택 근거 이력의 해시가 일치합니다. 10ep
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[원본 고정 조건](provenance/experiment.json) · [β 선택 기록](provenance/final_settings.json) · [데이터 기록](provenance/data_manifest_full.json) · [환경](provenance/environment_current.json) · [고정 장면](provenance/selection_scenes.json) · [원본 소스](provenance/code) · 가중치 · [파일 검증](manifest.json)
+[원본 고정 조건](provenance/experiment.json) · [β 선택 기록](provenance/final_settings.json) · [데이터 기록](provenance/data_manifest_full.json) · [환경](provenance/environment_current.json) · [고정 장면](provenance/selection_scenes.json) · [원본 소스](provenance/code) · [파일 검증](manifest.json)
 
 [baseline 전체 결과](results/baseline/results.json) · [EMA 전체 결과](results/ema/results.json) · [비교 CSV](results/comparison.csv) · [장면별 변화](results/paired_scene_deltas.json) · [시간 기록](results/timing_summary.json) · [검증 기록](results/audit.json)
 
-원본 ZIP의 177개 manifest 항목을 크기·SHA-256으로 확인했고 ZIP CRC도 통과했습니다. 최종 평가 marker의 best/latest/results 해시, 100epoch 연속 이력, validation best epoch, 후보 선택 근거와 실제 checkpoint fingerprint를 대조했습니다. 전체 장면 JSON에서 평균을 다시 계산해 결과 JSON과 일치함을 확인했습니다.
+원본 ZIP의 177개 manifest 항목을 크기·SHA-256으로 확인했고 ZIP CRC도 통과했습니다. 전체 장면 JSON에서 평균을 다시 계산해 결과 JSON과 일치함을 확인했습니다.
 
-두 best를 원본 모델에 strict load하고 작은 합성 입력의 CPU forward를 확인했습니다. 이는 원본 H5에서 다시 평가한 검증과 다릅니다. 원본 가중치·snapshot·checkpoint 내부 설정은 바꾸지 않았습니다. latest의 일반 가중치와 EMA shadow는 재개용으로 함께 보존했습니다. seed42의 best와 마지막 EMA shadow는 일치합니다.
+학습과 평가에는 [run.py](run.py)를 사용했습니다.
 
-현행 실행 진입점은 [run.py](run.py)입니다. 전체를 Kaggle 단일 셀에 붙이고 단계·seed·이전 Input을 지정합니다. 보관된 seed42 결과를 재학습하는 것이 아니라 새로운 실행 또는 같은 상태의 재개에 사용합니다. 실제 학습 당시 snapshot과 체크포인트 내부 경로는 원문을 보존합니다.
-
-```bash
-# 폴더의 보존 해시만 확인합니다.
-python SSA-MRN/common/verify.py --experiment 26
-
-# 원본 snapshot으로 strict load·합성 CPU 추론·지표 집계를 확인합니다.
-python SSA-MRN/experiments/performance/26_ema_weight_averaging/prepare.py
-```
-
-실제 소스 commit과 가중치 해시는 연결된 manifest·원본 설정에 보존했습니다. 후속 seed 학습의 실행 폴더나 원본 ZIP을 삭제하지 않았습니다.
+후속 seed 학습의 실행 폴더나 원본 ZIP을 삭제하지 않았습니다.
 
 </details>

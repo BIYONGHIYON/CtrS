@@ -45,7 +45,7 @@ E0 대비 E1은 PSNR +0.3345 dB, SAM -0.2219°, ERGAS -0.1975, 잠정 QNR +0.040
 
 E1이 RR PSNR·ERGAS·경계 MSE에서 가장 좋았고 E3가 SAM에서 가장 좋았습니다. E7의 잠정 QNR이 가장 높았습니다. E2는 FR 관측 MSE가 가장 낮았습니다. 이전 seed43 결과와는 배치 등 조건이 달라 절대 수치를 직접 비교하지 않았습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 전체 판정은 **부분 개선**입니다. E1의 반복 복원·특징 전달은 seed44의 E0 대비 주요 RR·FR 지표를 함께 개선했습니다. E5는 원형보다 개선되지 않았으며 E6·E7은 지표별 이득과 손실이 나뉩니다.
 
@@ -149,10 +149,9 @@ E7은 각 크기의 `PAN_feature−Conv(MS_feature)`에서 reflect padding의 5�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 실행 코드와 결과</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [준비 코드](prepare.py) · [원본 실행 근거](provenance) · best/latest 가중치 · [학습 기록](results/training) · [학습 설정](results/plan.json)
-
-새 실행 옵션은 `python SSA-MRN/experiments/performance/21_guidance_refinement/run.py --help`에서 확인합니다. 기존 서버 runtime을 새 코드로 재개하지 않습니다.
+- [실행 코드](run.py)
+- [평가 기록](results/)
 
 </details>

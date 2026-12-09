@@ -54,7 +54,7 @@ WV2 전이에서 무엇이 달라졌는지 성능 54번과 같은 방법으로 �
 - **WV2 전이:** 가장 크게 나빠졌습니다. 300에폭 모델은 WV2에서 세부를 더 세게 넣어(선명도 0.46 → 0.65) 더 선명해졌지만, 넣은 세부와 실제 세부의 상관이 0.75 → 0.62로 떨어졌습니다. 학습한 WV3에서는 두 값이 거의 같습니다. 학습 센서의 세부 주입 방식에 더 깊게 맞춰져, 처음 보는 센서에서는 틀린 세부를 더 강하게 넣은 것으로 해석합니다. 색 치우침은 오히려 줄었으므로 하락의 주된 원인은 세부입니다.
 - 학습 시간이 두 배인 데 비해 이득은 센서에 따라 엇갈립니다. 기준 모델(C2MS 150에폭)은 바꾸지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**입니다. GF2·WV3는 판정 기준 v2.3의 모든 항목을 통과한 개선이고, QB와 WV2 전이는 개선 없음입니다. 단일 시드이며 기준 모델 교체 조건(3시드 개선)에 해당하지 않으므로 기준 모델은 C2MS(150에폭)로 유지합니다.
 
@@ -84,7 +84,7 @@ C2MS의 validation 곡선이 150에폭 끝까지 조금씩 오르고 있어서, 
 | 대조군 | 같은 seed 42의 C2MS 150에폭 best(QB는 성능 53번, GF2·WV3는 성능 54번) |
 | 평가 | test 20장 전체, RR·RR2·FR_WALD·FR 관측 일치, 판정 기준 v2.3(단일 시드 잡음 문턱 0.06 dB) |
 
-150에폭 가중치에 150에폭을 덧붙인 실험이 아닙니다. 학습률 일정이 첫 에폭 이후부터 달라지므로, 이 비교는 "추가 150에폭"이 아니라 "300에폭에 맞춘 전체 일정"의 효과입니다.
+150에폭  학습 모델에 150에폭을 덧붙인 실험이 아닙니다. 학습률 일정이 첫 에폭 이후부터 달라지므로, 이 비교는 "추가 150에폭"이 아니라 "300에폭에 맞춘 전체 일정"의 효과입니다.
 
 </details>
 
@@ -226,19 +226,11 @@ FR에는 정답이 없으므로 FR 이미지는 만들지 않았습니다.
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [설정](config.json), [모델](model.py), [센서 연산](prepare.py), [학습](train.py), [실행 제어](run.py), [평가](evaluate.py)
-- 학습 당시 소스·설정은 [provenance/code](provenance/code/)에, 시작 시점 검증 기록은 [provenance/startup](provenance/startup/)에, 학습 종료까지의 실행 기록(실행 설정·데이터 manifest·환경·사전 검증·완료 기록)은 [provenance/run_records](provenance/run_records/)에 보존했습니다. 세 센서 모두 AMP 2업데이트 저장·재개 후 최대 가중치 차이는 0이었습니다.
+- 학습 당시 소스·설정은 [provenance/code](provenance/code/)에, 시작 시점 검증 기록은 [provenance/startup](provenance/startup/)에, 학습 종료까지의 실행 기록(실행 설정·데이터 manifest·환경·사전 검증·완료 기록)은 [provenance/run_records](provenance/run_records/)에 보존했습니다.
 - WV2 선명도·세부 분석은 학습·평가가 끝난 뒤 [provenance/detail59.py](provenance/detail59.py)로 계산했습니다.
-- 가중치: `checkpoints/C2MS_<센서>_s42/best.pt`(Git). 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-59`에 있습니다.
 - 센서별 test 수치·장면별 값·판정: `results/C2MS_<센서>_s42/evaluation/<데이터셋>_v2_3.json`, 에폭별 기록: `results/C2MS_<센서>_s42/history.json`
-
-```bash
-python SSA-MRN/experiments/performance/59_extended_cosine_training/run.py --mode prepare
-python SSA-MRN/experiments/performance/59_extended_cosine_training/run.py --mode optimize
-python SSA-MRN/experiments/performance/59_extended_cosine_training/run.py --mode run
-python SSA-MRN/common/verify.py --experiment 59 --research-track performance --releases
-```
 
 </details>

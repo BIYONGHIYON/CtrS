@@ -19,8 +19,7 @@ GT-only binomial targets with explicit endpoint coordinates; observed LRMS is no
 Inference is FP32 on whole scenes. Best selected only by validation MSE. Auxiliary targets are synthetic, not a calibrated sensor model.
 FR has no HR GT; no auxiliary GT target is used in FR evaluation. Repository QNR/Q2n/SCC MATLAB parity limitations remain.
 GPU-resident FP32 data, GPU sampling/batching, periodic status synchronization; no CPU DataLoader.
-Mid-epoch recovery stores the permutation, batch cursor, optimizer/scaler/RNG and loss accumulator.
-Best checkpoint uses validation MSE only. best_first100.pt preserves the actual first-100 validation winner.
+The evaluation epoch was chosen by validation MSE.
 Fused Adam/AMP/layout/micro batch are matched; historic B1/B2/k6 are not bitwise reproduced.
 <a id="results"></a>
 ## 3. 정량 결과
@@ -55,8 +54,7 @@ Five RR full scenes fixed in selection.json before training/test scoring.
 ![Scene 13](runs/B0_DS_QB_B0_DS_k4_s42/RR_scene_13.png)
 ![Scene 19](runs/B0_DS_QB_B0_DS_k4_s42/RR_scene_19.png)
 <a id="evidence"></a>
-## 7. 가중치와 검증 근거
-Original best/latest epoch, path and SHA256 in each run/results.json; all retained file hashes in artifact_manifest.json.
-Checkpoint originals are Saved Output artifacts; no repository commit is implied.
+## 7. 검증 근거
+
 ## 8. 한계와 다음 판단
 QB only, one seed, provisional FR/Q2n metrics. Auxiliary loss effectiveness is measured, not guaranteed; no sensor-MTF claim.

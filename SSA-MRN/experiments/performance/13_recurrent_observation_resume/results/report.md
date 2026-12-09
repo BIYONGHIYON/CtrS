@@ -11,8 +11,7 @@ Source MTF is fixed; TRAIN GT/MS phases audited before training. Validation/test
 Feedback masks unknown patch halos; inference is FP32 on whole scenes. Best selected only by validation MSE.
 FR input consistency does not establish correct HR detail. Repository QNR/Q2n/SCC MATLAB parity limitations remain.
 GPU-resident FP32 data, GPU sampling/batching, periodic status synchronization; no CPU DataLoader.
-Mid-epoch recovery stores the permutation, batch cursor, optimizer/scaler/RNG and loss accumulator.
-Best checkpoint uses validation MSE only; no epochs beyond 100 are trained.
+The evaluation epoch was chosen by validation MSE from the first 100 epochs.
 Fused Adam and optional checked FFT observation are shared runtime settings; old runs are not bitwise reproduced.
 | Run | Best epoch | RR PSNR | RR SAM | FR QNR (provisional) |
 |---|---:|---:|---:|---:|

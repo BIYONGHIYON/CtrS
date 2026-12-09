@@ -28,7 +28,7 @@ QB RR·FR test 20장 평균입니다. 세 모델을 같은 서버·같은 코드
 | 57번 대비 (참조) | −0.0960 / +0.0074 / +0.0403 | −0.1590 / +0.0268 ✗ | −0.1021 / +0.0142 ✗ | 4.346 ✗ | 개선 없음 |
 
 - 53번 대비 개선 장면 수(PSNR / SAM)는 RR 5 / 10, RR2 1 / 2, FR_WALD 4 / 9입니다.
-- validation(선택 141에폭)은 53번 선택 가중치 대비 PSNR +0.012 dB·SAM −0.005°, 거친 축척 +0.016 dB·−0.012°로 거의 같았습니다.
+- validation(선택 141에폭)은 53번 선택 모델 대비 PSNR +0.012 dB·SAM −0.005°, 거친 축척 +0.016 dB·−0.012°로 거의 같았습니다.
 - **원래 해상도 관측 오차:** 장면별로 C2MS의 2.6-19.6배였고(중앙값 62.1 DN, 최대 280.4 DN), 20장 모두에서 커졌습니다. 참고 지표 FR QNR은 0.826 → 0.703, Ds 0.151 → 0.255로 나빠졌습니다.
 - 1단계 관문(SAM ≤ −0.05°, PSNR ≥ −0.04 dB, 또는 단일 시드 개선)은 통과하지 못했습니다.
 
@@ -41,7 +41,7 @@ QB RR·FR test 20장 평균입니다. 세 모델을 같은 서버·같은 코드
 - ARConv의 아핀 변조는 커널 모양도 픽셀마다 바꾸는 합성곱 안에 있는 요소이고, 출력을 LMS에 더하는 잔차 구조 전체가 처음부터 함께 학습됩니다. 이번에는 C2MS의 W2 블록에 변조만 떼어 넣었으므로 같은 효과를 기대하기 어려웠을 수 있습니다.
 - 단일 시드이고 QB만 확인했습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 QB seed 42에서 RR 세 지표가 모두 나빠지고 보조 판정 세 가지도 모두 미달이어서 **개선 없음**입니다. 1단계 관문을 통과하지 못해 seed 43·44로 넓히지 않습니다. 기준 모델은 C2MS로 유지합니다.
 
@@ -78,7 +78,7 @@ flowchart LR
 | 초기 상태 | 43번 C2 초기값 | C2MS 부분은 43번 C2와 같은 초기값, 변조 부분망은 별도 seed(+1000)이고 마지막 층이 0이라 학습 시작 시 출력이 C2MS와 같음 |
 | 손실 | 원래 쌍 MSE + 1.0 × 거친 쌍 MSE | 같음 |
 | 학습 | 150에폭, Adam 1e-4 → 1e-6 cosine, batch 32, FP16 AMP, channels_last, seed 42 | 같음 |
-| 가중치 선택 | 원래 축척 validation MSE 최소 | 같음 |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소 | 같음 |
 
 - **구현:** 성능 54번 학습기를 그대로 씁니다. 바뀌는 것은 preflight의 초기값 확인 한 줄입니다. 원래는 전체 초기값이 43번 C2와 같은지 확인하는데, 변조 가중치가 추가됐으므로 공통 C2MS 가중치가 같은지만 확인하도록 바꿨습니다([train.py](train.py)).
 - **확인:**
@@ -182,13 +182,12 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [model.py](model.py): C2MS_AM(W2 블록 변조)과 대조군 C2MS 생성.
 - [train.py](train.py): 54번 학습기에 preflight 초기값 확인만 바꾼 학습 진입점.
 - [prepare.py](prepare.py)·[run.py](run.py)·[evaluate.py](evaluate.py): 59·63번과 같은 컨트롤러·평가(53번 대조군·57번 참조 대비 v2.3, 결과 이미지).
 - [config.json](config.json): 학습 전에 고정한 설정·대조군 방침·관문. 서버에 봉인된 설정·소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다. 저장소의 학습 소스는 봉인 해시와 같고, config.json은 평가 후 첫머리의 상태·개선 여부 필드만 바꿨습니다.
-- 가중치: `checkpoints/C2MS_AM_QB_s42/best.pt`(Git, 141에폭). 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-64`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다.
 - 결과: `results/C2MS_AM_QB_s42/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`, `evaluation/QB_v2_3.json`, 그래프와 결과 이미지.
 - 실행 기록: `provenance/run_records/`(준비·벤치마크·preflight·컨트롤러 기록, 캐시 manifest, 환경), 자동 시작 대기 스크립트와 기록(`wait64.ps1`, `watcher.log`), 서버 소스 manifest와 실행 스크립트.
 

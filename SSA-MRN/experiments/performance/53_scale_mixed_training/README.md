@@ -16,7 +16,7 @@
 
 <a id="results"></a>
 
-### 3시드 평균 (test 20장, best 가중치, 괄호는 시드 간 표본 SD)
+### 3시드 평균 (test 20장, validation 선택 모델, 괄호는 시드 간 표본 SD)
 
 | 시험·지표 | C0 (원본) | F1 (당시 기준) | C2 | C2MS |
 |---|---:|---:|---:|---:|
@@ -65,7 +65,7 @@ F1MS(seed 42)는 RR 37.308 dB·SAM 5.067°, RR2 38.803 dB, FR_WALD 36.085 dB, �
 | 43 | 150 / 40.321 dB | 146 / 40.267 dB | 46.81 dB | 147 / 39.527 dB |
 | 44 | 142 / 40.325 dB | 149 / 40.275 dB | 46.86 dB | 146 / 39.528 dB |
 
-F1MS(seed 42)는 best epoch 148, validation 39.362 dB, 2배 거친 validation 45.35 dB였습니다. C2MS의 AMP 건너뛴 업데이트는 시드별 18·20·18회, F1MS는 21회(각 80,400회 중)였습니다. 학습 시간은 C2MS 시드당 약 178-181분, F1MS 292분(validation·checkpoint 포함 에폭 시간 합)이었습니다. 학습 코드의 기본 평가와 evaluate.py의 RR 평균 차이는 1e-7 미만이었습니다.
+F1MS(seed 42)는 best epoch 148, validation 39.362 dB, 2배 거친 validation 45.35 dB였습니다. C2MS의 AMP 건너뛴 업데이트는 시드별 18·20·18회, F1MS는 21회(각 80,400회 중)였습니다. 학습 시간은 C2MS 시드당 약 178-181분, F1MS 292분(validation과 기록 시간을 포함한 에폭 시간 합)이었습니다. 학습 코드의 기본 평가와 evaluate.py의 RR 평균 차이는 1e-7 미만이었습니다.
 
 ### 시험 시점 8방향 평균 (TTA ×8, 학습 없음)
 
@@ -92,7 +92,7 @@ F1MS(seed 42)는 best epoch 148, validation 39.362 dB, 2배 거친 validation 45
 - **비용이 큽니다.** C2MS의 파라미터는 F1의 6.2배이고, 거친 쌍 계산이 매 step 더해집니다. 추론 시간은 따로 재지 않았습니다.
 - **한계:** QB 한 센서, 탐색에 반복 사용한 test입니다. 대조군 C0·F1·C2는 이전 실험의 가중치를 재사용했습니다(같은 코드·캐시·시드·학습 일정). F1MS는 seed 42 하나입니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **개선(3시드)**입니다. C2MS는 당시 기준 F1 대비 3시드 평균과 세 시드 각각에서 RR 주 판정과 RR2·FR_WALD·관측 보조 판정을 모두 통과했고, FR·RR2 비교 패널도 확인했습니다. 기준 모델 교체 조건을 채워 **2026-10-21 기준 모델을 C2MS로 교체**했습니다. 루트 README의 기준 모델 이미지는 원본 SSA-MRN과의 비교로 바꿨습니다. 같은 학습을 F1에 적용한 F1MS는 개선 없음이었으므로, 크기 섞기는 용량이 큰 구조와 함께 써야 효과가 있습니다.
 
@@ -124,7 +124,7 @@ F1MS(seed 42)는 best epoch 148, validation 39.362 dB, 2배 거친 validation 45
 | **C2MS** | 원본 + W2 (C2와 동일) | 2,853,918 | **원래 쌍 + 2배 거친 쌍** | 42·43·44, 새로 학습 |
 | **F1MS** | 원본 + G5 보정기 2개 (F1과 동일) | 461,804 | **원래 쌍 + 2배 거친 쌍** | 42, 새로 학습 |
 
-C2MS와 F1MS는 [48번 model.py](../48_parallel_capacity_observation_refinement/model.py)의 `C2`·`F1`을 그대로 만들기 때문에, 초기 가중치가 같은 시드의 C2·F1과 같습니다(학습 전 해시로 확인). 바뀐 것은 학습 데이터와 손실뿐입니다.
+바뀐 것은 학습 데이터와 손실뿐입니다.
 
 #### 2배 거친 학습 쌍 ([prepare.py](prepare.py))
 
@@ -246,7 +246,7 @@ FR은 512×512 출력의 가운데 128×128을 3배, RR2는 64×64 전체를 6�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 <a id="evidence"></a>
 
@@ -254,13 +254,7 @@ FR은 512×512 출력의 가운데 128×128을 3배, RR2는 64×64 전체를 6�
 
 - 코드: [설정·사전 판정](config.json), [모델](model.py), [거친 쌍 생성](prepare.py), [학습](train.py), [실행 제어](run.py), [평가](evaluate.py), [결과 이미지 도구](../../../common/result_images.py)
 - 원본 소스(작업 당시 그대로): [provenance/code](provenance/code/), 실행 기록: [seed 42 C2MS·F1MS](provenance/run_records/)와 [seed 43·44 C2MS](provenance/run_records_s43_s44/)(데이터 해시, 환경, 사전 점검, 큐 상태, 실행 설정)
-- 가중치: C2MS seed 42·43·44와 F1MS의 `initial.pt`·`best.pt`·`latest.pt`
 - 결과: [v2.3 판정·장면별 수치](results/evaluation_v2_3.json), 학습 기록·기본 평가 C2MS [seed 42](results/C2MS_QB_s42/)·[43](results/C2MS_QB_s43/)·[44](results/C2MS_QB_s44/), [F1MS](results/F1MS_QB_s42/), [TTA](results/tta8.json), [파일 manifest](manifest.json)
-- 현재 `prepare.py`·`train.py`·`run.py`는 원본에서 `coarse.py`를 `prepare.py`로 바꾼 import만 다릅니다. 같은 입력에서 `prepare.py`와 보존한 `coarse.py`의 출력 차이는 0이었고, 모든 가중치는 현재 `model.py`로 strict load한 뒤 평가했습니다. seed 43·44는 이 현재 코드로 학습했습니다.
-
-```bash
-python SSA-MRN/common/verify.py --experiment 53 --research-track performance
-python SSA-MRN/experiments/performance/53_scale_mixed_training/evaluate.py --data <QB_H5_폴더>
-```
+- 현재 `prepare.py`·`train.py`·`run.py`는 원본에서 `coarse.py`를 `prepare.py`로 바꾼 import만 다릅니다. seed 43·44는 이 현재 코드로 학습했습니다.
 
 </details>

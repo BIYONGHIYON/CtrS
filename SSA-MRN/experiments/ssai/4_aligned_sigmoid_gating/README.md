@@ -57,11 +57,11 @@ A1은 주요 RR 지표와 잠정 QNR 모두 악화했습니다. A2는 RR 지표�
 
 장면별 차이를 모두 보존했고 유리한 장면만 선택하지 않았습니다. [상호작용 숫자](results/interaction.json)의 `A3−A1−A2+A0`는 단일 시드의 기술적 비교이며 유의성 검정이 아닙니다. 기존 QB test는 이미 탐색에 사용한 자료로 독립 최종 holdout이 아닙니다. 반복 시드·센서 확장은 아직 하지 않았습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** A3의 FR은 개선했지만 RR과 validation은 악화했습니다. 세 후보 모두 새 A0보다 최저 validation MSE가 높아 사전 계획의 후속 반복 기준을 통과하지 못했습니다. test 우위를 근거로 후보를 다시 선택하거나 기준 모델로 채택하지 않았습니다.
 
-원본 기준 모델을 유지하고, 다음 가설은 RR 손실을 줄이는 방향으로 별도 설계합니다. 이번 결과만으로 반복 시드·센서 확장을 자동 시작하지 않습니다. 학습·전체 평가·실제 가중치 보관은 완료했고, MATLAB 지표 검증과 독립 holdout·반복 시드 재현성은 남아 있습니다.
+원본 기준 모델을 유지하고, 다음 가설은 RR 손실을 줄이는 방향으로 별도 설계합니다. 이번 결과만으로 반복 시드·센서 확장을 자동 시작하지 않습니다.
 
 <a id="method"></a>
 
@@ -70,7 +70,7 @@ A1은 주요 RR 지표와 잠정 QNR 모두 악화했습니다. A2는 RR 지표�
 
 ### 목적과 상태
 
-공간 좌표 정렬과 sigmoid 게이트의 결합 효과를 검증했습니다. 네 후보를 각 100에폭 학습했고, validation으로 선택한 98에폭 best에서 RR·FR 각 20개 전체 장면을 평가했습니다. 총 160개 예측의 장면별 지표와 후보별 고정 RR 예시 5장을 보존했습니다. 실제 best/latest 8개와 학습 당시 소스·설정을 함께 보관했습니다.
+공간 좌표 정렬과 sigmoid 게이트의 결합 효과를 검증했습니다. 네 후보를 각 100에폭 학습했고, validation으로 선택한 98에폭 best에서 RR·FR 각 20개 전체 장면을 평가했습니다. 총 160개 예측의 장면별 지표와 후보별 고정 RR 예시 5장을 보존했습니다.
 
 A3는 FR 지표가 좋아졌지만 RR 주요 지표와 validation MSE는 악화해 부분 개선입니다. 기준 모델은 원본 SSA-MRN으로 유지합니다.
 
@@ -111,7 +111,7 @@ flowchart LR
 | 실행 | RTX3060Ti8GB·Ryzen5600X·RAM16GB, PyTorch2.7.1+cu128, 독립 캐시·최대 두 학습 병렬 |
 | 선택 | 최소 validation MSE, 정확한 동률은 최초 에폭을 선택했습니다. test로 선택하지 않았습니다. |
 
-GPU 응답 정지 후 A0 72에폭·A1 73에폭 latest에서 원본 optimizer·난수 상태를 복원하고 미완료 에폭을 다시 계산했습니다. 소스·설정·배치·정밀도는 유지했습니다. 장애의 근본 원인은 미확정입니다. 실제 기록은 [복구 검증](provenance/recovery_20261014/checkpoint_check.json)과 [재개 검증](results/resumed_check.json)에 보존했습니다.
+GPU 응답 정지 후 A0 72에폭·A1 73에폭 latest에서 원본 optimizer·난수 상태를 복원하고 미완료 에폭을 다시 계산했습니다. 소스·설정·배치·정밀도는 유지했습니다. 장애의 근본 원인은 미확정입니다.
 
 </details>
 
@@ -181,12 +181,8 @@ GPU 응답 정지 후 A0 72에폭·A1 73에폭 latest에서 원본 optimizer·�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[모델](model.py), [현행 설정](config.json), [실제 학습 계획](provenance/plan.json), [학습 당시 소스·설정](provenance/training_source.zip), [실제 평가 소스](provenance/evaluator.py), [가중치 에폭·해시](provenance/checkpoint_records.json)를 제공합니다. 체크포인트 내부 config는 원본 그대로 보존했습니다.
-
-A0·A1·A2·A3 각각의 `checkpoints/<후보>_QB_s42/best.pt`와 `latest.pt`를 보존했습니다. best는 validation-selected 98에폭, latest는 100에폭입니다. [전체 평가 완료 근거](results/evaluation/complete.json), [장면별 지표·평균·선택 기록](results/evaluation/summary.json), [실제 학습 기록](results/training/), [가중치 strict load·추론 검증](results/checkpoint_verification.json)을 제공합니다.
-
-`python SSA-MRN/common/verify.py --research-track ssai --experiment 4`는 보존 파일 해시를 확인합니다. 위 실제 성능 평가는 별도로 완료했습니다. 원격 푸시 후 새 checkout에서 가중치 해시·strict load·추론을 다시 확인합니다.
+best는 validation-selected 98에폭, latest는 100에폭입니다.
 
 </details>

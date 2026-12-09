@@ -39,7 +39,7 @@ PSNR은 dB, SAM은 °입니다. 평균이 0보다 크고 어느 센서도 SAM이
 
 ### 최종 모델 SMOC 3시드 대 C2MS-SP (RR test, 사영 포함)
 
-같은 시드 C2MS-SP(65번 가중치 + K10 사영)와 짝지은 차이의 3시드 평균입니다(v2.4, 문턱 0.04 dB). SMOC는 `CK`(120에폭 → K2 분해 → 30에폭 cosine)이고, WV2는 WV3 가중치에 82번 밴드별 보정을 붙인 전이입니다(`results/<센서>_CK_s<시드>/evaluation_complete.json`).
+같은 시드 C2MS-SP(65번  학습 모델 + K10 사영)와 짝지은 차이의 3시드 평균입니다(v2.4, 문턱 0.04 dB). SMOC는 `CK`(120에폭 → K2 분해 → 30에폭 cosine)이고, WV2는 WV3  학습 모델에 82번 밴드별 보정을 붙인 전이입니다(`results/<센서>_CK_s<시드>/evaluation_complete.json`).
 
 | 센서 | PSNR | SAM | ERGAS | 시드별 PSNR (42 / 43 / 44) | 판정 |
 |---|---:|---:|---:|---|---|
@@ -52,7 +52,7 @@ GF2·WV3는 세 시드 모두 PSNR·SAM·ERGAS가 좋았습니다. QB는 세 시
 
 ### 분해 전 SMOC 3시드 대 C2MS-SP (RR test, 사영 포함)
 
-같은 시드 C2MS-SP(65번 가중치 + K10 사영)와 짝지은 차이의 3시드 평균입니다(v2.4, 문턱 0.04 dB). WV2는 WV3 가중치에 82번 밴드별 보정을 붙인 전이입니다([final_summary.json](results/final_summary.json)).
+같은 시드 C2MS-SP(65번  학습 모델 + K10 사영)와 짝지은 차이의 3시드 평균입니다(v2.4, 문턱 0.04 dB). WV2는 WV3  학습 모델에 82번 밴드별 보정을 붙인 전이입니다([final_summary.json](results/final_summary.json)).
 
 | 센서 | PSNR | SAM | ERGAS | 시드별 PSNR (42 / 43 / 44) | 판정 |
 |---|---:|---:|---:|---|---|
@@ -72,7 +72,7 @@ FR QNR(참고, 3시드 평균)은 C2MS-SP 대비 QB 0.907 → 0.882, GF2 0.963 �
 
 ### 분해 전 SMOC 대 C2MS-SP 상세 (seed 42)
 
-분해 전 SMOC는 갈래 C를 분해 없이 원래 크기로 학습한 모델입니다(1단계 120에폭 상태에서 원래 크기로 30에폭 cosine, `CF`). 구조와 연산량은 C2MS-SP와 같습니다. 대조군은 같은 시드 C2MS-SP(65번 가중치 + K10 사영)입니다. WV2는 WV3 가중치에 82번 밴드별 보정을 붙인 전이입니다.
+분해 전 SMOC는 갈래 C를 분해 없이 원래 크기로 학습한 모델입니다(1단계 120에폭 상태에서 원래 크기로 30에폭 cosine, `CF`). 구조와 연산량은 C2MS-SP와 같습니다. 대조군은 같은 시드 C2MS-SP(65번  학습 모델 + K10 사영)입니다. WV2는 WV3  학습 모델에 82번 밴드별 보정을 붙인 전이입니다.
 
 | 센서 | C2MS-SP PSNR / SAM / ERGAS | **분해 전 SMOC** | 차이 | 장면 승수 (PSNR · SAM) | FR QNR (C2MS-SP → 분해 전 SMOC, 참고) |
 |---|---|---|---|---|---|
@@ -137,7 +137,7 @@ validation은 세 센서 모두 300에폭이 높았고 best 에폭도 271-297로
 - **분해 모델은 원래 크기로 학습한 뒤 분해해야 합니다.** SMOC는 3시드 모두 분해 전 SMOC와 0.035 dB 안에서 같았습니다(QB·GF2는 세 시드 모두 조금 높고 WV3는 모두 조금 낮음). 같은 구조를 처음부터 150에폭 학습하면 GF2 −0.527, WV3 −0.900 dB로 크게 낮았고, validation도 학습 끝까지 오르고 있었습니다. 경량 구조는 같은 학습량에서 원래 크기 모델이 120에폭 동안 배운 상태를 물려받는 편이 훨씬 낫습니다.
 - **QB는 C2MS-SP를 넘지 못했습니다.** 세 시드 모두 PSNR이 0.011-0.048 dB 낮고 SAM이 0.043-0.053° 나빴습니다. FR QNR도 QB·WV3에서 C2MS-SP보다 낮습니다(88번 이후 같은 학습 일정에서 본 경향).
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**입니다([v2.4](../../../docs/judgement_criteria.md)). 최종 모델 SMOC(`CK`)는 같은 시드 C2MS-SP와 짝지은 3시드 평균에서 GF2·WV3가 PSNR·SAM·ERGAS 모두 좋고 PSNR이 문턱(0.04 dB)을 넘어 개선, QB는 세 지표 모두 나빠 개선 없음입니다. 분해 전 SMOC(`CF`)도 같은 판정입니다(GF2 +0.667, WV3 +0.463, QB −0.029 dB). 개선 판정에는 세 센서가 모두 개선이어야 합니다. 갈래 효과(C 대 N, seed 42)는 단일 시드 참고 판정으로 QB·GF2 개선, WV3 부분 개선입니다(문턱 0.06 dB). 이 결과로 기준 모델이 자동으로 바뀌지 않으며, 교체는 사용자가 정합니다. 2026-11-23에 분해 전 SMOC를 최종 모델로 정했다가, 2026-11-24 사용자 결정으로 성능이 0.04 dB 안에서 같고 연산이 66%인 분해판(`CK`)을 최종 모델 SMOC로 확정했습니다.
 
@@ -179,7 +179,7 @@ validation은 세 센서 모두 300에폭이 높았고 best 에폭도 271-297로
 
 **SMOC 3시드와 처음부터 경량 구조(2026-11-23 사용자 결정):** seed 43·44의 `CT` 120에폭 상태를 Release에서 해시를 확인해 복원하고, seed 42와 같은 방식으로 K2 분해(`run.py --mode factorize`, [분해 기록](results/factorization/))한 뒤 30에폭 cosine으로 학습·평가했습니다(`run.py --mode lite`). 이어서 같은 K2 구조를 시드 초기값에서 150에폭 학습했습니다(`CZ`, `run.py --mode scratch`). 둘 다 같은 시드 분해 전 SMOC와 RR test(사영 포함)로 비교했습니다(`lite_comparison.json`, 보고용).
 
-**최종 모델을 분해판으로 확정(2026-11-24 사용자 결정):** 분해한 `CK`가 분해 전 `CF`와 3시드 평균 0.04 dB 안에서 같고(QB +0.020, GF2 +0.023, WV3 −0.028 dB) 연산이 66%이므로, `CK`를 최종 모델 SMOC로 확정했습니다. 새 학습은 하지 않았고, 이미 보관한 `CK` seed 42·43·44 가중치와 평가를 그대로 씁니다. 기준 모델 자료(`common/baseline_models.py`, 루트 README, 결과 비교 사이트)는 `CK`로 바꾸고, `CF`는 `smoc_full`로 남겼습니다.
+**최종 모델을 분해판으로 확정(2026-11-24 사용자 결정):** 분해한 `CK`가 분해 전 `CF`와 3시드 평균 0.04 dB 안에서 같고(QB +0.020, GF2 +0.023, WV3 −0.028 dB) 연산이 66%이므로, `CK`를 최종 모델 SMOC로 확정했습니다. 기준 모델 자료(`common/baseline_models.py`, 루트 README, 결과 비교 사이트)는 `CK`로 바꾸고, `CF`는 `smoc_full`로 남겼습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -202,7 +202,7 @@ validation은 세 센서 모두 300에폭이 높았고 best 에폭도 271-297로
 |---|---|
 | 학습법 | 89번 확정: W2 2×2(convT), 88번 K2D(원래 크기 120에폭 학습률 1e-4 고정 → K2 분해 → 30에폭 cosine 1e-4 → 1e-6), λ = 1.2, c = 0.25 |
 | 센서·시드 | QB·GF2·WV3, seed 42. N은 K2D 150에폭(89번 확정), A·B·C는 50에폭 선별 |
-| 가중치 선택 | 원래 축척 validation MSE 최소 에폭 |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소 에폭 |
 | 갈래 선택 | 50에폭 선별 validation에서 세 센서 PSNR 차이(N 선별 대조군 대비) 평균이 가장 큰 갈래. 평균이 0보다 크고 어느 센서에서도 validation SAM이 τ(QB·GF2 0.004°, WV3 0.024°)보다 크게 나빠지지 않을 때만 고르고, 아니면 다음 갈래, 모두 안 되면 N |
 | 평가 | RR test 20장(사영 유무), FR QNR(참고), WV3는 WV2 전이(82번 보정, 참고). 대조군 N, 88번 K2D, C2MS-SP(같은 시드) |
 | 89번 확정 | N 갈래가 89번 확정 모델입니다. 88번 K2D + 사영과 RR test로 비교해 89번 보고서에 적습니다 |
@@ -278,7 +278,7 @@ validation은 세 센서 모두 300에폭이 높았고 best 에폭도 271-297로
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 가설, 갈래 정의, 손실 계수, 선택 규칙, 평가, 중단 규칙, 최종 모델(`final`)과 300에폭(`long`) 설정
 - [model.py](model.py): 갈래별 내부 축소·확대 연산(`Interp23`, `Up23`, `MTFDown`)과 갈래 이름(`<v>T` 1단계, `<v>K` 분해, `<v>F` 분해 없는 감쇠, `<v>L` 300에폭, `<v>Z` 처음부터 경량 구조, `<v>S` 선별)
@@ -287,8 +287,6 @@ validation은 세 센서 모두 300에폭이 높았고 best 에폭도 271-297로
 - [run.py](run.py): `prepare` → `optimize` → `run`(학습 → 분해 → 학습 → 평가), `screen`(50에폭 선별과 갈래 선택), `chosen`(고른 갈래 K2D 150에폭과 89번 확정 비교), `final`·`finalctrl`(분해 없는 최종 모델 seed 42·43·44와 C2MS-SP 3시드 비교), `long`(300에폭 seed 42와 150에폭 비교), `lite`(SMOC seed 43·44), `scratch`(처음부터 경량 구조 seed 42), 중단 규칙
 - [chain90.ps1](provenance/chain90.ps1)·[chain90_resume.ps1](provenance/chain90_resume.ps1): 89번 B단계 뒤 자동 시작과 사전 점검 수정 뒤 재시작
 - [block_abc.py](provenance/block_abc.py): 150에폭 A·B·C 실행 차단
-- 가중치(Git): `checkpoints/<센서>_CF_s<42·43·44>/`(분해 전 SMOC), `checkpoints/<센서>_CK_s42/`(C의 K2D), `checkpoints/<센서>_CL_s42/`(300에폭), `checkpoints/<센서>_CK_s<43·44>/`(SMOC), `checkpoints/<센서>_CZ_s42/`(처음부터 경량 구조)의 `best.pt`·`best_ema.pt`. N(89번 확정)은 89번 checkpoints에 있습니다.
-- 가중치(Release `weights-experiments-performance-90`): 1단계 `<센서>_CT_s<시드>`의 `initial.pt`·`latest.pt`(120에폭 상태, `CF`·`CK`·`CL`의 공통 시작점), `CF`·`CK`·`CL`의 `latest.pt`, `CK`의 `initial.pt`(분해 초기값), 50에폭 선별 `AS`·`BS`·`CS`의 `best.pt`. 경로·크기·SHA-256은 [manifest.json](manifest.json)의 `release_assets`에 있습니다.
 - 결과: `results/<센서>_<갈래>_s42/`(학습 기록 `history.json`, `training_complete.json`, 평가 `evaluation_complete.json`·`evaluation/`), [results/controls](results/controls/)(같은 시드 C2MS-SP·88번 K2D·Lite), [results/factorization](results/factorization/)(K2 분해 기록), [screen_selection.json](results/screen_selection.json), [chosen_comparison.json](results/chosen_comparison.json)
 - 실행 기록: [provenance/run_records](provenance/run_records/)(봉인한 `runtime_config.json`, 단계별 시작·완료·중단 기록)
 

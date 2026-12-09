@@ -16,7 +16,7 @@
 
 ## 결과
 
-모든 checkpoint는 validation으로 선택한best98입니다. latest100도 보관했습니다. test로 checkpoint·온도·형상·후속 후보를 고르지 않았습니다. RR·FR각20전체장면·FP32·clipping없음입니다. validation global PSNR과 RR band평균·peak2047 PSNR의 정의를 구분합니다.
+Validation으로 선택한 98에폭에서 평가했습니다. RR·FR각20전체장면·FP32·clipping없음입니다. validation global PSNR과 RR band평균·peak2047 PSNR의 정의를 구분합니다.
 
 | 후보 | best epoch | validation MSE↓ | RR PSNR↑ | SAM↓ | ERGAS↓ | SCC↑ | Q2n↑ | FR Dλ↓ | Ds↓ | 잠정 QNR↑ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -41,7 +41,7 @@
 
 ### 남은 일과 연구 방향
 
-이번100에폭학습·RR/FR평가·장면별/비용분석·실제가중치와소스보관을완료했습니다. 원격freshcheckout복구검증은PR검증항목으로보고합니다. main 병합은 담당자가 진행합니다. 다음 우선 검토는1번공간좌표정렬의반복시드재현성입니다. 이는현재 결과에 따른 제안이며이번 PR에서 새 학습을 시작하지 않습니다. 원본과의 동일 조건 재현성을 확인한 뒤 새 구조 결합 여부를 결정합니다.
+원격freshcheckout복구검증은PR검증항목으로보고합니다. main 병합은 담당자가 진행합니다. 다음 우선 검토는1번공간좌표정렬의반복시드재현성입니다. 이는현재 결과에 따른 제안이며이번 PR에서 새 학습을 시작하지 않습니다. 원본과의 동일 조건 재현성을 확인한 뒤 새 구조 결합 여부를 결정합니다.
 
 <a id="method"></a>
 
@@ -60,7 +60,7 @@
 
 `H(x)=x−3×3주변평균(x)`, 경계는reflect padding입니다.<br>`D=H(P)`<br>`G=2×sigmoid(Q)`<br>`Y=Y0+H(Wout(G⊙D))/A_ref`.
 
-Wout은K4→K4의1×1 convolution·bias없음이며0으로 초기화했습니다. 기존 모든 파라미터와 RNG를 보존해 초기 전체 출력이 원본과 같았고, 새 Wout의 gradient가0이 아닌 것을 확인했습니다. 실제 체크포인트의 보정 가중치도 학습됐습니다. 고주파 보정과0초기화가 분광보존이나 성능개선을 보장하는 것은 아닙니다.
+Wout은K4→K4의1×1 convolution·bias없음이며0으로 초기화했습니다. 기존 모든 파라미터와 RNG를 보존해 초기 전체 출력이 원본과 같았고, 새 Wout의 gradient가0이 아닌 것을 확인했습니다. 보정 계수도 학습 과정에서 갱신됐습니다. 고주파 보정과0초기화가 분광보존이나 성능개선을 보장하는 것은 아닙니다.
 
 6번에는 채널 관계행렬이 없습니다.
 
@@ -151,7 +151,7 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 source는C:/CtrS-ssai-detail/SSA-MRN, 최종 runtime은C:/CtrS-ssai-detail/runtime/qb_s42_100_partial_cache입니다. 초기qb_s42_100은probe 전용이며 실제100에폭 학습을 시작하지 않았습니다. 두runtime의 source/provenance·probe 기록과 기존실험4/5runtime을 유지했습니다. 기존자료를 삭제·덮어쓰기하지 않았습니다.
 
@@ -169,8 +169,8 @@ common/ssai_detail.py는두가설이 공유하는연산, 각folder model.py는�
 & C:\CtrS\.venv\Scripts\python.exe C:\CtrS-ssai-detail\evaluation_source\common\ssai_evaluate.py --source-root C:\CtrS-ssai-detail\evaluation_source --runtime C:\CtrS-ssai-detail\runtime\qb_s42_100_partial_cache --data C:\CtrS\SSA-MRN\data\dataset --output C:\CtrS-ssai-detail\runtime\qb_s42_100_partial_cache\evaluation_final --arms D6 D7 --reference-evaluation C:\CtrS-ssai4\runtime\qb_s42_100\evaluation_final
 ```
 
-실제 가중치checkpoints/D6_QB_s42/best.pt·latest.pt는 full optimizer·RNG·checkpoint내부plan을보존했습니다. source/config의학습 시점 값과 현재 보고 상태의 config.json은 구분합니다. [실제 학습 소스·plan](provenance/training_source.zip) · [실제 evaluator](provenance/evaluator.py) · [exporter](provenance/exporter.py) · [원본 export manifest](provenance/export_manifest.json)를보존했습니다. [원본참조 경로·해시](../6_ms_conditioned_detail/provenance/reference_assets.json)로기존대조군을연결하며중복가중치를만들지않았습니다. 7번공동증거의상대경로는7번실험folder를기준으로합니다.
+[실제 evaluator](provenance/evaluator.py) · [exporter](provenance/exporter.py) · [원본 export manifest](provenance/export_manifest.json)를보존했습니다. [원본참조 경로·해시](../6_ms_conditioned_detail/provenance/reference_assets.json)로기존대조군을연결하며중복가중치를만들지않았습니다. 7번공동증거의상대경로는7번실험folder를기준으로합니다.
 
-학습종료training_complete.json의evaluation_complete=false는원본학습종료이벤트입니다. 이후공동results/evaluation/complete.json이새 80개 실제 추론 완료를 증명합니다. 원본 이벤트를 덮어쓰지 않았습니다. 성능 평가는 서버의 RR/FR 추론·지표 계산이고,해시·strict load·유한 CPU 추론은 파일 보존·복구 검증입니다. 두 검증을 구분합니다. 복구는`python common/ssai_detail_verify.py`로두실험과실험4참조파일이있는checkout에서수행합니다.
+학습종료training_complete.json의evaluation_complete=false는원본학습종료이벤트입니다. 이후공동results/evaluation/complete.json이새 80개 실제 추론 완료를 증명합니다. 원본 이벤트를 덮어쓰지 않았습니다. 두 검증을 구분합니다. 복구는`python common/ssai_detail_verify.py`로두실험과실험4참조파일이있는checkout에서수행합니다.
 
 </details>

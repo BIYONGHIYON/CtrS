@@ -65,7 +65,7 @@ QB 전체23탭의 **시드별 paired 차이 평균 ± 표본 표준편차(ddof=1
 | GF2 · s42 | RR PSNR +0.1490dB; SAM -0.0242°; QNR +0.005198 | 개선 후보, 반복 시드 필요 |
 | WV3 · s42 | RR PSNR -0.0368dB; SAM +0.0219°; QNR -0.001746 | validation 이득이 test로 이어지지 않음 |
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -80,9 +80,9 @@ QB 전체23탭의 **시드별 paired 차이 평균 ± 표본 표준편차(ddof=1
 
 ### 목적과 상태
 
-새 주제 대신 SSA-MRN 내부 확대를 개선하는 실험입니다. 기존 QB 시드42에서 보인 작은 이득이 반복되는지, 어느 확대 위치와 센서에서 유지되는지 확인했습니다. 새 학습 **10개 모두 100에폭 완료**, 2026-10-08 18:05 KST경 관리 큐 종료를 확인했습니다. 기존 QB 기준선/전체23탭 시드42 2개를 재사용해 **12개 모델 각각 RR20장·FR20장 전체**를 best 가중치로 평가했습니다. 학습 완료와 전체 test 평가 완료를 구분해 검증했습니다.
+새 주제 대신 SSA-MRN 내부 확대를 개선하는 실험입니다. 기존 QB 시드42에서 보인 작은 이득이 반복되는지, 어느 확대 위치와 센서에서 유지되는지 확인했습니다. 새 학습 **10개 모두 100에폭 완료**, 2026-10-08 18:05 KST경 관리 큐 종료를 확인했습니다. 기존 QB 기준선/전체23탭 시드42 2개를 재사용해 **12개 모델 각각 RR20장·FR20장 전체**를 validation 선택 모델로 평가했습니다. 학습 완료와 전체 test 평가 완료를 구분해 검증했습니다.
 
-run ID는 `a6000_followup_123`입니다.[학습 코드 해시](results/training_inventory.json)와 [평가 코드·산출물 해시](results/report_manifest.json)로 실제 사용 코드를 확인할 수 있습니다. 이 보고서·코드·가중치를 포함한 Git commit이 전달 버전입니다.
+run ID는 `a6000_followup_123`입니다.[학습 코드 해시](results/training_inventory.json)와 [평가 코드·산출물 해시](results/report_manifest.json)로 실제 사용 코드를 확인할 수 있습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -271,16 +271,10 @@ run ID는 `a6000_followup_123`입니다.[학습 코드 해시](results/training_
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [학습 코드](train.py) · [평가 코드](evaluate.py) · 가중치 · [수치·그래프·예시](results)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [학습 코드](train.py) · [평가 코드](evaluate.py) · [수치·그래프·예시](results)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 5 --checkpoint checkpoints/weights/GF2_baseline_k6_s42/best.pt
-```
-
-새 실행 옵션은 `python SSA-MRN/experiments/performance/5_interpolation_scope_sensors/run.py --help`에서 확인합니다. 기존 서버 runtime을 새 코드로 재개하지 않습니다.
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 </details>

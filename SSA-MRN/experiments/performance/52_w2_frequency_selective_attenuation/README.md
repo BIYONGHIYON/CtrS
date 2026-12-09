@@ -96,7 +96,7 @@ validation MSE는 2/3seed에서 악화했습니다. validation MSE·PSNR·SAM은
 
 seed43은 원래 v2.2에서 개선이었지만 RR PSNR +0.04132dB가 단일 시드 문턱 0.06dB 미만이어서 현재 v2.3에서는 부분 개선(잡음 수준)입니다. seed42는 RR 세 지표 모두 악화, seed44는 RR SAM과 RR2가 불리합니다. 전체 판정은 이들을 모두 포함한 평균으로 내렸습니다.
 
-### Latest 보조 결과
+### 마지막 에폭의 보조 결과
 
 | 시험·지표 | W2 C2 평균 ± SD | HF selective 평균 ± SD | paired 변화 평균 ± SD |
 |---|---:|---:|---:|
@@ -114,7 +114,7 @@ seed43은 원래 v2.2에서 개선이었지만 RR PSNR +0.04132dB가 단일 시�
 |FR 참고 Dλ ↓|0.0278388 ± 0.0005301|0.0261050 ± 0.0069342|-0.0017338 ± 0.0064220|
 |FR 참고 Ds ↓|0.1358313 ± 0.0303877|0.1375797 ± 0.0047193|0.0017484 ± 0.0280887|
 
-latest 평균은 RR PSNR·SAM·ERGAS가 모두 악화했습니다. RR2 SAM 허용폭은 통과하지만 주 결과를 latest로 바꾸지 않습니다. checkpoint와 seed에 따라 부호가 달라지는 점도 기록합니다.
+마지막 에폭 평균은 RR PSNR·SAM·ERGAS가 모두 악화했고 RR2 SAM 허용폭은 통과했습니다. 효과의 부호는 평가 에폭과 시드에 따라 달랐습니다.
 
 평가는 고정된 공통 평가 프로토콜로 수행했습니다. MS는 QB DLPan41tap·4배·위상 2, PAN은 QB GNyq0.15·41tap·동일 위상, LMS는 23tap입니다. RR2 정답은 RR MS, FR_WALD 정답은 실제 FR MS입니다. 원해상도 FR에는 정답이 없습니다. FR_OBS는 MS 좌표 가장자리 5화소를 제외한 RMSE(DN)입니다. 패키지의 측정 연산 코드가 현재 main과 줄바꿈을 제외하고 같은지 검증했습니다. 원해상도 고주파 정확도나 다른 센서의 개선까지 입증한 것은 아닙니다.
 
@@ -142,7 +142,7 @@ Best에서 관측한 gate 평균은 아래와 같습니다. 각 값은 해당 �
 |43|81.48|103.71|3.098|3.533|
 |44|81.66|104.36|3.098|3.533|
 
-학습 active 구간 합계는 구간 내 checkpoint 비용을 포함하고 데이터 적재·validation·test·ZIP을 제외합니다. 변경군은 대략 27% 더 오래 걸리고 약 0.435GiB 더 사용했습니다.
+학습 active 구간 합계는 구간 내 기록 시간을 포함하고 데이터 적재·validation·test·ZIP을 제외합니다. 변경군은 대략 27% 더 오래 걸리고 약 0.435GiB 더 사용했습니다.
 
 | seed | RR forward W2 C2 / HF, ms | FR forward W2 C2 / HF, ms |
 |---|---:|---:|
@@ -152,11 +152,9 @@ Best에서 관측한 gate 평균은 아래와 같습니다. 각 값은 해당 �
 
 첫 장면에서 warmup3회 후 5회 forward 중앙값이며 전송·지표 계산을 제외합니다. 독립 하드웨어 속도 벤치마크가 아니므로 실제 두 GPU 동시 실행의 기록으로 해석합니다. validation 합계·전체 장면별 forward 시간·평가 peak 메모리는 원본 JSON에 있습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **W2 C2 대비 부분 개선·채택 보류**입니다. 현재 v2.3에서 RR PSNR 이득이 잡음 수준이고 RR2 SAM도 허용폭을 초과해, 고주파 선택 제어로 축척 약점을 해결했다고 판단하지 않습니다. 현재 F1 대비 우위는 평가하지 않았으며 기준 모델 교체를 제안하지 않습니다.
-
-후속에서는 스칼라 gate의 축척 구분 능력과 공동 학습 중 W2의 보상 여부를 먼저 진단할 수 있습니다. train/validation으로 고정한 별도 실험에서 다루고, 이번 test를 보고 계수나 checkpoint를 바꾼 결과를 같은 반복 비교에 합치지 않습니다. 신규 비교는 현행 F1 대조군을 따릅니다. QB 한 센서·탐색에 반복 사용한 test 범위이며, 다른 센서·원해상도 세부의 참값까지 검증하지 않았습니다.
 
 <a id="method"></a>
 
@@ -167,7 +165,7 @@ Best에서 관측한 gate 평균은 아래와 같습니다. 각 값은 해당 �
 
 [50번](../50_w2_branch_inference_scaling/README.md)은 W2 가지의 세기를 높일 때 거친 축척(RR2)에서 고주파 오차가 늘어나는 현상을 보였습니다. 가지 전체를 고정 상수로 줄이는 대신 저주파는 남기고 고주파만 입력 특징에 따라 조절하면 W2의 이득을 지키면서 축척 일반화가 좋아지는지 확인했습니다.
 
-seed42·43·44의 두 군 모두 새 초기값에서 100epoch 학습과 validation-selected best/latest의 RR·RR2·FR_WALD·FR 각 20장 평가를 완료했습니다. 마지막 기록은 2026-10-21 01:15:39 KST입니다. smoke·연속 실행 reference는 최종 비교에서 제외했습니다.
+seed42·43·44의 두 군 모두 새 초기값에서 100epoch 학습과 validation 선택 에폭과 마지막 에폭의 RR·RR2·FR_WALD·FR 각 20장 평가를 완료했습니다. 마지막 기록은 2026-10-21 01:15:39 KST입니다. smoke·연속 실행 reference는 최종 비교에서 제외했습니다.
 
 **실제 대조군은 W2 C2입니다.** 실험 조건을 고정한 뒤 팀 기준 모델이 [49번 F1](../49_observation_refinement_seed_repeat/README.md)으로 교체됐지만, 이미 수행한 비교의 대조군·가중치를 바꾸지 않았습니다. 이번 결과로 현재 F1 대비 우위나 원본 단독 대비 RR2 회복을 주장하지 않습니다. 이후 신규 실험은 현행 F1 기준을 따라야 합니다.
 
@@ -271,19 +269,13 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [설정·고정 예시](config.json), [원본 프로토콜](provenance/experiment.json), [원본 소스](provenance/code/), [군별 설정](provenance/configs/), [환경](provenance/environment_contract.json), [데이터 해시](provenance/data_contract.json)를 보존했습니다.
-- 초기·best/latest15개 원본 가중치, [원본 ZIP 해시](provenance/archive.json), [파일 manifest](manifest.json), [원본 대응](results/source_artifact_map.json)을 남겼습니다. 원본 소스와 checkpoint 내부 설정은 바꾸지 않았습니다.
-- [분석 검증](results/analysis.json), [현재 v2.3 판정](results/judgement_v2_3.json), [원래 v2.2 판정](provenance/judgement_v2_2.json), [현재 기준 원문](provenance/current_judgement_criteria.md), [측정 연산 대응](results/current_protocol_compatibility.json), [게이트 통계](results/gate_statistics.json)를 연결합니다.
-- ZIP CRC·전체 원본 artifact 해시·실제 소스·smoke 재개 증거·초기 가중치·배치 순서·전체 데이터 사용·validation best·가중치/평가 결과 해시·4시험 각 20장 평균을 확인했습니다. 기준군 gate의 초기값 유지·변경군 gate의 실제 학습·평가 범위 0–1도 확인했습니다.
-- 15개 checkpoint strict load·12개 합성 CPU 유한 출력을 확인했습니다. 이번 게시 과정에서 원본 비공개 H5 재추론·추가 학습은 하지 않았습니다. 저장된 장면 수치와 증거의 정합을 검증한 것이며 실제 H5 전체 성능을 새로 측정한 것은 아닙니다.
 
-```bash
-python SSA-MRN/common/verify.py --experiment 52 --research-track performance
-python SSA-MRN/experiments/performance/52_w2_frequency_selective_attenuation/prepare.py
-python SSA-MRN/experiments/performance/52_w2_frequency_selective_attenuation/evaluate.py
-```
+- [분석 검증](results/analysis.json), [현재 v2.3 판정](results/judgement_v2_3.json), [원래 v2.2 판정](provenance/judgement_v2_2.json), [현재 기준 원문](provenance/current_judgement_criteria.md), [측정 연산 대응](results/current_protocol_compatibility.json), [게이트 통계](results/gate_statistics.json)를 연결합니다.
+- 기준군 gate의 초기값 유지·변경군 gate의 실제 학습·평가 범위 0–1도 확인했습니다.
+- 이번 게시 과정에서 원본 비공개 H5 재추론·추가 학습은 하지 않았습니다. 저장된 장면 수치와 증거의 정합을 검증한 것이며 실제 H5 전체 성능을 새로 측정한 것은 아닙니다.
 
 `evaluate.py`는 보존된 best 측정값에서 v2.3 판정만 재계산합니다. `run.py`는 당시 소스를 포함한 기본smoke Kaggle 셀이며 v2.2와 W2 C2 대조군을 포함한 **과거 조건 재현용**입니다. 현재 F1을 대조군으로 하는 신규 실험 코드는 별도로 구성해야 합니다. 코드 버전·해시는 provenance에 보존했고, 원본 데이터·다른 실험·학습 중 checkout은 변경하지 않았습니다.
 

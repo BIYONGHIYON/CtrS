@@ -25,7 +25,7 @@
 | FR | 정답이 없는 원래 해상도 test 20장 | QNR·Dλ·Ds (참고) |
 | WV2 전이 | WV3로 학습한 모델을 학습하지 않은 WV2에 적용 | RR 지표 (참고) |
 
-- 학습·validation·test를 분리하고 test 수치로 가중치나 설정을 고르지 않습니다.
+- 학습·validation·test를 분리하고 평가에 사용할 에폭과 설정은 validation에서 선택했습니다.
 - RR 지표 구현(`common/metrics`)은 공식 DLPan MATLAB 재평가와 PSNR·SAM·ERGAS·Q4가 소수점 셋째 자리까지 같았습니다([값](c2ms_matlab_evaluation_tables.md)).
 - FR의 PAN 축소는 MATLAB이 아닌 scikit-image cubic을 써서 Ds·QNR은 잠정 값입니다.
 - 결과 이미지는 입력·예측·정답에 같은 대비를 적용해 표시하고, 지표는 표시 전 값으로 계산합니다.

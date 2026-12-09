@@ -72,7 +72,7 @@ MSE는 peak1 정규화, validation PSNR은global MSE에서 유도한 값, RR PSN
 
 이전 값의 출처: [Windows 손실 연구](../14_auxiliary_losses/README.md). K6·다른 서버/구조·100/200에폭 실험과도 직접 개선량을 비교하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -104,10 +104,10 @@ MSE는 peak1 정규화, validation PSNR은global MSE에서 유도한 값, RR PSN
 |장치|Windows11·Ryzen5600X·RAM15GB·RTX3060Ti8GB 한 장, 두 프로세스 최대 병렬|
 |정밀도|train AMP FP16/GradScaler, validation/test FP32, TF32 off, cuDNN benchmark on|
 |초기화·샘플 순서|공통 계층 초기값 일치, epoch별 seed42+epoch permutation 공통, 새 계층은 별도 추가|
-|체크포인트|최소 validation MSE → 동률 validation SAM → 고정 대기열 순; test로 선택 변경 없음|
+|평가 에폭 선택|최소 validation MSE → 동률 validation SAM → 고정 대기열 순; test로 선택 변경 없음|
 |입력 보간|기존 bilinear·align_corners=True 유지; I1도 초기 LRPAN 경로만 제거, 이후 PAN 경로 유지|
 
-[S0 원본 출력 정확 일치·9개 역전파·optimizer/AMP 재개 검증](results/preflight.json)을 통과했습니다. Windows worker2·전송·validation·저장 경로도 별도 smoke로 검증했습니다. 실행은 SSH와 독립된 WMI 컨트롤러이며 [운영 명령](../../../README.md#evaluate)에 기록했습니다.
+[S0 원본 출력 정확 일치·9개 역전파·optimizer/AMP 재개 검증](results/preflight.json)을 통과했습니다. Windows worker2·전송·validation·저장 경로도 별도 smoke로 검증했습니다. 실행은 SSH와 독립된 WMI 컨트롤러로 실행했습니다.
 
 실데이터32/64/128/256 측정 후 batch256을 공통 선택했습니다. 합산965patch/s·전체 VRAM 최고4908MiB였고 실제 S0/S1 시작 시 GPU100%·약5.2GB를 확인했습니다. 단독 R2 측정1387patch/s보다 합산 속도가 낮았으며, 다른 후보·짧은 예비 측정이므로 정확한 병렬 가속비는 아닙니다. 유효 배치32에서256으로 바뀌면서 epoch당 optimizer update는536→67회로 감소했습니다. **50에폭은3350회 nominal update**이며 이전100에폭/batch32와 동일 학습량이 아닙니다.
 
@@ -142,23 +142,15 @@ S1/S2는 해당 SSAI의 최종 기여를0으로 하고, S3는 작은 SSAI만 제
 ![I1 고정 RR 장면13](results/evaluation/I1_scene_13.png)
 ![I1 고정 RR 장면19](results/evaluation/I1_scene_19.png)
 
-같은5장면의 S0 패널도 가중치와 함께 보관했습니다.
-
 </details>
 
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 17 --checkpoint checkpoints/runs/I1/best.pt
-```
-
-새 실행 옵션은 `python SSA-MRN/experiments/performance/17_structural_ablation/run.py --help`에서 확인합니다. 기존 서버 runtime을 새 코드로 재개하지 않습니다.
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 </details>

@@ -55,7 +55,7 @@
 - **이득의 크기는 이전 단일 실행보다 조금 작습니다.** 29 F01(29번 절차, seed 42)은 +0.236 dB, 28 G5(seed 46)는 +0.225 dB였습니다. 이번 3시드 평균은 +0.194 dB입니다. 절차가 달라 직접 합치지 않습니다.
 - **한계:** QB 한 센서이고, 탐색에 반복 사용한 test(20장)입니다. QNR류는 참고 지표입니다. FR 축척의 고역 품질은 정답이 없어 판단하지 못합니다. 보정 상수(PAN 가중치·blur 커널)는 QB 학습 데이터로 정한 값이라, 다른 센서에서는 다시 정해야 합니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **개선**(3시드 평균)입니다. G5 관측 오차 보정기는 원본 대비 RR·FR_WALD·관측 일치를 함께 개선하면서 RR2를 지켰습니다. 이로써 판정 기준 v2.2의 기준 모델 교체 조건(3시드 이상에서 평균 판정 "개선")을 채웠습니다.
 
@@ -80,7 +80,7 @@
 
 | 군 | 구조 | 파라미터 | 시드 | 학습 |
 |---|---|---:|---|---|
-| C0 | 원본 SSA-MRN K4 | 426,654 | 42·43·44 | 43번 가중치 재사용 |
+| C0 | 원본 SSA-MRN K4 | 426,654 | 42·43·44 | 43번  학습 모델 재사용 |
 | **F1** | C0 + G5 보정기 두 개 | 461,804 | 42·43·44 | **새로 학습** |
 
 보정기는 첫 복원 결과를 받아 두 번 고칩니다. 각 단계의 입력은 다음과 같습니다.
@@ -159,11 +159,9 @@
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[설정과 사전 판정](config.json) · [v2.2 평가 결과(장면별)](results/v22_s42_44.json) · 시드별 [학습 기록·RR·FR](results/) · 가중치(initial·best·latest) · [큐 완료 기록](provenance/all_complete.json) · [manifest](manifest.json)
-
-코드는 [48번 폴더](../48_parallel_capacity_observation_refinement/)의 `model.py`(F1)·`train.py`·`run.py`·`evaluate.py`입니다. 실행 당시 설정·사전 검사·캐시 검증 기록도 48번 `provenance`에 있습니다. 세 시드의 best·latest 해시는 학습 완료 기록과 일치하고, 학습 완료 기록의 실행 계약 해시(fingerprint)는 48번 실행 당시 설정과 같습니다.
+코드는 [48번 폴더](../48_parallel_capacity_observation_refinement/)의 `model.py`(F1)·`train.py`·`run.py`·`evaluate.py`입니다. 실행 당시 설정·사전 검사·캐시 검증 기록도 48번 `provenance`에 있습니다.
 
 ```bash
 python SSA-MRN/experiments/performance/48_parallel_capacity_observation_refinement/run.py --mode run

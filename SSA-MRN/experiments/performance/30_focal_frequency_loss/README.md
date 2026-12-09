@@ -68,9 +68,9 @@ SAM과 잠정 Dλ는 소폭 좋아졌지만 PSNR·ERGAS·SCC·Q2n과 잠정 Ds·
 | RR forward 중앙값, ms | 22.804 | 23.204 |
 | FR forward 중앙값, ms | 74.639 | 76.112 |
 
-훈련 구간 시간은 구간 내 체크포인트 비용을 포함하고 데이터 적재·validation은 제외합니다. controller wall time에는 다른 군 대기가 섞일 수 있어 모델 속도 비교에 사용하지 않았습니다. 추론 시간은 FP32 forward만 측정했으며 전송·지표·그림은 제외하고 별도 warmup 제거를 하지 않았습니다. 첫 장면 비용과 장치 상태가 포함되므로 작은 시간 차이를 FFL의 추론 속도 효과로 해석하지 않습니다. 두 군의 추론 구조는 같습니다.
+훈련 구간 시간은 구간 내 기록 시간을 포함하고 데이터 적재·validation은 제외합니다. controller wall time에는 다른 군 대기가 섞일 수 있어 모델 속도 비교에 사용하지 않았습니다. 추론 시간은 FP32 forward만 측정했으며 전송·지표·그림은 제외하고 별도 warmup 제거를 하지 않았습니다. 첫 장면 비용과 장치 상태가 포함되므로 작은 시간 차이를 FFL의 추론 속도 효과로 해석하지 않습니다. 두 군의 추론 구조는 같습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**으로 기록합니다. SAM·잠정 Dλ의 소폭 이득만 있고 validation·RR PSNR·ERGAS·공간 지표·잠정 QNR을 함께 개선하지 못했습니다. 현재 λ 후보를 새 기준 모델로 채택하지 않습니다. 단일 QB·seed42 결과라 통계적 유의성·센서 일반화를 주장하지 않습니다.
 
@@ -116,7 +116,7 @@ FFL은 각 MS 밴드의 공간 축에 정규 직교 FFT를 적용한 복소수 �
 | optimizer·LR | Adam 기본값, 고정 1e-4 |
 | 정밀도 | FP32, AMP·TF32 끔, 결정적 설정 |
 | 장치 | Tesla T4 두 개, 각 14.562 GiB, GPU0 baseline·GPU1 FFL |
-| 선택 | 각 군의 validation MSE 최소 checkpoint, 정확한 동률이면 이른 에폭 |
+| 선택 | 각 군의 validation MSE가 가장 낮은 에폭, 정확한 동률이면 이른 에폭 |
 | 최종 손실 | baseline=MSE, 변경군=MSE + 0.013491834 × FFL |
 
 두 군은 같은 초기 가중치와 실제 100개 에폭별 샘플 순서에서 출발했습니다. 최종 일반 가중치는 서로 달라지는 것이 정상입니다. 이 실험에서는 양 군에 같은 micro32 실행기를 사용했습니다. 과거 Windows micro4 실행과 비트 단위로 같은 학습을 재현했다는 뜻은 아닙니다.
@@ -171,19 +171,14 @@ FFL은 각 MS 밴드의 공간 축에 정규 직교 FFT를 적용한 복소수 �
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [실제 설정](config.json), [원본 고정 설정](provenance/experiment.json), [λ 생성 근거](provenance/lambda_catalogue.json), [validation 선택 근거](provenance/final_settings.json)를 보존했습니다.
 - 최종 가중치와 sweep 선택 근거 가중치, [원본 학습 소스](provenance/code/), [실제 군별 설정](provenance/configs/), [실행 환경](provenance/environment_current.json), [분할·데이터 해시](provenance/data_manifest_full.json)를 연결합니다.
 - [baseline 전체 장면 지표](results/final/baseline/results.json), [FFL 전체 장면 지표](results/final/ffl/results.json), [장면별 변화](results/paired_scene_deltas.json), [검증 기록](results/audit.json), [파일 해시](manifest.json)를 보존했습니다.
-- best/latest와 두 초기 가중치 등 총 14개 checkpoint의 strict load·64×64 합성 CPU 유한 출력을 확인했습니다. 두 군의 best/latest 모델 tensor가 같지만 latest를 별도로 H5 재평가한 것은 아닙니다. 게시 과정에서 원본 H5 추론을 다시 실행하지 않았습니다.
+- 두 군 모두 선택 에폭과 마지막 에폭의 모델 파라미터가 같았습니다.
 - 원본 ZIP의 CRC·모든 manifest 항목 해시, 실제 실행 소스 해시, λ 선택 증거, 100에폭 기록, 공통 초기값·실제 순서, 20장 평균 재계산을 확인했습니다. 보존 해시 확인과 실제 성능 재평가는 별개입니다.
 
-```bash
-python SSA-MRN/common/verify.py --experiment 30_focal_frequency_loss --research-track performance
-python SSA-MRN/experiments/performance/30_focal_frequency_loss/prepare.py
-```
-
-`run.py`는 보존된 실행 소스를 넣은 Kaggle 단일 셀입니다. 상단 PHASE·seed·Input을 설정해 새 실행 또는 동일한 실행의 재개에 사용합니다. 원본 소스와 checkpoint 내부 설정은 바꾸지 않았습니다. 기존 가중치를 다른 설정의 학습으로 덮어쓰지 않습니다.
+`run.py`에는 학습 당시 실행 소스가 담겨 있습니다.
 
 </details>

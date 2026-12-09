@@ -64,11 +64,11 @@ RR은 주요 지표가20장 모두 악화했고 PSNR -0.03dB·SAM +0.02°의 사
 
 P1 validation MSE는20에포크 동안 계속 감소해 완전히 수렴한 구조의 한계로 판단할 수 없습니다. 이번 결과는 급격한 forward 변경 후 같은20에포크 미세조정을 비교한 결과입니다. test를 보고 학습량이나 필터를 변경하지 않았습니다.20장면은 독립 학습seed20개를 뜻하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선·후보 채택 보류**입니다. 같은 조건의 P0를 유지하며 저장소의 원본 SSA-MRN 기준을 바꾸지 않습니다. P1은 잠정 FR이 개선됐지만RR·validation 유지 목표를 달성하지 못했습니다.
 
-후속 실험을 진행한다면 초기 출력을 유지하고 저주파 억제량을 점진적으로 변경하는 별도 설계가 필요합니다. 이번 test 결과에 맞춰 필터나 best를 다시 선택하지 않으며, 새 계획은 validation으로 선택하고 독립 검증·반복 seed·지표 정합을 확인해야 합니다.
+저주파 억제량을 점진적으로 바꾸는 방식과 독립 시드에서의 반복 결과는 확인하지 않았습니다.
 
 <a id="method"></a>
 
@@ -79,7 +79,7 @@ P1 validation MSE는20에포크 동안 계속 감소해 완전히 수렴한 구�
 
 G5의 잔차 보정이 넓은 영역의 색상·밝기까지 바꾸는 자유도를 줄이면 RR 성능을 유지하면서 FR 왜곡을 낮출 수 있는지 검토했습니다. 두 군은 각각 20에포크 추가 학습과 RR·FR 각 20장 평가를 완료했습니다. 본 결과는 QuickBird·seed46 단일 비교이며 사전 학습된 G5를 조건으로 한 미세조정 실험입니다.
 
-업로드한 실제 Kaggle Output의 코드·설정·가중치·장면별 지표·곡선을 확인했습니다. 보관 작업 중 새 학습이나 원본 H5 전체 재추론은 수행하지 않았습니다.
+업로드한 실제 Kaggle Output의 코드·설정·장면별 지표·곡선을 확인했습니다. 보관 작업 중 새 학습이나 원본 H5 전체 재추론은 수행하지 않았습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -155,21 +155,16 @@ P0는 수치·그래프 대조군으로 남겼으며 동일한5장면의 원본 
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[실행 진입점](run.py) · [학습 없는 검사](prepare.py) · [현행 설정](config.json) · [학습 당시 원본 설정](provenance/config.json) · [실제 소스](provenance/source) · 가중치 · [선택 장면](provenance/selection.json) · [데이터 manifest](provenance/data_manifest.json) · [검증](results/verification.json) · [보존 해시](manifest.json)
+[실행 진입점](run.py) · [학습 없는 검사](prepare.py) · [현행 설정](config.json) · [학습 당시 원본 설정](provenance/config.json) · [실제 소스](provenance/source) · [선택 장면](provenance/selection.json) · [데이터 manifest](provenance/data_manifest.json) · [검증](results/verification.json) · [보존 해시](manifest.json)
 
 [P0 전체 지표](results/P0/results/metrics.json) · [P1 전체 지표](results/P1/results/metrics.json) · [P0 이력](results/P0/history.json) · [P1 이력](results/P1/history.json) · [장면별 차이](results/paired_scene_deltas.json)
 
-원본 ZIP CRC와51개 manifest 항목의 크기·SHA256을 확인했습니다. 두 군의best/latest 4개와 시작 G5 원본 1개를 보존하며 체크포인트 내부 설정은 바꾸지 않았습니다. latest에는 optimizer·scaler·RNG·실제 배치 순서·best_model이 포함된 실행 당시 원본을 보존했습니다. 파일 해시 검증과 실제 모델 추론 검증은 구분합니다.
+원본 ZIP CRC와51개 manifest 항목의 크기·SHA256을 확인했습니다. 파일 해시 검증과 실제 모델 추론 검증은 구분합니다.
 
-실제 Kaggle preflight 기록은 두 군의 strict load·유한 forward/backward·GPU상주 검사를 통과했고 P0와 원본 G5 forward 동등성을 확인했습니다. 이는 당시 실행 기록의 확인이며 이번 보관 환경에서 새 strict load·모델추론·중단재개 수치일치를 재검증한 것은 아닙니다. 각 군20에포크·5360회 업데이트·누락0회, 공통 초기화 및 실제 배치순서 일치, best 선택과 전체 장면 평균을 확인했습니다. 원본 소스 6개의 해시도 설정과 일치했습니다.
+각 군20에포크·5360회 업데이트·누락0회, 공통 초기화 및 실제 배치순서 일치, best 선택과 전체 장면 평균을 확인했습니다. 원본 소스 6개의 해시도 설정과 일치했습니다.
 
-```bash
-python SSA-MRN/common/verify.py --research-track performance --experiment 31
-python SSA-MRN/experiments/performance/31_low_frequency_preserving_residual/prepare.py
-```
-
-Kaggle에서는 run.py 전체를 한 셀에 붙여 사용합니다. 기존 runtime을 덮어쓰지 말고 새 RUN_ID로 시작하며, 재개는 실제 Saved Output과 원본 fingerprint가 일치할 때만 합니다. 시작 가중치를 Input으로 연결하고 PARENT_CHECKPOINT를 지정하면 네트워크 없이 실행할 수 있습니다. 실행 당시 launcher와 worker는 provenance에 그대로 남겼습니다.
+실행 당시 launcher와 worker는 `provenance/`에 있습니다.
 
 </details>

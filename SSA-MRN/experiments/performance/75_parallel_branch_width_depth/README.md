@@ -47,7 +47,7 @@ QB RR·FR test 20장 평균입니다. 각 갈래를 대조군 세 모델과 같�
 | **C2MS_W128D4** | **128 × 4** | **1,246,592** | **+0.706 dB** | **78%** | **69%** | **78%** |
 | C2MS | 128 × 8 | 2,427,264 | +0.907 dB | 100% | 100% | 100% |
 
-### validation (선택 가중치)
+### validation (선택 모델)
 
 | 모델 | 선택 에폭 | 원래 축척 PSNR / SAM | 거친 축척 PSNR | 150에폭 학습 MSE (C2MS 대비) |
 |---|---:|---:|---:|---:|
@@ -81,7 +81,7 @@ AMP에서 건너뛴 업데이트는 80,400회 중 17회(128 × 4)와 20회(64 ×
 - **두 축척을 함께 맞추는 차이는 남았습니다.** validation은 원래 축척 −0.37 dB, 2배 거친 축척 −0.57 dB로, 74번(−0.73, −1.22 dB)보다 줄었지만 거친 축척 쪽 차이가 더 컸습니다.
 - FR(참고)에서는 가지가 작을수록 Ds가 낮아 QNR이 높았습니다(74번 0.925, 이번 0.881-0.893, C2MS 0.826). 판정에는 쓰지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 QB seed 42에서 두 갈래 모두 53번 C2MS 대비 RR 세 지표가 나빠져 **개선 없음**입니다. 기준 모델은 C2MS로 유지합니다. 가지를 절반 크기로 줄이면 C2MS 이득의 78-86%가 남고, 이번 범위에서는 깊이를 유지한 64 × 8(1.05M)이 폭을 유지한 128 × 4(1.67M)보다 이득이 더 많이 남았습니다(단일 시드, validation은 같음).
 
@@ -121,8 +121,8 @@ flowchart LR
 | 원본 SSA-MRN | 가지 없음 | 0 | 426,654 |
 
 - 가지 구조는 C2MS와 같고 폭과 깊이만 다릅니다. 블록은 3×3 합성곱 → ReLU → 3×3 합성곱 + 건너뛰기 연결입니다.
-- 마지막 1×1을 0으로 초기화해 초기 출력이 같은 시드의 원본 SSA-MRN(43번 C0)과 정확히 같습니다. 사전 검사에서 두 갈래 모두 원본 부분의 가중치 해시와 초기 출력이 같은 것을 확인했습니다.
-- 학습은 C2MS와 같습니다(원래 쌍 MSE + 1.0 × 2배 거친 쌍 MSE, Adam 1e-4 → 1e-6 cosine 150에폭, batch 32, FP16 AMP, validation MSE 최소 가중치 선택).
+- 마지막 1×1을 0으로 초기화해 초기 출력이 같은 시드의 원본 SSA-MRN(43번 C0)과 정확히 같습니다.
+- 학습은 C2MS와 같습니다(원래 쌍 MSE + 1.0 × 2배 거친 쌍 MSE, Adam 1e-4 → 1e-6 cosine 150에폭, batch 32, FP16 AMP, validation MSE 최소 평가 에폭 선택).
 
 | 비교 | 의미 |
 |---|---|
@@ -151,7 +151,7 @@ flowchart LR
 
 ### 학습·평가 그래프
 
-학습 MSE(원래 축척), validation PSNR·SAM, 학습률입니다. 점선은 53번 C2MS의 선택 가중치 validation PSNR입니다. 가중치는 validation MSE 최소인 149에폭(128 × 4)과 150에폭(64 × 8)이 선택됐습니다.
+학습 MSE(원래 축척), validation PSNR·SAM, 학습률입니다. 점선은 53번 C2MS의 선택 모델 validation PSNR입니다. 가중치는 validation MSE 최소인 149에폭(128 × 4)과 150에폭(64 × 8)이 선택됐습니다.
 
 ![128 × 4 학습 곡선](results/C2MS_W128D4_QB_s42/evaluation/learning.png)
 
@@ -257,15 +257,14 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-- [config.json](config.json): 학습 전에 고정한 가설·구조·비교·데이터 해시. 서버에 봉인된 설정과 소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다. 저장소의 학습·평가 소스와 대조군 가중치는 봉인 해시와 같고, config.json은 평가 후 첫머리의 상태·개선 여부 필드만 바꿨습니다.
+- [config.json](config.json): 학습 전에 고정한 가설·구조·비교·데이터 해시. 서버에 봉인된 설정과 소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다.
 - [model.py](model.py): 폭과 깊이를 인자로 받는 가지(`SizedParallel`).
 - [train.py](train.py): 54번 학습기를 그대로 쓰고, 사전 검사의 초기 상태 확인 한 곳만 바꿨습니다(74번과 같음). 두 갈래 모두 원본 부분의 가중치가 43번 C0와 같고 초기 출력이 비트 단위로 같은 것을 확인했습니다.
 - [run.py](run.py): 캐시를 H5에서 다시 만들어 63번 기록 해시와 대조하고, 설정을 봉인한 뒤 두 갈래를 동시에 학습하고 차례로 평가합니다.
 - [evaluate.py](evaluate.py): 53번(공식), 57번, 원본(43번 C0)과 RR로 비교하고 결과 이미지·그래프를 만듭니다(74번과 같음).
 - [prepare.py](prepare.py): 54번 센서 연산을 그대로 씁니다.
-- 가중치: `checkpoints/C2MS_W128D4_QB_s42/best.pt`(149에폭), `checkpoints/C2MS_W64D8_QB_s42/best.pt`(150에폭). 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-75`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다.
 - 결과: `results/<갈래>_QB_s42/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`, `evaluation/QB_v2_4.json`(장면별 RR·FR), 그래프와 결과 이미지.
 - 실행 기록: `provenance/run_records/`(준비·벤치마크·preflight·컨트롤러 기록, 캐시 manifest, 환경), 서버 소스 manifest·검증 결과, 전송·실행 스크립트, 이전 74번 실행 폴더 정리 기록(`server_cleanup.json`).
 

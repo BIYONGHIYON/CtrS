@@ -63,7 +63,7 @@ WV2 전이는 두 모델 모두 82번 밴드별 보정 + 사영입니다. FR QNR
 - **40에폭 추가 미세조정(FT0L)은 WV3에서 이득, QB에서 잡음 수준이었습니다.** [84번](../84_long_training_decay_branches/README.md)에서 WV3·GF2는 학습을 늘리면 좋아지고 QB는 그렇지 않았던 것과 같은 방향입니다.
 - 이번 실험에서는 측정·평가 중 문제가 두 번 있었습니다. 1단계 시작 직후 학습 중인 서버에서 큰 압축 작업을 해 QB FT0L이 호스트 메모리 할당 실패로 멈췄고, 저장 지점에서 이어 학습했습니다. WV3 평가에서는 WV2 전이용 82번 보정 값이 CPU에 남아 실패해, 평가 코드만 고쳐 WV3 평가·관문·최종 측정을 다시 실행했습니다(학습과 QB 평가는 봉인된 코드, 기록은 [evaluation_fix.json](results/evaluation_fix.json)).
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **성능 비교 아님**입니다. 미리 정한 공식 비교(관문을 통과한 축소 갈래 + 사영 대 같은 시드 C2MS-SP)를 할 후보가 없었습니다. FT0L은 축소의 몫을 나누기 위한 대조군이라 판정하지 않고 참고로만 적습니다. "C2MS-SP보다 가볍고 빠르고 정확한 모델"이라는 목표는 이번 구조로는 이루지 못했습니다.
 
@@ -101,7 +101,7 @@ WV2 전이는 두 모델 모두 82번 밴드별 보정 + 사영입니다. FR QNR
 
 1. **사영 구현:** 사영이 빼는 가장자리 MS 5픽셀은 HR 20픽셀로, 41탭 MTF 커널의 반폭과 같습니다. 그래서 사영이 쓰는 내부 MS 화소는 테두리 복제 픽셀을 읽지 않고, 반복에 쓰는 연산 (MD)(MD)ᵀ는 저해상도 내부 격자(RR 54×54, FR 118×118)에서 21×21 커널 하나의 합성곱과 정확히 같습니다. 같은 공액 기울기법 10회를 이 형태로 float64에서 계산하면 결과는 반올림 차이만 남고, 사영 시간은 수 ms로 줄어듭니다(측정 전 추정).
 2. **구조:** 잔차 블록의 가운데 채널을 줄이면 층 수가 그대로이고 1×1 층도 생기지 않아, 연산 감소가 실제 GPU 시간 감소로 이어집니다.
-3. **정확도:** 65번 가중치에서 가운데 채널을 고르고 두 번째 3×3을 최소제곱으로 보정한 뒤 40에폭 미세조정하면, 줄인 모델 + 사영이 같은 시드 C2MS-SP보다 RR 세 지표가 좋습니다.
+3. **정확도:** 65번  학습 모델에서 가운데 채널을 고르고 두 번째 3×3을 최소제곱으로 보정한 뒤 40에폭 미세조정하면, 줄인 모델 + 사영이 같은 시드 C2MS-SP보다 RR 세 지표가 좋습니다.
 
 **상태:** 평가 완료입니다. 2026-11-17에 계획·코드를 등록했고, 성능 84번이 끝난 직후인 2026-11-18 04:21에 서버에서 자동으로 시작했습니다. 캐시 생성(04:24), 0단계(04:34), 사전 점검(04:36)을 마쳤고, 시간 관문을 통과한 축소 갈래가 없어 1단계는 FT0L만 학습했습니다. QB FT0L은 04:37에 멈춘 뒤 05:21에 이어서 학습했고, WV3 평가 수정 뒤 13:22에 최종 측정까지 마쳤습니다.
 
@@ -142,10 +142,10 @@ SSA 3단계, decoder, 입력 처리, W2의 PixelUnshuffle·1×1·PixelShuffle은
 | 항목 | 내용 |
 |---|---|
 | 데이터 | QB·GF2·WV3 학습·validation·test(각 20장면 RR·FR). 캐시는 83번과 같은 방식으로 만들고 해시를 대조합니다. WV3 모델은 WV2 test에도 적용합니다(참고, 82번 밴드별 보정 + 사영) |
-| 초기값 | 같은 센서·시드의 65번 C2MS_L1S `best.pt` |
+| 초기값 | 같은 센서·시드의 65번 C2MS_L1S 모델 |
 | 손실 | 65번과 같음: 원래 쌍 L1 + 1.0 × 2배 거친 쌍 L1 + 0.46 × 분광 손실 |
 | 학습 | Adam 5e-5 → 1e-6 cosine, 40에폭, batch 32, FP16 AMP(83번 학습기). 서버 RTX 3060 Ti에서 두 개씩 동시 학습 |
-| 가중치 선택 | 원래 축척 validation MSE 최소. 0에폭(줄인 직후, FT0L은 65번 그대로)도 후보에 넣습니다 |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소. 0에폭(줄인 직후, FT0L은 65번 그대로)도 후보에 넣습니다 |
 | 추론 | 네트워크 float32(TF32 끔), 사영 K10 float64 |
 | 대조군 | 같은 시드 C2MS-SP. 같은 평가에서 다시 계산하고 81·83번 기록과 대조합니다 |
 
@@ -162,7 +162,7 @@ SSA 3단계, decoder, 입력 처리, W2의 PixelUnshuffle·1×1·PixelShuffle은
 | 단계 | 실행 | 다음 단계 조건 |
 |---|---|---|
 | 0 측정 (학습 없음) | ① 65번 3시드 출력(QB·GF2·WV3, WV2 전이)의 test RR·FR 전체에 두 사영 구현을 적용해 비교 ② 시간 측정 ③ seed 42 QB·WV3의 줄인 초기값을 만들고 validation 손실 기록 | ① 모든 장면에서 출력 차이가 최대 1e-8(정규화 값) 이하이고 test 평균 RR PSNR 차이가 1e-5 dB 이하일 때만 빠른 사영을 씁니다. 아니면 지금 사영으로 진행합니다. ② 사영 없는 네트워크 시간이 C2MS보다 QB·WV3 256²에서 모두 5% 이상 짧은 갈래만 학습합니다 |
-| 1 선별 | QB·WV3 seed 42: FT0L과 ②를 통과한 갈래 | **validation만 씁니다.** 두 센서 모두에서 선택 가중치가 같은 시드 65번보다 validation PSNR이 낮지 않고 SAM이 높지 않은 갈래 가운데, 0단계 네트워크 시간이 가장 짧은 것을 고릅니다. 통과한 갈래가 없으면 2단계를 하지 않고 1단계 test를 참고로 보고합니다 |
+| 1 선별 | QB·WV3 seed 42: FT0L과 ②를 통과한 갈래 | **validation만 씁니다.** 두 센서 모두에서 선택 모델이 같은 시드 65번보다 validation PSNR이 낮지 않고 SAM이 높지 않은 갈래 가운데, 0단계 네트워크 시간이 가장 짧은 것을 고릅니다. 통과한 갈래가 없으면 2단계를 하지 않고 1단계 test를 참고로 보고합니다 |
 | 2 확정 | 고른 갈래: QB·WV3 seed 43·44, GF2 seed 42-44 (1단계 seed 42 재사용) | 같은 시드 C2MS-SP와 짝지은 센서별 3시드 평균, v2.4 |
 | 3 최종 측정 | 위 규칙으로 시간 측정, 고정 6장면 이미지 | — |
 
@@ -218,7 +218,7 @@ FT0L의 학습 곡선(학습 L1, validation PSNR·SAM, 점선은 65번)입니다
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 가설, 근거, 갈래, 관문, 시간 측정 규칙, 데이터 해시
 - [model.py](model.py): 가운데 채널을 줄인 구조(`Model`)와 채널 선택·최소제곱 보정(`reduce`)
@@ -226,9 +226,7 @@ FT0L의 학습 곡선(학습 L1, validation PSNR·SAM, 점선은 65번)입니다
 - [train.py](train.py): 83번 학습기 구성(58번 학습기 + 65번 L1 치환)에 줄인 초기값 불러오기를 적용
 - [evaluate.py](evaluate.py): 실행별 평가, validation 관문, 시간 측정(`measure`). WV2 전이 보정 값을 입력 장치로 옮기는 수정이 학습 뒤에 들어갔습니다
 - [run.py](run.py): 서버 실행 순서 `prepare` → `stage0` → `optimize` → `run`
-- 가중치: `checkpoints/<센서>_FT0L_s42/best.pt`·`best_ema.pt`는 Git에, `latest.pt`·`initial.pt`는 GitHub Release `weights-experiments-performance-85`에 있고 [manifest.json](manifest.json)의 `release_assets`에 크기·SHA-256이 있습니다. 축소 갈래의 초기값은 학습하지 않아 보관하지 않았고, 해시는 실행 설정의 `init_sha256`에 있습니다
 - 결과: [stage0.json](results/stage0.json)(관문·축소 보고), [stage0_timing.json](results/stage0_timing.json), [projection_identity.json](results/projection_identity.json), [stage_gate.json](results/stage_gate.json), [final_timing.json](results/final_timing.json), 실행별 기록·장면별 수치(`results/<센서>_FT0L_s42/`), [results/controls](results/controls/)(C2MS-SP 장면별 수치)
 - 실행 기록: [provenance/run_records](provenance/run_records/)(봉인된 실행 설정, 데이터 해시, 환경, 사전 점검), [provenance/source_manifest.json](provenance/source_manifest.json)(서버에 올린 소스 해시), [provenance/finish85.py](provenance/finish85.py)(평가 수정 뒤 마무리), [provenance/projection_op_timing.json](provenance/projection_op_timing.json), [provenance/server_cleanup.json](provenance/server_cleanup.json)(84번 실행 폴더 정리)
-- 보관 해시 확인: `python SSA-MRN/common/verify.py --experiment 85 --releases`
 
 </details>

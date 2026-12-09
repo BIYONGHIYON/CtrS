@@ -30,7 +30,7 @@
 
 원본 A_x4의 제공 native RR 결과는 PSNR 37.3107 dB·SAM 4.9479°입니다. 제공 입력과 합성 열화·crop이 달라 위 합성 B/C/D와 직접 delta를 계산하지 않았습니다. 모든 모델의 FR은 **미평가**입니다.
 
-| 모델 | best epoch | latest 완료 epoch |
+| 모델 | 평가 에폭 | 완료 에폭 |
 |---|---:|---:|
 | A_x4 | 100 | 100 |
 | B_x2 | 97 | 100 |
@@ -67,7 +67,7 @@
 
 전용 B 3개의 측정 batch 시간 합계는약 214.65분, 공동 C는약 69.13분·D는약 73.58분입니다. CUDA event로 누적한 batch 연산 시간이며 validation·저장·프로세스 시작을 포함한 전체 wall time과 구분합니다. GPU별 작업은 병렬 실행됐으므로 단순 시간 합계를 suite 경과 시간으로 해석하지 않습니다. 실제 처리 sample/pixel, validation/저장 시간, peak 메모리와 입력 크기별 추론 시간은 [비용 원본](results/D_mixed/costs.json)에 보존합니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판단 보류**입니다. 정수 2·3·4배를 공동 모델 하나로 처리하는 실행·평가는 완료했지만 전용 모델 대비 복원 성능 개선은 확인하지 못했습니다. FiLM의 추가 이득은3·4배에서만 작게 관측됐습니다. FR 미평가, 원본 장면 분할 미검증, 합성 proxy, 단일 QB seed 42라는 제한이 있습니다.
 
@@ -239,14 +239,12 @@ CUDA strict deterministic과 native bilinear backward의 충돌은 native forwar
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-원본 best/latest 12개를 checkpoints에 보존했습니다. checkpoint 내부 설정을 바꾸지 않았고 큰 원본 파일은 Git LFS로 추적합니다. clone 시 Git LFS를 설치하고 `git lfs pull`로 원본을 받습니다. 배율별 전체 샘플 숫자는 각 모델의 `results/<모델>/rr_metrics.json`, 실측 compact 기록은 `compact_history.json`에 있습니다. 복구에 필요한 전체 학습 상태는 원본latest에 그대로 남아 있습니다.
+배율별 전체 샘플 숫자는 각 모델의 `results/<모델>/rr_metrics.json`, 실측 compact 기록은 `compact_history.json`에 있습니다. 복구에 필요한 전체 학습 상태는 원본latest에 그대로 남아 있습니다.
 
 [실제 설정](config.json) · [예시 선택](provenance/selection.json) · [원본 소스](provenance/runtime/variable_scale) · [소스·데이터 식별](provenance/suite_identity.json) · [다운로드 검증](results/download_verification.json) · [현재 파일 manifest](manifest.json)
 
-다운로드 ZIP의 CRC·분할 전체 해시·내부 216파일 SHA-256을 확인했습니다. best의 validation 최솟값 선택·유한한 가중치·100에포크 history도 확인했습니다. 이 검사는 실제 H5를 다시 입력한 성능 재평가와 별개입니다. 원본 데이터는 Git에 넣지 않습니다. 데이터 경로는 `config.json`에 보존했습니다.
-
-학습 재현은 `run.py` 전체를 Kaggle 한 셀에서 사용하며 새 `OUTPUT_DIR`를 지정합니다. 기존 실행 checkout을 덮어쓰거나 과거 runtime을 새 코드로 재개하지 않습니다. 6개 best의 strict load와 CPU 합성 입력 추론을 확인했습니다. [체크포인트 검사](results/checkpoint_verification.json)는 실제 H5 성능 재평가와 구분합니다.
+다운로드 ZIP의 CRC·분할 전체 해시·내부 216파일 SHA-256을 확인했습니다. 평가 에폭의 validation 최솟값과 100에포크 학습 기록을 확인했습니다. 이 검사는 실제 H5를 다시 입력한 성능 재평가와 별개입니다. 원본 데이터는 Git에 넣지 않습니다. 데이터 경로는 `config.json`에 보존했습니다.
 
 </details>

@@ -103,7 +103,7 @@ GPU 시간은 seed 42 평가 때 학습이 돌지 않는 상태에서 RTX 3060 T
 
 C2MS 교체에는 3시드 개선이 필요하며, 이 결과는 형식상 그 조건을 만족합니다. 그러나 개선이 모델에 상관없는 사영에서 대부분 나오고 사영이 추론 시간을 크게 늘리며, 사후 진단인 65번 + 사영(+0.072 dB)이 더 높습니다. 그래서 기준 모델로 자동 승격하지 않고 팀 결정으로 남깁니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **개선**입니다(QB 3시드, 53번 C2MS 대비 RR PSNR +0.051 dB·SAM −0.092°·ERGAS −0.020). 사영 전 64×16은 C2MS와 RR PSNR이 같은 경량 모델(연산 67%)이고, 이득의 대부분은 사영이 냅니다. 기준 모델 교체는 자동으로 하지 않고 팀 결정으로 남깁니다.
 
@@ -131,7 +131,7 @@ C2MS 교체에는 3시드 개선이 필요하며, 이 결과는 형식상 그 �
 
 **가설:** 깊고 얇은 W2가 C2MS 이득 대부분을 지키고, L1·분광 손실과 사영이 이를 C2MS보다 위로 올립니다. 그러면 더 적은 연산으로 C2MS보다 나은 RR을 얻습니다.
 
-**상태(2026-11-13):** 평가 완료입니다. 1단계(QB seed 42, 두 갈래)에서 64×16만 관문을 통과했고, 2단계(seed 43·44)까지 마쳐 3시드로 판정했습니다. 1단계 학습 중 서버가 재부팅돼(2026-11-12 04:31, 19에폭) 같은 코드·설정으로 `latest.pt`에서 재개했습니다.
+**상태(2026-11-13):** 평가 완료입니다. 1단계(QB seed 42, 두 갈래)에서 64×16만 관문을 통과했고, 2단계(seed 43·44)까지 마쳐 3시드로 판정했습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -157,7 +157,7 @@ flowchart LR
 | 항목 | 내용 |
 |---|---|
 | 학습 | 65번과 같음: 원래 쌍 L1 + 1.0 × 2배 거친 쌍 L1 + 0.46 × 분광 손실(원래 쌍), Adam 1e-4 → 1e-6 cosine 150에폭, batch 32, FP16 AMP. 58번 학습 코드에 65번과 같은 L1 교체를 적용합니다 |
-| 가중치 선택 | 원래 축척 validation MSE 최소, epoch 0 포함(53·65번과 같음). EMA(β 0.99) 가중치는 기록만 합니다 |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소, epoch 0 포함(53·65번과 같음). EMA(β 0.99) 가중치는 기록만 합니다 |
 | 사영 | 45·66번과 같은 `y′ = y + Dᵀ Mᵀ (M D Dᵀ Mᵀ)⁻¹ M (MS − D y)`, 내부 마스크(가장자리 5), 밴드별 공액 기울기법(float64, 상대 잔차 1e-8). 로컬에서 53번 C2MS seed 42에 붙여 66번 값(38.3136 / 4.5662 / 3.7064)을 그대로 재현했습니다 |
 | 초기값 | W2 밖의 층은 같은 시드의 43번 C0, W2의 앞 8블록과 1×1 층은 75번 W64D8과 같고, 학습 시작 출력은 C0와 정확히 같습니다(서버 preflight에서 확인) |
 
@@ -187,7 +187,7 @@ flowchart LR
 
 ### 학습·평가 그래프
 
-학습 L1(원래 축척), validation PSNR·SAM, 학습률입니다. 회색 점선은 53번 C2MS, 붉은 점선은 65번 C2MS_L1S의 선택 가중치 validation PSNR입니다. seed 42 곡선은 19에폭 뒤 재부팅·재개 구간을 포함합니다. 재개는 `latest.pt`의 모델·옵티마이저·스케일러·EMA·난수 상태로 이어졌습니다.
+학습 L1(원래 축척), validation PSNR·SAM, 학습률입니다. 회색 점선은 53번 C2MS, 붉은 점선은 65번 C2MS_L1S의 선택 모델 validation PSNR입니다. seed 42 곡선은 19에폭 뒤 재부팅·재개 구간을 포함합니다.
 
 ![64×16 seed 42 학습 곡선](results/C2MS_W64D16_L1S_QB_s42/evaluation/learning.png)
 
@@ -285,7 +285,7 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 가설, 근거, 갈래, 손실, 사영, 비교, 단계와 관문, 서버 실행 설정
 - [model.py](model.py): 깊고 얇은 W2 구조, conv 연산량·실사용 파라미터 측정
@@ -293,7 +293,6 @@ flowchart LR
 - [train.py](train.py): 58번 학습 코드에 65번과 같은 L1 교체와 초기 상태 검사 교체를 적용합니다
 - [run.py](run.py): 서버 실행 순서. `prepare`(H5에서 캐시 재생성·63번 해시 대조) → `optimize`(벤치마크·연산량·preflight) → `run`(1단계 → 관문 → 2단계 → 3시드 요약)
 - [evaluate.py](evaluate.py): 같은 20장면에서 갈래·C2MS·65번·원본을 사영 전·후로 평가하고, 관문 판단과 3시드 요약을 합니다
-- 가중치: `checkpoints/<갈래>_QB_s<시드>/best.pt`(validation MSE 최소, 판정에 사용)와 `best_ema.pt`(기록용). `latest.pt`·`initial.pt`는 GitHub Release `weights-experiments-performance-79`에 있습니다
 - 결과: [results/summary.json](results/summary.json)(3시드 평균·판정·시드별 차이), [results/stage_gate.json](results/stage_gate.json)(1단계 관문), `results/<갈래>_QB_s<시드>/`(학습 기록, 초기 상태 검사, 장면별 평가 `evaluation/QB_v2_4.json`, 그래프, 이미지)
 - 실행 기록: `provenance/run_records/`(환경, 데이터 해시, preflight, 실행 대기열, 완료 기록, 재부팅·재개 기록 `interruption.json`), `provenance/ctrs79-source-manifest.json`·`source_verification.json`(서버에 보낸 소스 대조), 준비·실행·재개 스크립트, 78번 서버 실행 폴더 정리 기록 `server_cleanup.json`
 - [manifest.json](manifest.json): 현재 파일의 크기·SHA-256

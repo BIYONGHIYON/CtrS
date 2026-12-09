@@ -19,7 +19,7 @@
 | 보조 3 | FR_OBS: FR 출력을 MS 관측 연산자로 줄였을 때 실제 FR MS와의 내부 RMSE(DN, 가장자리 5화소 제외) | 대조군 대비 1.10배 이하 |
 | 참고 | FR QNR·Dλ·Ds, RR SCC·Q2n, RR2·FR_WALD ERGAS | 판정에 쓰지 않고 보고만 함 |
 
-열화·보간·관측 연산은 [common/evaluation_protocol.py](../common/evaluation_protocol.py)를 사용합니다. [성능 47번 run.py](../experiments/performance/47_ground_truth_criteria_reevaluation/run.py)의 `judge`는 보존된 v2 재평가용입니다. 새 실험은 이 문서의 평균 판정 방식과 허용폭을 따릅니다.
+열화·보간·관측 연산은 [common/evaluation_protocol.py](../common/evaluation_protocol.py)를 사용합니다. [성능 47번 run.py](../experiments/performance/47_ground_truth_criteria_reevaluation/run.py)의 `judge`는 보존된 v2 재평가용입니다. 이 문서는 당시 사용한 평균 판정 방식과 허용폭을 기록합니다.
 
 ## 시드 수와 집계
 

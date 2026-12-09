@@ -14,11 +14,11 @@
 |---|---|---|---|
 | 보관된 Kaggle 원본 구조 B0 | B1 3단계 반복 / B2 관측 피드백 | RR PSNR B1 +0.236541 / B2 +0.116622 dB; 잠정 QNR -0.037049 / -0.017912 | 별도 실행의 관측 비교. RR 이득·FR 악화 혼재, 논문 성능 우위 확정 아님 |
 | 같은 실행의 B1 · 3단계 공유 복원 | B2에 MS−MTF(current) 관측 오차 전달 | RR PSNR -0.119919 dB, SAM +0.009337°, MSE +4.78585561e-06; 잠정 FR QNR +0.019136 | RR 악화·FR 개선이 엇갈려 종합 채택 보류 |
-| 이전 B1/B2 100에폭 실행 | Fused Adam·검증한 FFT 관측 계산, 200 셀의 초반 체크포인트 가져오기·배치 재개 | 이전 B2−B1 PSNR +0.115759 dB에서 이번 −0.119919 dB로 방향 변경 | 단순 재현·동일 수치 반복으로 취급하지 않음 |
+| 이전 B1/B2 100에폭 실행 | Fused Adam·검증한 FFT 관측 계산, 200에폭 셀에서 시작한 이어 학습 | 이전 B2−B1 PSNR +0.115759 dB에서 이번 −0.119919 dB로 방향 변경 | 단순 재현·동일 수치 반복으로 취급하지 않음 |
 
 > **실제 K=6 기록입니다.** 현재 연구 기본값 [K4](../../../README.md#decision)의 성능 결과로 바꾸지 않습니다. 이 보고서는 실행 Output을 보관·검증한 기록입니다.
 
-**같은 연구의 후속 K4 통제 검증:** [B0/B1 새 학습 결과](../15_shared_reconstruction/README.md)에서 B1−B0 RR PSNR **+0.300014dB**, SAM **−0.107839°**, 잠정 FR QNR **−0.039261**을 확인했습니다. QB 데이터·B1 zero-error 복원식·평가 구현은 같지만 K·B0 optimizer·새 학습/재개 조건이 달라 이 K6 실험과 동일한 실행으로 합치지 않습니다. 아래 K6 수치와 가중치는 유지합니다.
+**같은 연구의 후속 K4 통제 검증:** [B0/B1 새 학습 결과](../15_shared_reconstruction/README.md)에서 B1−B0 RR PSNR **+0.300014dB**, SAM **−0.107839°**, 잠정 FR QNR **−0.039261**을 확인했습니다. QB 데이터·B1 zero-error 복원식·평가 구현은 같지만 K·B0 optimizer·새 학습/재개 조건이 달라 이 K6 실험과 동일한 실행으로 합치지 않습니다.
 
 <a id="results"></a>
 
@@ -41,7 +41,7 @@
 | B1−B0 | +0.236541 | -0.133224 | -1.36760636e-05 | -0.037049 |
 | B2−B0 | +0.116622 | -0.123887 | -8.890208e-06 | -0.017912 |
 
-B0에 비해 두 변형의 RR PSNR·SAM·MSE는 개선됐지만 **FR QNR은 모두 악화**했습니다. 종합 개선을 확정하지 않으며, B1은 B2보다 이번 RR 전 장면 PSNR이 높다는 기존 판단을 유지합니다. B0의 전체 ERGAS/SCC/Q2n/Dλ/Ds·checkpoint 해시와 모든 차이는 [비교 JSON](results/b0_comparison.json)에 있습니다. [B0 원본 결과·20장별 수치](../7_band_gated_detail/results/results.json) · [B0 보고서](../7_band_gated_detail/README.md) · B0 best · B0 latest
+[B0 보고서](../7_band_gated_detail/README.md)
 
 논문 표의 수치와 비교하려면 [기존 논문 K6 재현 보고서](../2_paper_setting_reproduction/README.md)의 논문 인용 열을 별도로 봐야 합니다. 그 열을 B0 실측값으로 섞지 않습니다. 원본 코드와 논문 수식의 차이·환경·지표 parity 제한이 있어 논문 그대로 재현 또는 논문 전체 성능 우위를 주장하지 않습니다.
 
@@ -74,7 +74,7 @@ B0에 비해 두 변형의 RR PSNR·SAM·MSE는 개선됐지만 **FR QNR은 모�
 
 ## 해석과 판정
 
-직전 [B1/B2 보고서](../10_recurrent_observation/README.md)의 값을 보관된 JSON에서 인용했습니다.  아래는 **현재−직전 관측 차이**로, 같은 QB·K6·seed42·100에폭이나 Fused Adam·FFT 관측 계산·checkpoint/재개 정책이 달라 단일 구조 효과나 독립 반복 시드 검증으로 해석하지 않습니다. 이전과 이번 결과를 평균해 개선량을 만들지 않습니다.
+직전 [B1/B2 보고서](../10_recurrent_observation/README.md)의 값을 보관된 JSON에서 인용했습니다. 이전과 이번 결과를 평균해 개선량을 만들지 않습니다.
 
 | 모델·지표 | 직전 | 현재 | 현재−직전 |
 |---|---:|---:|---:|
@@ -91,7 +91,7 @@ B0에 비해 두 변형의 RR PSNR·SAM·MSE는 개선됐지만 **FR QNR은 모�
 
 B0는 이번 셀에서 재학습·재평가하지 않았지만, 3절에 **보관된 Kaggle B0 대비 수치 비교를 추가**했습니다. 이는 별도 세션 결과의 비교이며 논문 기준선의 같은 실행 대조군이 아니므로 **논문보다 성능이 높아졌다는 결론은 내리지 않습니다.**
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -114,7 +114,7 @@ QB 단일 seed42, 같은 test split의 반복 탐색, 서로 다른 best epoch, 
 
 **B1·B2 각각 100에폭 학습, RR 20장·FR 20장 전체 평가 완료.** 마지막 다운로드 근거 확인은 **2026-10-09 22:16 KST**이며 실제 학습 종료 시각이나 실시간 서버 상태를 뜻하지 않습니다. Notebook Version ID·정확한 종료 시각은 산출물에 없습니다. 로컬 재학습이나 원본 H5 재평가는 하지 않았습니다.
 
-제공된 두 폴더는 독립된 두 실험이 아니라 **중간 복구본과 그 상태에서 이어진 최종 결과**입니다. `ssa_kaggle_B1_B2_200_cosine_v1_recovery`는 목표 200에폭이던 셀에서 B1 **12에폭**, B2 **11에폭**까지 완료한 latest를 보관합니다. 최종 `ssa_kaggle_B1_B2_100_resume_v1_results`는 그 latest 전체 상태를 가져와 **각각 총 100에폭**까지 실행했습니다. 가져온 초반 history와 원본 history가 일치하고 source latest SHA-256이 bootstrap manifest와 일치합니다. 200에폭 완료나 200+100에폭 학습으로 표시하지 않습니다. 복구본 status의 epoch13/12는 진행 중 표시이며, 완료 저장 지점 12/11과 구분합니다.
+B1은 12에폭, B2는 11에폭을 마친 상태에서 이어 학습했으며 두 군 모두 총 100에폭을 완료했습니다.
 
 재현은 [단일 셀 Python](run.py)입니다. 재현 셀의 내장 worker·model이 실제 [실행 snapshot](provenance/code)과 SHA-256 일치합니다. launcher의 불완전 가져오기 방지 개선은 실행 뒤 추가된 것이며, worker와 모델의 동일성이 launcher 전체의 동일성을 뜻하지 않습니다.
 
@@ -134,7 +134,6 @@ QB 단일 seed42, 같은 test split의 반복 탐색, 서로 다른 best epoch, 
 | 학습 | seed42, 최종 출력 MSE, Fused Adam lr1e−4 **고정**, effective/micro batch32, 총100에폭 |
 | 장치·정밀도 | T4×2, GPU0=B1/GPU1=B2, AMP FP16·GradScaler, 관측·validation/test FP32, channels-last·deterministic·TF32=False |
 | 병목 감소 | train/val GPU FP32 상주, GPU randperm/index_select 배치, CPU DataLoader 없음, 주기적 상태 동기화 |
-| 재개 | 약1분·에폭별 저장, 모델/optimizer/scaler/RNG/배치 순서·완료 배치 cursor 저장. 가져온 epoch에는 200 셀의 이전900초 간격 기록 유지 |
 | 환경 | PyTorch2.11.0+cu128, CUDA12.8, Python3.13.15 |
 | 선택·평가 | 최소 FP32 validation MSE의 best. full scene, 재정합·평가 crop·추가 test 선택 없음 |
 
@@ -191,15 +190,11 @@ B0는 보관된 별도 세션, B1/B2는 이번 실행입니다. 원본 수치로
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 13 --checkpoint checkpoints/recovery_200/runs/B1_QB_B1_k6_s42/best.pt
-```
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 `run.py`는 Kaggle 한 셀 실행 코드입니다. 파일 전체를 셀에 넣고 상단 설정을 지정합니다. 학습 당시 고정된 소스 경로는 재현을 위해 유지했습니다.
 

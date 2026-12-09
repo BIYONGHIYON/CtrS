@@ -58,7 +58,7 @@ C0 대비:
 
 신규 내부 비교에서 차이 guide는 validation MSE를 C3−C2 **−8.655%**, C5−C4 **−4.231%** 낮췄습니다. 반복은 C4−C2 **−4.813%**, C5−C3 **−0.204%**입니다. 개선은 새 계열 내부에 한정되며 C0 대비 가장 좋은 C5도 MSE가 **+26.356%** 높습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -75,7 +75,7 @@ C0 대비:
 
 ### 목적과 상태
 
-**2026-10-12 02:43:36 KST에 6개 × 50에포크 = 총 300에포크와 자동 평가가 완료됐습니다.** 서버 완료 기록·전체 체크포인트·숫자를 확인했습니다. 큐의 실패·건너뛴 실험은 없고 AMP step 누락도 전 실험 0회입니다.
+**2026-10-12 02:43:36 KST에 6개 × 50에포크 = 총 300에포크와 자동 평가가 완료됐습니다.** 큐의 실패·건너뛴 실험은 없고 AMP step 누락도 전 실험 0회입니다.
 
 기존 B1·N3에서 관측한 RR 이득과 FR 악화의 원인을 탐색하기 위해 입력 융합과 작은 크기부터 복원하는 경로를 바꿨습니다. C0/C1은 기존 구조의 K4 대조군, C2–C5는 다중 크기 문맥을 유지하면서 SSAI 융합·복원 backbone을 교체한 새 구조입니다. 실행 소스는 당시 SHA-256과 원본 snapshot으로 고정했습니다.
 
@@ -183,16 +183,10 @@ validation 밴드 평균 PSNR과 전체 MSE에서 유도한 global PSNR은 다�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 19 --checkpoint checkpoints/C0/best.pt
-```
-
-새 실행 옵션은 `python SSA-MRN/experiments/performance/19_dual_stream_reconstruction/run.py --help`에서 확인합니다. 기존 서버 runtime을 새 코드로 재개하지 않습니다.
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 </details>

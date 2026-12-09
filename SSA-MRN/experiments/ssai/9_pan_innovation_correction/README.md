@@ -87,7 +87,7 @@ A2는 validation MSE가 A1보다 낮았지만 A0를 넘지 못했습니다. RR P
 
 모든 단계에서 양수 방향 필요 조건을 통과했고 오차 방식의 pooled cosine이 높았습니다. 그러나 최종 RR/FR 향상으로 연결되지 않았습니다. 진단의 최적 스칼라는 모델에 적용하지 않았습니다. GT 크기는 bilinear로 맞춘 진단이며 실제 단계별 정답 특징이라는 보장은 없습니다.
 
-**학습량 증가와 성능 개선을 구분합니다.** 실제100에폭 가중치에서 bias·gamma·미사용 conv6t12를 제외한 convolution 가중치 상대 변화를 재계산했습니다.
+**학습량 증가와 성능 개선을 구분합니다.** 실제100에폭  학습 모델에서 bias·gamma·미사용 conv6t12를 제외한 convolution 가중치 상대 변화를 재계산했습니다.
 
 | 후보 | 전체 | 절반 |1/4 |
 |---|---:|---:|---:|
@@ -99,7 +99,7 @@ A2는 validation MSE가 A1보다 낮았지만 A0를 넘지 못했습니다. RR P
 
 새 블록은 실제로 학습됐지만, 가중치가 많이 바뀌거나 중간 오차 방향이 맞는 것만으로 유용한 복원을 보장하지 않았습니다. 고정 분광 혼합·고주파 제한·게이트·기존 decoder와의 상호작용 중 어느 요인이 원인인지는 이번 비교만으로 확정하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **A1·A2 모두 개선 없음**입니다. 사전 도전 목표PSNR +0.3dB에 도달하지 못했고 주요 RR 지표와 잠정 QNR이 악화했습니다. 기준 모델은 원본 A0를 유지하며 A2를 자동 승격하지 않습니다.
 
@@ -212,18 +212,12 @@ A1은2026-10-15 21:54:07, A2는21:59:01 KST에100에폭을 마쳤습니다. 에�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-실제 best/latest4개·학습 당시 소스/설정·원본 초기값·전체 compact 기록·RR/FR 지표와 예시를 보존합니다. 현재 config에는 완료 상태를 추가했으므로 실제 학습 설정은 [training_source.zip](provenance/training_source.zip)과 checkpoint 내부 plan을 기준으로 합니다. 원본 snapshot과 체크포인트 내부 설정·식별자는 바꾸지 않았으며 현행 로더가 해당 가중치를 읽도록 연결합니다. 초기값은 실제 서버 환경에서 생성해 학습 전 A0 텐서 해시와 일치시켰습니다.
+학습 당시 설정은 [training_source.zip](provenance/training_source.zip)에 있습니다. 초기값은 학습 전에 기록한 A0 텐서와 일치했습니다.
 
-최종 evaluator는 실험8의 RR/FR 장면 루프·지표·전처리·미리보기 코드와 AST가 같습니다. 변경은 후보 dispatch·A0 경로·새로운 functional PAN convolution의 MAC 계수입니다. [evaluator_equivalence.json](results/evaluator_equivalence.json)을 확인합니다. A0도 동일 CUDA FP32 환경에서 재평가했고 기존 RR/FR 평균과 정확히 일치했습니다. 원본 A0의 학습 당시 driver는 checkpoint plan에서 확인하지 못했으므로 모든 학습 궤적의 환경 일치까지 주장하지 않습니다.
+최종 evaluator는 실험8의 RR/FR 장면 루프·지표·전처리·미리보기 코드와 AST가 같습니다. 변경은 후보 dispatch·A0 경로·새로운 functional PAN convolution의 MAC 계수입니다. [evaluator_equivalence.json](results/evaluator_equivalence.json)을 확인합니다. A0도 동일 CUDA FP32 환경에서 재평가했고 기존 RR/FR 평균과 정확히 일치했습니다. 원본 A0의 학습 당시 드라이버 버전은 확인되지 않았습니다.
 
-공통 체크포인트 로더에9번 후보 판별을 추가했습니다. 기존6·7·8번 실제 가중치 로드와 유한 CPU추론, 다른 실험 체크포인트의9번 오인 방지를 확인했습니다. 기존 학습 소스는 그대로 보존하고6·7 manifest의 현행 공유 로더 해시만 갱신합니다.
-
-```bash
-python SSA-MRN/experiments/ssai/9_pan_innovation_correction/verify.py --root SSA-MRN
-```
-
-검증기는 manifest·원본 source ZIP·참조 A0 파일3개·실제 가중치4개·optimizer/RNG·strict load·유한 CPU추론·최종 가중치 변화량을 검증합니다. **파일 무결성·복구 검증이며 RR/FR 성능 재평가가 아닙니다.** 원격 fresh clone에서 이 검증을 다시 실행해 복구 가능 여부를 확인합니다.
+**파일 무결성·복구 검증이며 RR/FR 성능 재평가가 아닙니다.** 원격 fresh clone에서 이 검증을 다시 실행해 복구 가능 여부를 확인합니다.
 
 </details>

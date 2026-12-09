@@ -25,7 +25,7 @@
 | WV3 | B1000 (816) | 38.663 / 2.989 / 2.241 | 39.096 / 2.881 / 2.141 | +0.433 / −0.108 / −0.100 | 20 · 20 | **개선** |
 | WV2 전이 (참고) | WV3의 B1000 | 31.335 / 5.100 / 3.750 | 31.763 / 4.945 / 3.542 | +0.428 / −0.155 / −0.208 | — | (개선) |
 
-WV2 전이는 두 모델 모두 82번 밴드별 보정 + 사영입니다. QB의 B1000은 감쇠 구간에서 validation이 더 나아지지 않아 TRUNK의 731에폭 가중치가 그대로 선택됐습니다.
+WV2 전이는 두 모델 모두 82번 밴드별 보정 + 사영입니다. QB의 B1000은 감쇠 구간에서 validation이 더 나아지지 않아 TRUNK의 731에폭  학습 모델이 그대로 선택됐습니다.
 
 ### 학습 길이 곡선 (판정 아님)
 
@@ -66,7 +66,7 @@ C2MS-SP의 FR QNR(참고)은 QB 0.913, GF2 0.962, WV3 0.948입니다.
 - **같은 150에폭에서도 일정이 결과를 바꿨습니다.** 고정 학습률 120에폭 + 감쇠 30에폭(B150)이 1e-4 → 1e-6 cosine 150에폭(65번)보다 세 센서 모두 좋았습니다(사영 없이 QB +0.064, GF2 +0.193, WV3 +0.362 dB). 학습 비용은 같습니다.
 - 감쇠 없이 멈춘 TRUNK는 같은 길이의 감쇠 갈래보다 GF2·WV3에서 0.04-0.06 dB 낮았습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**입니다. 미리 정한 비교(validation으로 고른 길이 + 사영 대 같은 시드 C2MS-SP, v2.4 단일 시드 문턱 0.06 dB)에서 GF2와 WV3는 세 지표가 모두 좋아지고 PSNR 이득이 문턱을 넘어 개선이었지만, QB는 세 지표가 모두 나빠져 개선 없음이었습니다. seed 42 한 개라 기준 모델은 바꾸지 않습니다.
 
@@ -83,7 +83,7 @@ C2MS-SP의 FR QNR(참고)은 QB 0.913, GF2 0.962, WV3 0.948입니다.
 
 ### 목적과 상태
 
-C2MS-SP(65번 가중치 + K10 사영)는 150에폭 cosine 학습에서 best 에폭이 QB·GF2·WV3 모든 시드에서 144-148이었습니다. 학습 끝까지 validation이 오르고 있었습니다. 이전 기준 C2MS(MSE 손실)를 300에폭으로 늘린 59번에서는 GF2 +0.205 dB·WV3 +0.366 dB였지만 QB −0.284 dB, WV2 전이 −1.760 dB였습니다. L1 손실 360에폭(73번)도 QB에서 이득이 없었습니다. 현재 기준 모델의 손실로는 150에폭보다 길게 학습한 적이 없었습니다.
+C2MS-SP(65번  학습 모델 + K10 사영)는 150에폭 cosine 학습에서 best 에폭이 QB·GF2·WV3 모든 시드에서 144-148이었습니다. 학습 끝까지 validation이 오르고 있었습니다. 이전 기준 C2MS(MSE 손실)를 300에폭으로 늘린 59번에서는 GF2 +0.205 dB·WV3 +0.366 dB였지만 QB −0.284 dB, WV2 전이 −1.760 dB였습니다. L1 손실 360에폭(73번)도 QB에서 이득이 없었습니다. 현재 기준 모델의 손실로는 150에폭보다 길게 학습한 적이 없었습니다.
 
 이 실험은 같은 모델·손실을 1000에폭까지 학습해 다음 두 가지를 확인했습니다.
 
@@ -113,7 +113,7 @@ C2MS-SP(65번 가중치 + K10 사영)는 150에폭 cosine 학습에서 best 에�
 | 학습률 | Adam, 1e-4 → 1e-6 cosine 150에폭 | TRUNK 1e-4 고정, 갈래 끝 20% 감쇠 |
 | 학습 길이 | 150에폭 | 150·300·600·1000에폭 |
 | 배치·정밀도 | 32, FP16 AMP | 같음 |
-| 가중치 선택 | validation MSE 최소(0에폭 포함) | 같음(갈래 자신의 경로 0-N에폭) |
+| 평가 에폭 선택 | validation MSE 최소(0에폭 포함) | 같음(갈래 자신의 경로 0-N에폭) |
 | 추론 | K10 사영 (WV2는 82번 밴드 보정 + 사영) | 같음 |
 | 데이터 | PanCollection QB·GF2·WV3 학습·validation, test RR·FR 각 20장 | 같음 |
 | 시드 | 42 (대조군 가중치: 65번 `C2MS_L1S_<센서>_s42`) | 42 |
@@ -166,13 +166,11 @@ C2MS-SP(65번 가중치 + K10 사영)는 150에폭 cosine 학습에서 best 에�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - 설정: [config.json](config.json)
 - 코드: [model.py](model.py) · [train.py](train.py)(65번 학습 코드 + 일정·저장 지점 치환) · [run.py](run.py)(캐시 생성·두 줄 실행) · [evaluate.py](evaluate.py)(평가·요약) · [prepare.py](prepare.py)
-- 가중치: `checkpoints/<센서>_<갈래>_s42/best.pt`(선택 가중치)와 `best_ema.pt`(EMA 기록)는 Git에, 재개용 `latest.pt`와 TRUNK의 `initial.pt`는 GitHub Release `weights-experiments-performance-84`에 있고 [manifest.json](manifest.json)의 `release_assets`에 크기·SHA-256이 있습니다.
 - 결과: [summary.json](results/summary.json)(학습 길이 곡선과 판정), 실행별 `history.json`·`training_complete.json`·`evaluation_complete.json`·`evaluation/<대상>_v2_4.json`(장면별 RR·FR), `branch_init.json`(갈래가 이어받은 TRUNK 상태), [results/controls](results/controls/)(C2MS-SP 대조군 장면별 수치)
 - 실행 기록: [provenance/run_records](provenance/run_records/)(봉인된 실행 설정, 데이터 해시, 환경, 사전 점검), [provenance/source_manifest.json](provenance/source_manifest.json)(서버에 올린 소스 해시), [provenance/server_cleanup.json](provenance/server_cleanup.json)
-- 보관 해시 확인: `python SSA-MRN/common/verify.py --experiment 84 --releases`
 
 </details>

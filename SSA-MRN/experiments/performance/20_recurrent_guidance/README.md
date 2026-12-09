@@ -74,7 +74,7 @@ D2의 2단계는 D1보다 validation MSE가 **0.084%** 높았습니다. D4와 D6
 
 [직전 seed42 C1](../19_dual_stream_reconstruction/README.md)은 같은 조건의 C0 대비 PSNR +0.244200 dB·잠정 QNR +0.024991이었습니다. 이번 seed43 D1은 −0.012212 dB·−0.000445로 그 이득을 재현하지 못했습니다. 각 실행의 대조군 대비 차이를 비교하며 서로 다른 기준선의 절대 점수로 구조 효과를 단정하지 않습니다. Linux 구조 실험과 Windows 손실 결과를 결합한 성능도 아직 확정하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선입니다.** D3는 RR, D6는 잠정 FR, D4·D5는 관측 오차에서 서로 다른 강점을 보였습니다. 모든 기준을 만족하는 최종 모델은 아직 선정하지 않았습니다.
 
@@ -87,9 +87,9 @@ D2의 2단계는 D1보다 validation MSE가 **0.084%** 높았습니다. D4와 D6
 
 ### 목적과 상태
 
-**2026-10-12 08:32:09 KST에 7개 × 50에포크 = 350에포크와 자동 평가가 완료됐습니다.** 전체 history·완료 기록·체크포인트를 확인했습니다. 실패·건너뛴 작업이 없고 AMP step 누락도 전 실험 0회였습니다.
+**2026-10-12 08:32:09 KST에 7개 × 50에포크 = 350에포크와 자동 평가가 완료됐습니다.** 실패·건너뛴 작업이 없고 AMP step 누락도 전 실험 0회였습니다.
 
-직전 공유 복원 C1의 이득이 다른 seed에서도 유지되는지 확인하고, 밴드별 SSAI를 유지한 채 반복 단계에 전달하는 정보를 바꿨습니다. validation으로 D3를 선택한 뒤 D0·D1·D3의 전체 RR·FR test를 평가했습니다. 이후 D4·D5·D6도 같은 가중치 선택 기준과 RR 20장·FR 20장으로 추가 평가했습니다. D2는 test 미평가입니다.
+직전 공유 복원 C1의 이득이 다른 seed에서도 유지되는지 확인하고, 밴드별 SSAI를 유지한 채 반복 단계에 전달하는 정보를 바꿨습니다. validation으로 D3를 선택한 뒤 D0·D1·D3의 전체 RR·FR test를 평가했습니다. 이후 D4·D5·D6도 같은 평가 에폭 선택 기준과 RR 20장·FR 20장으로 추가 평가했습니다. D2는 test 미평가입니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -204,17 +204,10 @@ validation 밴드 평균 PSNR과 전체 MSE에서 유도한 global PSNR은 다�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [모델](model.py) · [학습·평가 실행기](run.py) · [데이터·배치 준비](prepare.py)
-- 가중치 · [학습·validation·test 기록](results) · [원본 실행 소스](provenance/source_snapshot)
-- [파일 해시](manifest.json) · [공통 가중치 평가 방법](../../../README.md#evaluate)
 
-D0-D6의 best/latest 14개에는 model·Adam·scaler·RNG·epoch cursor·history가 포함돼 있습니다. 가중치 내부 설정과 원본 소스는 변경하지 않았습니다. D2는 학습·validation만 완료됐으며 RR·FR test는 평가하지 않았습니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 20 --checkpoint checkpoints/D4/best.pt
-python SSA-MRN/common/checkpoint.py --experiment 20 --checkpoint checkpoints/D4/best.pt --h5 /path/to/test_qb_multiExm1.h5 --protocol RR --output SSA-MRN/runtime/D4_rr.json
-```
+D2는 학습·validation만 완료됐으며 RR·FR test는 평가하지 않았습니다.
 
 </details>

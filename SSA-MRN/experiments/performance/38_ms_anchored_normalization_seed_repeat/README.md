@@ -76,7 +76,7 @@ RR은 정답이 있는 축소 해상도 평가이며 PSNR·SCC·Q2n은 높을수
 
 시드42 단독 결과의 기록은33번에 유지합니다. 이번 반복 검증은 같은 QB test를 사용한 탐색 결과이며 독립 holdout 검증이나 다른 센서의 개선을 의미하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선·최종 채택 보류**로 판정합니다. RR 이득은 세 시드에서 반복됐으나 FR 개선은 일관되지 않습니다. 다음에는 지표의 수치 대응을 확인하고, 동일 조건의 추가 센서·독립 holdout에서 검증합니다. 이번 test 결과에 맞춰 사후 선택한 설정을 독립 검증 성능으로 보고하지 않습니다.
 
@@ -103,7 +103,7 @@ N0는 초기 LRPAN을 포함한 원본 SSA-MRN K4입니다. N1은 LR MS의 C·H�
 | 입력 범위 | DN/2047·clipping 없음 |
 | 장치 | Kaggle Tesla T4 두 장; GPU0 N0·GPU1 N1 독립 프로세스 |
 | 정밀도 | 학습 FP16 AMP; 통계·역변환·손실·validation·test FP32; TF32 off |
-| 가중치 선택 | epoch0 포함 최소 validation MSE; 정확한 동률이면 이른 에폭 |
+| 평가 에폭 선택 | epoch0 포함 최소 validation MSE; 정확한 동률이면 이른 에폭 |
 
 </details>
 
@@ -167,19 +167,14 @@ N0는 초기 LRPAN을 포함한 원본 SSA-MRN K4입니다. N1은 LR MS의 C·H�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [집계 설정](config.json) · [검증·집계 코드](prepare.py) · [통합 숫자](results/summary.json) · [보존 검증](results/retention_verification.json) · [manifest](manifest.json)
 
-실제 학습된 초기·best·latest 가중치12개를 checkpoints에 보관했습니다. 시드42 가중치는 선행33번을 참조합니다. 각 시드의 원본 설정·데이터 해시·고정 장면 선택·소스 snapshot·실행 코드는 [seed43](provenance/seed43/)과 [seed44](provenance/seed44/)에, 전체 장면별 지표와 compact epoch 기록은 [seed43 결과](results/seed43/)와 [seed44 결과](results/seed44/)에 보관했습니다.
+시드 42의 결과는 선행 33번을 참조합니다. 각 시드의 원본 설정·데이터 해시·고정 장면 선택·소스 snapshot·실행 코드는 [seed43](provenance/seed43/)과 [seed44](provenance/seed44/)에, 전체 장면별 지표와 compact epoch 기록은 [seed43 결과](results/seed43/)와 [seed44 결과](results/seed44/)에 보관했습니다.
 
 원본 실행 코드의 학습 당시 설정을 유지했습니다. prepare.py는 Python 표준 라이브러리만 사용해 원본 해시·validation best·장면 평균을 검증하고 보고서를 다시 만듭니다. --register를 지정하면 공용 실험 목록5개도 갱신합니다. 학습이나 Git 커밋·푸시는 수행하지 않습니다.
 
-```bash
-python SSA-MRN/experiments/performance/38_ms_anchored_normalization_seed_repeat/prepare.py
-python SSA-MRN/common/verify.py --research-track performance --experiment 38
-```
-
-이번 보관 검증은 원본 manifest와 복사된 파일의 바이트 일치, 기록된 validation best, RR·FR 전체 장면 평균을 확인했습니다. 원본 H5로 추론·지표를 다시 계산하거나 반복 가중치를 strict load한 검증은 수행하지 않았습니다. 학습 당시 preflight 기록은 별도로 보존했습니다.
+이번 보관 검증은 원본 manifest와 복사된 파일의 바이트 일치, 기록된 validation best, RR·FR 전체 장면 평균을 확인했습니다. 학습 당시 preflight 기록은 별도로 보존했습니다.
 
 </details>

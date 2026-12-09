@@ -44,7 +44,7 @@ PAN·LMS·MS에 같은 스칼라를 적용합니다. GT와 다른 배치 샘플�
 
 아직 없습니다. 실행 후 각 군의 results/<군>/history.json과 results/<군>/results/metrics.json에 실제 값을 기록합니다. RR PSNR·SAM·ERGAS·SCC·Q2n, FR QNR·D_lambda·D_s를 전체20장 평균과 장면별로 보존합니다. QNR·Q2n·SCC는 공식 MATLAB 수치 대응 미검증입니다. FR에는 고해상도 GT가 없습니다.
 
-best는 validation으로만 선택합니다. latest는 재개용이며 test에서 best와 비교해 유리한 가중치를 다시 고르지 않습니다.
+평가 에폭은 validation 성능으로 선택합니다.
 
 ## 4. 기준선 대비 차이와 해석
 
@@ -66,11 +66,9 @@ RR의 0기준 장면1·8·11·13·19를 이 순서의 전체 장면으로 학습
 
 ## 7. 재현 자료
 
-run.py 전체를 Kaggle 단일 셀로 붙여 넣습니다. 인터넷과 기존 가중치 다운로드가 필요하지 않습니다. source/에는 같은 내장 소스의 검토용 사본이 있습니다. 실행하면 provenance/source·run_cell.py·config·data_manifest에 실제 사용 소스·설정·데이터 해시를 남깁니다.
+run.py 전체를 Kaggle 단일 셀로 붙여 넣습니다. source/에는 같은 내장 소스의 검토용 사본이 있습니다. 실행하면 provenance/source·run_cell.py·config·data_manifest에 실제 사용 소스·설정·데이터 해시를 남깁니다.
 
-각 군 checkpoints/<군>_QB_s<seed>/initial.pt·best.pt·latest.pt를 보존합니다. latest에는 model·optimizer·scaler·Python/NumPy/Torch CPU/CUDA RNG·배치 generator·현재 순서·다음 batch·누적 loss·history·best_model을 저장합니다. 유효 batch 경계에서 약60초마다, 그리고 epoch validation 후 원자적으로 저장합니다. best는 실제 validation 최적 모델을 유지합니다.
-
-manifest·ZIP CRC·내부 SHA256을 확인합니다. 로컬 ZIP 생성은 원격 보관 검증이 아닙니다. 실행·재개·Output 보관은 실행안내.md를 따릅니다. 실제 로컬 검사 범위는 validation/local_verification.json에 기록합니다. 현재 환경에는 PyTorch·GPU·원본 H5가 없어 실제 forward/backward·GPU 메모리·AMP 재개는 미검증입니다. Kaggle에서 각 군을 사전 검사한 뒤 학습합니다.
+manifest·ZIP CRC·내부 SHA256을 확인합니다. 로컬 ZIP 생성은 원격 보관 검증이 아닙니다. 실제 로컬 검사 범위는 validation/local_verification.json에 기록합니다. 현재 환경에는 PyTorch·GPU·원본 H5가 없어 실제 forward/backward·GPU 메모리·AMP 재개는 미검증입니다. Kaggle에서 각 군을 사전 검사한 뒤 학습합니다.
 
 ## 8. 개선 여부와 다음 단계
 

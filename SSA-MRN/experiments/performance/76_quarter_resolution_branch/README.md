@@ -48,7 +48,7 @@ QB RR·FR test 20장 평균입니다. 각 갈래를 대조군 세 모델과 같�
 
 갈래 A는 W4(0.43M)를 더해도 75번 64 × 8과 RR이 같았습니다. 같은 파라미터를 폭에 쓴 75번 128 × 4(78%)보다는 남은 비율이 높지만, 그 차이는 W4가 아니라 64 × 8 자체에서 나온 것입니다.
 
-### validation (선택 가중치)
+### validation (선택 모델)
 
 | 모델 | 선택 에폭 | 원래 축척 PSNR / SAM | 거친 축척 PSNR | 150에폭 학습 MSE |
 |---|---:|---:|---:|---:|
@@ -100,7 +100,7 @@ validation에서도 W4의 효과는 B +0.007 dB, A +0.028 dB로 작았습니다.
 - **남은 4-8 px 오차는 주변을 넓게 보는 것만으로는 줄지 않습니다.** 75번에서 이 오차를 줄인 것은 가지를 64 × 8에서 128 × 8로 키운 것(1/2 해상도에서 쓰는 용량)이었습니다. 이 대역을 줄이려면 1/2 해상도나 원래 해상도에서 쓰는 용량이나 손실·학습 방식을 바꿔야 할 것으로 보입니다.
 - FR(참고)에서는 B의 QNR이 C2MS보다 약간 낮고(0.811), A는 75번보다 높았습니다(0.910). 판정에는 쓰지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 QB seed 42에서 C2MS + W4는 53번 C2MS 대비 RR 세 지표가 모두 좋아졌지만 이득이 잡음 문턱 미만이라 **부분 개선(잡음 수준)**이고, 64 × 8 + W4는 **개선 없음**입니다. 실험 표에는 판정 기준에 따라 후보별 판정 중 가장 높은 부분 개선(C2MS + W4)을 적고, 갈래별 판정을 함께 적습니다. 기준 모델은 C2MS로 유지합니다.
 
@@ -153,7 +153,7 @@ flowchart LR
 
 - W4 가지는 64채널 특징을 PixelUnshuffle(4)로 1/4 해상도 1024채널로 바꾸고, 1×1로 64채널로 줄인 뒤 잔차 블록 4개(3×3 합성곱 → ReLU → 3×3 합성곱 + 건너뛰기 연결)를 거쳐 1×1로 1024채널로 되돌리고 PixelShuffle(4)로 원래 해상도로 보냅니다. 파라미터는 427,584개입니다. 세 경로의 출력은 더해 conv64t48로 보냅니다.
 - 원본 부분과 W2 가지는 같은 시드의 원래 모델과 같은 순서로 만들어 초기 가중치가 같습니다(갈래 A는 75번 C2MS_W64D8, 갈래 B는 43번 C2 = 53번 C2MS의 초기값). W4는 그다음에 만듭니다. 두 가지의 마지막 1×1을 0으로 초기화해 초기 출력이 원본 SSA-MRN(43번 C0)과 정확히 같습니다. 사전 검사에서 이 세 가지를 모두 확인합니다.
-- 학습은 C2MS와 같습니다(원래 쌍 MSE + 1.0 × 2배 거친 쌍 MSE, Adam 1e-4 → 1e-6 cosine 150에폭, batch 32, FP16 AMP, validation MSE 최소 가중치 선택).
+- 학습은 C2MS와 같습니다(원래 쌍 MSE + 1.0 × 2배 거친 쌍 MSE, Adam 1e-4 → 1e-6 cosine 150에폭, batch 32, FP16 AMP, validation MSE 최소 평가 에폭 선택).
 
 | 비교 | 의미 |
 |---|---|
@@ -186,7 +186,7 @@ flowchart LR
 
 ### 학습·평가 그래프
 
-학습 MSE(원래 축척), validation PSNR·SAM, 학습률입니다. 점선은 53번 C2MS의 선택 가중치 validation PSNR입니다. 가중치는 validation MSE 최소인 145에폭(B)과 149에폭(A)이 선택됐습니다.
+학습 MSE(원래 축척), validation PSNR·SAM, 학습률입니다. 점선은 53번 C2MS의 선택 모델 validation PSNR입니다. 가중치는 validation MSE 최소인 145에폭(B)과 149에폭(A)이 선택됐습니다.
 
 ![C2MS + W4 학습 곡선](results/C2MS_W4_QB_s42/evaluation/learning.png)
 
@@ -292,7 +292,7 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 학습 전에 고정한 가설·구조·비교·데이터 해시. 서버에 봉인된 설정과 소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다. config.json은 평가 후 첫머리의 상태·개선 여부 필드만 바꿨습니다.
 - [model.py](model.py): W4 가지(`WithQuarter`)와 두 갈래의 구성. 75번 `SizedParallel`과 43번 `Parallel`을 그대로 씁니다.
@@ -304,7 +304,6 @@ flowchart LR
 - [run.py](run.py): 75번 컨트롤러입니다. 캐시를 H5에서 다시 만들어 63번 기록 해시와 대조(정규화·거친 쌍 모두 일치)하고, 설정을 봉인한 뒤 두 갈래를 동시에 학습했습니다.
 - [evaluate.py](evaluate.py): 53번(공식), 57번, 원본(43번 C0)과 RR로 비교하고 결과 이미지·그래프를 만듭니다(75번과 같음).
 - [prepare.py](prepare.py): 54번 센서 연산을 그대로 씁니다.
-- 가중치: `checkpoints/C2MS_W4_QB_s42/best.pt`(145에폭), `checkpoints/C2MS_W64D8_W4_QB_s42/best.pt`(149에폭). 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-76`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다.
 - 결과: `results/<갈래>_QB_s42/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`, `evaluation/QB_v2_4.json`(장면별 RR·FR), 그래프와 결과 이미지. 주파수·구조 분해는 [frequency_structure.json](results/frequency_structure.json), 가장자리·안쪽 분해는 [border_interior.json](results/border_interior.json)입니다.
 - 분석 스크립트: [provenance/analysis](provenance/analysis/)(`analyze76.py`, `border76.py`). 실험 설계의 근거가 된 75번 분해는 [provenance/basis_75_analysis](provenance/basis_75_analysis/)에 있습니다.
 - 실행 기록: `provenance/run_records/`(준비·벤치마크·preflight·컨트롤러 기록, 캐시 manifest, 환경), 서버 소스 manifest·검증 결과, 전송·실행 스크립트, 이전 75번 실행 폴더 정리 기록(`server_cleanup.json`).

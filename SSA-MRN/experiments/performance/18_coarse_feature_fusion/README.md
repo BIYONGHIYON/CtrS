@@ -65,7 +65,7 @@ validation PSNR은global MSE 기반이고 RR PSNR은밴드별 산술평균으로
 | RR MSE peak1 | 0.000432411069 | 0.000278513827 | −0.000153897242 |
 | FR QNR·잠정 | 0.864486805 | 0.885286225 | +0.020799420 |
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -82,7 +82,7 @@ validation PSNR은global MSE 기반이고 RR PSNR은밴드별 산술평균으로
 
 직전 [9개 구조 선별](../17_structural_ablation/README.md)에서 I1은 RR PSNR +0.129676dB·SAM −0.070382°지만 잠정 FR QNR −0.011093을 기록했습니다. M1은 validation MSE −0.767%, S3는 +1.107%였습니다. 작은 SSAI 제거가 특징 전달까지 없애는 혼동을 풀고, 초기 LRPAN의 제거 대신 학습 가능한 기여량 조절을 검증합니다.
 
-**2026-10-11 22:29:45 KST 전체 완료.** N0–N5 각각50에폭·합계300모델에폭, 실패0개입니다. N5는 사전 validation 조건 충족으로 실행됐습니다. N3를 validation으로 선택한 뒤 N0/N3 각RR20·FR20(합계80장면 평가)을 완료했습니다. [원본 순위](results/ranking.json) · [운영·실측](../../../README.md#evaluate).
+**2026-10-11 22:29:45 KST 전체 완료.** N0–N5 각각50에폭·합계300모델에폭, 실패0개입니다. N5는 사전 validation 조건 충족으로 실행됐습니다. N3를 validation으로 선택한 뒤 N0/N3 각RR20·FR20(합계80장면 평가)을 완료했습니다. [원본 순위](results/ranking.json) · [자료 안내](../../../README.md#결과-확인).
 
 ### 변경한 구조와 비교 조건
 
@@ -143,16 +143,10 @@ N5 조건은 **N3 best validation MSE < N2, N4 < N0**이며 test를 보기 전�
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [모델](model.py) · 가중치 · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [모델](model.py) · [수치·그래프·예시](results) · [원본 실행 근거](provenance)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 18 --checkpoint checkpoints/runs/N0/best.pt
-```
-
-새 실행 옵션은 `python SSA-MRN/experiments/performance/18_coarse_feature_fusion/run.py --help`에서 확인합니다. 기존 서버 runtime을 새 코드로 재개하지 않습니다.
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 </details>

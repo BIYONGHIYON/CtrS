@@ -23,7 +23,7 @@
 | D_mixed | 3 | 38.4433 | 4.4282 | 4.8956 | 0.963876 | 0.00016968 |
 | D_mixed | 4 | 37.7748 | 4.8528 | 3.9795 | 0.956530 | 0.00019910 |
 
-C의 best는198에포크, D는197에포크입니다. 세 배율 validation MSE 동일 가중 평균으로 선택했습니다. test로 checkpoint를 선택하지 않았습니다. prediction clip과 경계 제외는 없으며 ERGAS에 실제 배율을 전달했습니다.
+평가에 사용한 에폭은 C 198, D 197입니다. 세 배율 validation MSE 동일 가중 평균으로 선택했습니다. prediction clip과 경계 제외는 없으며 ERGAS에 실제 배율을 전달했습니다.
 
 <a id="verdict"></a>
 
@@ -42,9 +42,9 @@ C의 best는198에포크, D는197에포크입니다. 세 배율 validation MSE �
 
 학습 시간은 costs.json의 누적 CUDA batch 시간입니다. 이전100에포크 비용을 빼면 추가 구간 비용을 구할 수 있지만 validation·저장·대기 시간을 포함한 전체 실행 wall time은 별도 기록이 없어 미측정으로 둡니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
-**판단 보류**입니다. 추가 학습의 RR 개선은 관측됐지만 FR·장면 분할 검증·반복 seed·완전한 노출량 통제가 남았습니다. 먼저 누락된 최신 재개 파일을 보관하고 원본 장면 출처를 확인합니다. 이후300에포크 노출량 통제와 반복 seed를 검토합니다.
+**판단 보류**입니다. 추가 학습의 RR 개선은 관측됐지만 FR·장면 분할 검증·반복 seed·완전한 노출량 통제가 남았습니다.
 
 <a id="method"></a>
 
@@ -57,11 +57,11 @@ C의 best는198에포크, D는197에포크입니다. 세 배율 validation MSE �
 
 ### 변경한 구조와 비교 조건
 
-QB·seed42·K=4·SSAI·MSE·Adam·고정 LR 1e-4·batch/micro32·FP32와 기존 합성 Gaussian 열화·보간·crop을 유지했습니다. C는 조건이 없고 D는 기존 log2 배율 FiLM을 사용합니다. 100에포크 latest의 optimizer와 RNG를 복원했으며 모델별 부모 체크포인트 해시를 원본 ZIP과 대조했습니다. validation 기록은 평균으로 압축하고 RR 샘플별 지표는 유지했습니다.
+QB·seed42·K=4·SSAI·MSE·Adam·고정 LR 1e-4·batch/micro32·FP32와 기존 합성 Gaussian 열화·보간·crop을 유지했습니다. C는 조건이 없고 D는 기존 log2 배율 FiLM을 사용합니다. validation 기록은 평균으로 압축하고 RR 샘플별 지표는 유지했습니다.
 
 ```mermaid
 flowchart LR
- A[100에포크 latest] --> B[optimizer·RNG 복원]
+ A[첫 100에포크 학습] --> B[이어 학습]
  B --> C[같은 구조·배율 순서로 추가100에포크]
  C --> D[validation 평균MSE best 선택]
  D --> E[전체RR 평가·소형결과 보관]
@@ -109,11 +109,11 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [실제 설정](config.json) · [학습 당시 worker](run.py) · [원본 소스](provenance/code/variable_scale) · [수치 비교](results/comparison.json) · [검증 기록](results/verification.json) · [파일 manifest](manifest.json)
 
-run.py는 원본 worker snapshot이며 continuation_spec.json을 인자로 받습니다. 원본100에포크 latest와 같은 데이터가 필요합니다. CPU 합성 입력의 strict load·2/3/4배 forward는 확인했지만 실제 H5의 성능 재평가는 수행하지 않았습니다. ZIP의CRC·외부해시·내부manifest를 검사했습니다.
+run.py는 원본 worker snapshot이며 continuation_spec.json을 인자로 받습니다. 원본100에포크 latest와 같은 데이터가 필요합니다. ZIP의CRC·외부해시·내부manifest를 검사했습니다.
 
 결과 ZIP은 약12.4MiB입니다. 원본 best2개를 보존했습니다. C의200에포크 latest는 별도 다운로드 파일의 signature로 확인해 보존했습니다. D의200에포크 latest는 다운로드에서 확보하지 못했습니다. latest가 없는 모델의200에포크 학습 재개와 전체 원격 복구 검증은 완료로 표시하지 않습니다. 원본100에포크 latest를200에포크 latest로 대체하지 않습니다.
 

@@ -117,7 +117,7 @@ QB·seed42·100에폭·micro/effective32·FP32·AMP/TF32 off·결정론·Adam lr
 |---|---:|---:|---:|
 | A0 validation 출력/p | 0.000244140661 | 0.000976448789 | 0.0039073608 |
 | A0 validation pan_ms/res | 0.194474033 | 0.338866365 | 0.186879127 |
-| A0 100에폭 가중치 상대 변화 | 0.00655520783 | 0.011091698 | 0.028567893 |
+| A0 100에폭  학습 모델 상대 변화 | 0.00655520783 | 0.011091698 | 0.028567893 |
 | A0 초기 기울기 L2 | 2.10371704e-06 | 6.80506902e-06 | 4.26057537e-06 |
 | N1 초기 기울기 L2 | 0.014129945 | 0.00474381064 | 0.00304217334 |
 | N2 초기 기울기 L2(gamma 포함) | 0.00130220548 | 0.000888008435 | 0.000116349105 |
@@ -212,9 +212,9 @@ RR256·FR512의 장면0을 학습 전 진단으로 고정했습니다. 측정한
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-학습당시 원본소스·config·plan은 [training_source.zip](provenance/training_source.zip)에 그대로 보존합니다. 현재config는결과상태를 추가했으므로 원본설정은ZIP과checkpoint내부plan을 기준으로 합니다. 초기값도 실제 학습 환경의 PyTorch로 재구성한 뒤 학습 전 기록한 텐서 해시와 일치시켜 initial_state.pt에 보존했습니다. 다른 PyTorch 버전에서 난수 초기화를 재생성한 값으로 대체하지 않습니다. best/latest4개는 optimizer·torch/CUDA/loader/python/numpy RNG를 포함합니다. 모델소스·초기값·원본data/cache·A0참조가중치의 해시를 검증했습니다.
+학습 당시 소스와 설정은 [training_source.zip](provenance/training_source.zip)에 있습니다.
 
 현재드라이버610.88은 이전채팅의591.86과 다릅니다. PyTorch·CUDA runtime·cuDNN은 기존plan과 일치합니다. 현환경의A0 validation1,905개 MSE는0.0001715509279241805로기록과 정확히 같았습니다. 최종평가는 서버작업완료후 **A0·N1·N2를 모두 같은CUDA FP32환경에서 처음부터 재평가**했고 기존A0 RR/FR 평균과도 정확히 일치했습니다. 이전평가 시도 결과는 삭제했고 최종결과에 섞지 않았습니다. 드라이버변경전후100에폭 학습궤적이 같다는 의미는 아닙니다.
 
@@ -222,10 +222,6 @@ RR256·FR512의 장면0을 학습 전 진단으로 고정했습니다. 측정한
 
 캐시검증은6·7의두전체에폭배치/loader RNG·3Adam업데이트 일치를 재사용했고실제수치함수 AST도일치합니다. 100에폭캐시방식별A0재학습은하지않았습니다. 추가진단은 RNG를보존합니다. 원본좌표복원64·직사각32×48정확일치,정규화w평균1 오차1e-6이내,공통초기값해시,12gamma기울기,64·256·512순전파를실제검증했습니다.
 
-```bash
-python SSA-MRN/experiments/ssai/8_spatial_mean_normalization/verify.py --root SSA-MRN
-```
-
-검증기는 manifest·원본source ZIP·참조8파일·실제best/latest4개를검증하고strict load·유한CPU추론·optimizer/RNG보존·최신가중치에서의변화량 재계산을확인합니다. 이검증은RR/FR성능재평가가아닙니다. 원격fresh clone에서다시검증한뒤PR로전달합니다.
+이검증은RR/FR성능재평가가아닙니다. 원격fresh clone에서다시검증한뒤PR로전달합니다.
 
 </details>

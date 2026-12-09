@@ -33,7 +33,7 @@ C2MS 구조와 축척 혼합 손실을 유지하고, 처음부터 300에폭 cosi
 
 ## 4. 기준선 대비 차이와 해석
 
-이 비교는 300에폭에 맞춘 전체 학습 일정의 효과를 확인합니다. 150에폭 가중치에 150에폭을 덧붙인 실험이 아니며, 학습률은 첫 에폭 이후부터 기존 150에폭 일정과 달라집니다. 단일 시드와 재사용 공개 test의 한계가 있습니다.
+이 비교는 300에폭에 맞춘 전체 학습 일정의 효과를 확인합니다. 150에폭  학습 모델에 150에폭을 덧붙인 실험이 아니며, 학습률은 첫 에폭 이후부터 기존 150에폭 일정과 달라집니다. 단일 시드와 재사용 공개 test의 한계가 있습니다.
 
 ## 5. 학습·평가 그래프
 
@@ -55,8 +55,6 @@ python SSA-MRN/experiments/performance/59_extended_cosine_training/run.py --mode
 python SSA-MRN/experiments/performance/59_extended_cosine_training/run.py --mode run
 # 같은 sealed runtime에서 중단된 작업을 재개할 때만 --resume을 추가합니다.
 ```
-
-완료 후 best·지표·compact 기록·그래프·이미지·manifest를 Git에, latest·initial을 GitHub Release에 보관하고 해시를 검증합니다.
 
 ## 8. 개선 여부와 다음 단계
 

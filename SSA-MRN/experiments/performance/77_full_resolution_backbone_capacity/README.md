@@ -55,7 +55,7 @@ E2는 세 지표가 모두 좋아졌지만 PSNR 이득 +0.022 dB가 단일 시�
 
 E3는 같은 W2(64 × 8)에 원래 해상도 블록 4개(0.30M)를 더해 75번보다 +0.116 dB 높았고, C2MS의 47% 파라미터로 이득의 98.7%를 얻었습니다.
 
-### validation (선택 가중치)
+### validation (선택 모델)
 
 | 모델 | 선택 에폭 | 원래 축척 PSNR / SAM | 거친 축척 PSNR | 150에폭 학습 MSE | validation 차이 → test 차이 (C2MS 대비) |
 |---|---:|---:|---:|---:|---:|
@@ -107,7 +107,7 @@ SAM 변화는 E1 −0.031°(4-8 px 0.016°, 4 px 미만 0.015°), E2 −0.018°(
 
 ### 참고 진단: 추론 시 W2 출력 배율 (α)
 
-학습한 가중치를 그대로 두고, 추론에서 backbone 출력을 `원본(x) + α · W2가지(x)`로 바꿔 53번 C2MS와 43번 C2(각 seed 42-44)의 validation과 RR test를 다시 쟀습니다. [50번](../50_w2_branch_inference_scaling/README.md)은 α = 0-1만 확인해 α가 클수록 RR이 좋아졌는데, 1보다 크게 하면 어떻게 되는지 확인한 것입니다. 새로 학습하지 않았고 판정에 쓰지 않습니다. α = 1에서 여섯 가중치 모두 저장된 validation과 서버 RR 평가를 소수점 7자리까지 재현했습니다. 수치는 [w2_output_scaling.json](results/w2_output_scaling.json)에 있습니다.
+학습한 가중치를 그대로 두고, 추론에서 backbone 출력을 `원본(x) + α · W2가지(x)`로 바꿔 53번 C2MS와 43번 C2(각 seed 42-44)의 validation과 RR test를 다시 쟀습니다. [50번](../50_w2_branch_inference_scaling/README.md)은 α = 0-1만 확인해 α가 클수록 RR이 좋아졌는데, 1보다 크게 하면 어떻게 되는지 확인한 것입니다. 새로 학습하지 않았고 판정에 쓰지 않습니다. 수치는 [w2_output_scaling.json](results/w2_output_scaling.json)에 있습니다.
 
 | α | C2MS validation PSNR | C2MS RR PSNR / SAM / ERGAS | α = 1 대비 RR PSNR | 43번 C2 RR PSNR |
 |---:|---:|---:|---:|---:|
@@ -150,7 +150,7 @@ C2MS·43번 C2 모두 3시드 평균입니다. C2MS는 validation 기준으로 s
 - **추론 시 W2 출력 세기는 이미 최적입니다.** 50번에서 α가 클수록 RR이 좋아진 것은 α < 1로 줄였던 출력이 학습한 값으로 돌아오는 과정이었습니다. 최적은 α = 0.98-1.0이고, 1을 넘기면 RR PSNR이 1.1에서 −0.11 dB, 2.0에서 −5.3 dB로 빠르게 떨어졌습니다. 원본 backbone과 뒤쪽 층이 학습한 W2 세기에 맞춰 함께 학습됐기 때문에, 배율 하나만 바꿔서는 얻을 것이 없습니다. 남은 개선은 학습으로 찾아야 합니다.
 - FR(참고)에서는 E1의 QNR이 C2MS보다 높고(0.852), E2는 약간 낮았습니다(0.802). 판정에는 쓰지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 QB seed 42에서 E2(원래 해상도 64 × 8)는 53번 C2MS 대비 RR 세 지표가 모두 좋아졌지만 이득이 잡음 문턱 미만이라 **부분 개선(잡음 수준)**, E1(128 × 8)은 SAM만 좋아져 **부분 개선**, E3(둘 다 64 × 8)는 **개선 없음**입니다. 실험 표에는 판정 기준에 따라 후보별 판정 중 가장 높은 부분 개선을 적고, 갈래별 판정을 함께 적습니다. 기준 모델은 C2MS로 유지합니다.
 
@@ -201,7 +201,7 @@ flowchart LR
 - **E2·E3:** 원래 블록 4개 뒤에 같은 64채널 블록 4개를 붙였습니다. 새 블록의 마지막 합성곱을 0으로 시작해, 학습 시작 시 출력이 원본 SSA-MRN(43번 C0)과 정확히 같습니다.
 - **E1:** 128채널이라 원래 블록을 대신합니다. 1×1로 64→128채널로 넓혀 블록 8개를 거친 뒤 1×1로 64채널로 되돌리고, 입력을 더하는 연결을 두어 원본과 같은 잔차 형태로 만들었습니다. 원래 블록을 쓰지 않으므로 학습 시작 출력은 원본과 다릅니다.
 - **초기값:** W2 가지와 backbone 밖의 층은 같은 시드의 원래 모델과 같은 순서로 만들어 초기 가중치가 같습니다(E1·E2는 43번 C2 = 53번 C2MS, E3는 75번 C2MS_W64D8). 사전 검사에서 이를 확인합니다.
-- **학습:** C2MS와 같습니다(원래 쌍 MSE + 1.0 × 2배 거친 쌍 MSE, Adam 1e-4 → 1e-6 cosine 150에폭, batch 32, FP16 AMP, validation MSE 최소 가중치 선택).
+- **학습:** C2MS와 같습니다(원래 쌍 MSE + 1.0 × 2배 거친 쌍 MSE, Adam 1e-4 → 1e-6 cosine 150에폭, batch 32, FP16 AMP, validation MSE 최소 평가 에폭 선택).
 
 | 비교 | 의미 |
 |---|---|
@@ -234,7 +234,7 @@ flowchart LR
 
 ### 학습·평가 그래프
 
-학습 MSE(원래 축척), validation PSNR·SAM, 학습률입니다. 점선은 53번 C2MS의 선택 가중치 validation PSNR입니다. 가중치는 validation MSE 최소인 149에폭(E1·E3)과 141에폭(E2)이 선택됐습니다.
+학습 MSE(원래 축척), validation PSNR·SAM, 학습률입니다. 점선은 53번 C2MS의 선택 모델 validation PSNR입니다. 가중치는 validation MSE 최소인 149에폭(E1·E3)과 141에폭(E2)이 선택됐습니다.
 
 ![E1 학습 곡선](results/C2MS_B128D8_QB_s42/evaluation/learning.png)
 
@@ -372,7 +372,7 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 학습 전에 고정한 가설·구조·비교·데이터 해시. 서버에 봉인된 설정과 소스 해시는 [runtime_config.json](provenance/run_records/runtime_config.json)에 있습니다. config.json은 평가 후 첫머리의 상태·개선 여부 필드만 바꿨습니다.
 - [model.py](model.py): 키운 backbone(`WideBackbone`, `deepened`)과 세 갈래의 구성. 43번 `Parallel`과 75번 `SizedParallel`을 그대로 씁니다. 학습 후에도 바꾸지 않았습니다.
@@ -381,7 +381,6 @@ flowchart LR
 - [evaluate.py](evaluate.py): 53번(공식), 57번, 원본(43번 C0)과 RR로 비교하고 결과 이미지·그래프를 만듭니다(75·76번과 같음).
 - [prepare.py](prepare.py): 54번 센서 연산을 그대로 씁니다.
 - **E1·E3 평가를 먼저 실행한 방법:** E3가 끝난 뒤 GPU에 학습이 하나만 남아, 사용자 요청으로 E1·E3 평가를 E2 학습과 동시에 실행했습니다. 컨트롤러와 같은 봉인 설정으로 `train.py --mode evaluate`만 실행하는 [스크립트](provenance/early_evaluation/eval77early.ps1)를 따로 띄웠고(각 갈래 학습 프로세스가 끝난 뒤 시작), 평가 코드와 가중치는 바꾸지 않았습니다([실행 기록](provenance/early_evaluation/evaluation_early_status.txt)). 컨트롤러는 `evaluation_complete.json`이 있는 갈래를 건너뛰고 E2만 평가했습니다.
-- 가중치: `checkpoints/C2MS_B128D8_QB_s42/best.pt`(149에폭), `checkpoints/C2MS_B64D8_QB_s42/best.pt`(141에폭), `checkpoints/C2MS_B64D8_W64D8_QB_s42/best.pt`(149에폭). 재개용 `latest.pt`와 초기 `initial.pt`는 GitHub Release `weights-experiments-performance-77`에 있고 [manifest.json](manifest.json)의 `release_assets`에 기록했습니다.
 - 결과: `results/<갈래>_QB_s42/`의 `history.json`, `training_complete.json`, `evaluation_complete.json`, `evaluation/QB_v2_4.json`(장면별 RR·FR), 그래프와 결과 이미지. 주파수·구조 분해는 [frequency_structure.json](results/frequency_structure.json), 가장자리·안쪽 분해는 [border_interior.json](results/border_interior.json), W2 출력 배율 진단은 [w2_output_scaling.json](results/w2_output_scaling.json)입니다.
 - 분석 스크립트: [provenance/analysis](provenance/analysis/)(`analyze77.py`, `border77.py`, 로컬 CPU). W2 출력 배율 진단은 [provenance/w2_output_scaling](provenance/w2_output_scaling/)(`sweep.py`와 실행 스크립트, 서버 GPU에서 E2 학습 중 별도 폴더로 실행)입니다.
 - 실행 기록: `provenance/run_records/`(preflight·벤치마크·컨트롤러 기록, 캐시 manifest, 환경), 서버 소스 manifest·검증 결과(234개 파일 일치), 전송·실행 스크립트, 이전 76번 실행 폴더 정리 기록(`server_cleanup.json`).

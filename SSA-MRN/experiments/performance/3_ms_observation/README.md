@@ -35,7 +35,7 @@
 
 이 문서는 관측 연산자 구현 검증입니다. 기존 K4/K6 모델 재현 성능과 직접 비교할 수 없습니다. 모델 성능 차이는 이후 같은 조건의 학습·독립 평가로 확인합니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 성능 비교 아님.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -84,10 +84,8 @@
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py)
-
-새 실행 옵션은 `python SSA-MRN/experiments/performance/3_ms_observation/run.py --help`에서 확인합니다. 기존 서버 runtime을 새 코드로 재개하지 않습니다.
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py)
 
 </details>

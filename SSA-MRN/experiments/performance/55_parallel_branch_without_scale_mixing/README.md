@@ -18,7 +18,7 @@
 
 <a id="results"></a>
 
-### 3시드 평균 (test 20장, best 가중치, 괄호는 시드 간 표본 SD)
+### 3시드 평균 (test 20장, validation 선택 모델, 괄호는 시드 간 표본 SD)
 
 | 시험·지표 | WV3 C0 | WV3 C2 | WV3 C2MS | WV2 C0 | WV2 C2 | WV2 C2MS |
 |---|---:|---:|---:|---:|---:|---:|
@@ -72,7 +72,7 @@ validation PSNR은 정규화 값(peak 1) 기준입니다. 원래 축척 validati
 - **validation은 이 차이를 보여 주지 못합니다.** 원래 축척 validation에서는 C2가 C2MS보다 높았습니다. 원래 축척 validation만으로 학습 방식을 고르면 축척 혼합을 빼는 쪽이 선택되므로, 센서 전이나 거친 축척 시험을 함께 봐야 합니다.
 - **한계:** WV3 학습·WV2 전이 한 쌍의 센서만 확인했습니다. C0·C2MS는 54번 실행을 재평가한 값으로, 같은 코드·데이터·시드·일정이지만 별도 실행입니다. 잡음 문턱과 보조 판정 허용 폭은 QB에서 정한 값입니다. test는 이 연구에서 반복 사용한 공개 test입니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **개선 없음(후보 C2, 기준 C2MS 대비)**입니다. 이 실험의 목적이었던 원인 분리에서는, 주 판정 WV2 C2MS 대 C2가 3시드·세 시드 각각 **개선**으로, C2MS의 WV2 전이 이득이 W2 용량이 아니라 축척 혼합 학습에서 왔음을 확인했습니다. W2 용량은 학습 센서의 RR과 색 치우침을 개선하고, 축척 혼합 학습은 거친 축척(RR2)과 처음 보는 센서에서 맞는 세부를 넣게 합니다. 기준 모델은 그대로 C2MS입니다.
 
@@ -90,7 +90,7 @@ validation PSNR은 정규화 값(peak 1) 기준입니다. 원래 축척 validati
 
 54번에서 C2MS는 학습하지 않은 WV2에서도 원본보다 RR +0.828 dB였고, 원본보다 선명하고 색 치우침이 작았습니다. 하지만 C2MS는 원본과 두 가지가 다릅니다. W2 병렬 가지로 파라미터가 5.7배(8밴드)이고, 2배 거친 학습 쌍을 섞어 학습했습니다. 54번에는 W2만 쓴 군이 없어서 이 이득의 원인을 나눌 수 없었습니다. 이번 실험은 축척 혼합만 뺀 C2를 같은 절차로 학습해 원인을 분리했습니다.
 
-판정 방법(주 판정 WV2 C2MS 대 C2, 보조 비교 C2 대 C0와 WV3의 같은 비교, 선명도·색 분석, WV2 결과 이미지)은 학습 전에 [config.json](config.json)의 `judgement`에 고정했고, 학습은 2026-10-22 사용자 승인 후 시작했습니다. 2026-10-22 23:40(KST)부터 2026-10-23 03:58까지 WV3 C2 seed 42·43·44를 150에폭씩 학습했고, 각 실행 뒤 학습 코드가 기본 RR·FR(WV2 포함)을 평가했습니다. 2026-10-23 08:05에 [evaluate.py](evaluate.py)로 v2.3 판정, 선명도·색 분석, 이미지, 그래프를 만들었습니다. 원본(C0)과 C2MS는 54번의 보관 가중치를 다시 평가했습니다.
+판정 방법(주 판정 WV2 C2MS 대 C2, 보조 비교 C2 대 C0와 WV3의 같은 비교, 선명도·색 분석, WV2 결과 이미지)은 학습 전에 [config.json](config.json)의 `judgement`에 고정했고, 학습은 2026-10-22 사용자 승인 후 시작했습니다. 2026-10-22 23:40(KST)부터 2026-10-23 03:58까지 WV3 C2 seed 42·43·44를 150에폭씩 학습했고, 각 실행 뒤 학습 코드가 기본 RR·FR(WV2 포함)을 평가했습니다. 2026-10-23 08:05에 [evaluate.py](evaluate.py)로 v2.3 판정, 선명도·색 분석, 이미지, 그래프를 만들었습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -188,19 +188,13 @@ WV2 RR test 고정 6장면(0-based 0·1·3·7·14·17, seed 42)에서 C2와 C2MS
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 <a id="evidence"></a>
 
 - 코드: [설정·사전 판정](config.json), [모델](model.py), [센서 연산](prepare.py)(54번 그대로 사용), [학습](train.py), [실행 제어](run.py), [평가](evaluate.py)
 - 학습 당시 소스·설정: [provenance/code](provenance/code/). 판정을 낸 평가 코드는 `provenance/code/evaluate.py`이고(해시가 `evaluation_v2_3.json`의 기록과 같음), 현재 `evaluate.py`는 이후 그래프 제목만 줄인 판입니다.
 - 실행 기록: [provenance/run_records](provenance/run_records/)(실행 설정, 데이터 해시, 환경, 사전 점검·벤치마크, 큐 상태)
-- 가중치: checkpoints의 `C2_WV3_s<시드>/best.pt`. 재개용 `latest.pt`와 초기 `initial.pt`는 Release `weights-experiments-performance-55`에 있고 manifest의 `release_assets`에 해시가 있습니다. C0·C2MS 가중치는 54번에 있습니다.
 - 결과: [v2.3 판정·장면별 수치·선명도·색 분석](results/evaluation_v2_3.json), 실행별 학습 기록·기본 평가([results](results/)의 `C2_WV3_s<시드>/`), [파일 manifest](manifest.json)
-
-```bash
-python SSA-MRN/common/verify.py --experiment 55 --research-track performance --releases
-python SSA-MRN/experiments/performance/55_parallel_branch_without_scale_mixing/evaluate.py --data <PanCollection_H5_폴더>
-```
 
 </details>

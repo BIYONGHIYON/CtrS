@@ -85,7 +85,7 @@ QB 입력 모델의 validation MSE는 전체 23탭 대비 시드 42에서는 높
 
 QB 전체 23탭 3시드 결과는 직전 연구와 동일합니다(재사용). GF2 새 시드 43의 best validation MSE도 기준선보다 높고(7.79909e-5 대 7.72600e-5), 44에서는 낮습니다. 따라서 사전 설계의 두 새 시드 모두 validation MSE·SAM 개선이라는 강한 채택 조건은 충족하지 않았습니다. GF2 시드 42의 SAM 이득은 43·44에서 반복되지 않아 분광 각도 개선 주장을 축소했습니다. WV3는 새 학습 없이 기존 best만 밴드별로 재분석했습니다: [진단 JSON](results/wv3_band_diagnostic.json). 8밴드 모두 장면별 PSNR 평균 차이가 음수이며, 밴드 평균 MSE는 4밴드 개선·4밴드 악화했습니다. 밴드별 로그 평균과 MSE 평균이 달라 방향이 어긋날 수 있습니다. 사후 탐색이며 새 검증 결과나 학습 곡선으로 해석하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 위 결과는 해당 보고서의 비교 조건에 한정합니다. 지표 일부의 개선을 최종 모델 채택으로 해석하지 않습니다.
 
@@ -113,7 +113,7 @@ QB 전체 23탭 3시드 결과는 직전 연구와 동일합니다(재사용). G
 | 새 학습 | GF2 기준선/전체 23탭 × 43·44, QB 입력 23탭 × 43·44 |
 | 공통 | K=6, Adam lr=1e-4, batch=micro batch=32, 100에폭, MSE |
 | 장치 | Linux RTX A6000 48GB, CUDA FP32·결정론 설정 |
-| checkpoint 선택 | 각 run의 validation MSE 최저 에폭; latest는 100에폭 |
+| 평가 에폭 | 각 실행의 validation MSE가 가장 낮은 에폭 |
 | 데이터 | QB/GF2 4밴드. RR: MS 64×64, PAN/GT 256×256. FR: MS 128×128, PAN 512×512 |
 | 장면·타일 | 센서별 RR/FR H5 전체 20개 인덱스, 전체 영상 평가. 원본 촬영 ID가 없어 독립 촬영 여부 미확인 |
 | 값·지표 | MSE 및 validation band-mean PSNR peak=1. SAM은 도 단위. RR PSNR은 이전 결과와 같은 고정 peak=2047; 센서 peak PSNR도 JSON에 보존 |
@@ -312,16 +312,10 @@ GF2 입력 정규화 peak는 1023이므로 고정 peak=2047의 절대 PSNR과 �
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-[공통 실행·평가 안내](../../../README.md#evaluate) · [파일 해시](manifest.json) · [실행 코드](run.py) · [평가 코드](evaluate.py) · 가중치 · [수치·그래프·예시](results)
+[자료 안내](../../../README.md#결과-확인) · [보관 목록](manifest.json) · [실행 코드](run.py) · [평가 코드](evaluate.py) · [수치·그래프·예시](results)
 
-다음 명령으로 저장된 가중치를 확인합니다. 실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
-
-```bash
-python SSA-MRN/common/checkpoint.py --experiment 6 --checkpoint checkpoints/weights/GF2_baseline_k6_s42/best.pt
-```
-
-새 실행 옵션은 `python SSA-MRN/experiments/performance/6_interpolation_seed_repeat/run.py --help`에서 확인합니다. 기존 서버 runtime을 새 코드로 재개하지 않습니다.
+실제 test 평가는 `--h5`, `--protocol`, 새 `--output` 경로를 함께 지정합니다.
 
 </details>

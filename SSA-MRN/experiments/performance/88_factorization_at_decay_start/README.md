@@ -80,7 +80,7 @@ FR QNR(참고)은 C2MS-SP 대비 QB −0.032, GF2 +0.000, WV3 −0.005, WV2 −0
 - **분해 시점:** 감쇠 전에 분해하는 쪽(K2D)이 감쇠 뒤 분해하는 쪽(K2F)보다 QB·GF2에서 0.02 dB 높고 WV3에서 같았습니다. 학습량도 150에폭으로 K2F(160에폭)보다 적어, K2D를 경량판 학습법으로 씁니다.
 - **QB:** 84번처럼 학습 일정의 이득이 작았습니다. 원래 크기 FULL도 +0.030 dB로 문턱 안이고, 같은 방식을 다시 돌린 84번 B150(+0.060)과의 차이(0.03 dB)도 같은 크기입니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선**입니다. 미리 정한 비교(K2D + 사영 대 같은 시드 C2MS-SP, [v2.4](../../../docs/judgement_criteria.md), 단일 시드 문턱 0.06 dB)에서 GF2·WV3는 개선, QB는 PSNR·ERGAS가 좋아졌지만 문턱 안이고 SAM이 0.0003° 나빠 부분 개선이었습니다. 세 센서 모두 −0.04 dB 이내라 경량 비열등(참고)이고, 같은 구조의 C2MS-SP-Lite보다는 세 센서 모두 개선입니다.
 
@@ -107,7 +107,7 @@ FR QNR(참고)은 C2MS-SP 대비 QB −0.032, GF2 +0.000, WV3 −0.005, WV2 −0
 |---|---|---|---|
 | TRUNK | seed 42 초기값 | C2MS, Adam 1e-4 고정, 120에폭 | 모든 갈래의 공통 앞부분 |
 | FULL | TRUNK 120에폭 전체 상태 | C2MS, 1e-4 → 1e-6 cosine 30에폭 | 같은 줄기의 원래 크기 감쇠(84번 B150 재실행), 참고 |
-| **K2D** | TRUNK 120에폭 가중치 → K2 분해 | K2, 새 Adam, 1e-4 → 1e-6 cosine 30에폭 | **판정 후보** (총 150에폭) |
+| **K2D** | TRUNK 120에폭  학습 모델 → K2 분해 | K2, 새 Adam, 1e-4 → 1e-6 cosine 30에폭 | **판정 후보** (총 150에폭) |
 | K2F | FULL best → K2 분해 | K2, 5e-5 → 1e-6 cosine 10에폭(83번 Lite 방식) | 감쇠 후 분해, 참고 (총 160에폭) |
 
 | 항목 | 내용 |
@@ -117,7 +117,7 @@ FR QNR(참고)은 C2MS-SP 대비 QB −0.032, GF2 +0.000, WV3 −0.005, WV2 −0
 | 데이터 | QB·GF2·WV3 학습·validation·test(각 20장면 RR·FR). WV3 모델은 WV2 test에도 적용(참고, 82번 보정 + 사영) |
 | 손실 | 65번과 같음: 원래 쌍 L1 + 1.0 × 2배 거친 쌍 L1 + 0.46 × 분광 손실 |
 | 학습 | batch 32, FP16 AMP(84번 학습기), 두 개씩 동시 학습. K2D는 데이터 순서·난수·GradScaler를 TRUNK에서 이어받고 Adam만 새로 만듭니다 |
-| 가중치 선택 | 원래 축척 validation MSE 최소. FULL은 줄기 + 감쇠 에폭, K2D는 K2 에폭 0-30(0 = 분해 직후), K2F는 0-10 |
+| 평가 에폭 선택 | 원래 축척 validation MSE 최소. FULL은 줄기 + 감쇠 에폭, K2D는 K2 에폭 0-30(0 = 분해 직후), K2F는 0-10 |
 | 추론 | 네트워크 float32(TF32 끔), 사영 K10 float64(86번 FFT 전치) |
 | 비교 | 공식: K2D + P vs C2MS-SP. 참고: K2D vs Lite(같은 구조, 학습법 효과), K2D vs FULL(분해 비용), K2F vs K2D(분해 시점), FULL vs 84번 B150(재실행 차이) |
 | 시드 | 1단계 42(네 갈래). 2단계 43·44(TRUNK + K2D만, 조건부, 보류) |
@@ -168,7 +168,7 @@ FR QNR(참고)은 C2MS-SP 대비 QB −0.032, GF2 +0.000, WV3 −0.005, WV2 −0
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 - [config.json](config.json): 가설, 근거, 갈래, 학습률 일정, 분해, 선택 규칙, 비교, 2단계 조건, 데이터 해시
 - [model.py](model.py): 갈래별 구조(TRUNK·FULL은 C2MS, K2D·K2F는 83번 K2)와 83번 분해 함수
@@ -176,9 +176,7 @@ FR QNR(참고)은 C2MS-SP 대비 QB −0.032, GF2 +0.000, WV3 −0.005, WV2 −0
 - [train.py](train.py): 65번 손실의 58번 학습기에 84번 줄기·갈래 방식(학습률 일정, 120에폭 스냅샷, FULL 시작)과 분해 초기값 불러오기를 적용
 - [evaluate.py](evaluate.py): 실행별 평가(C2MS-SP·Lite·84번 B150 대조), 단일 시드 요약(`summarize_arms`), 3시드 요약(`summarize_seeds`), 시간 측정
 - [run.py](run.py): `prepare` → `optimize` → `run`(TRUNK → FULL·분해·K2D → 분해·K2F 순서로 두 개씩, 평가, 요약, 시간). `--stage 2`는 `gate` → `prepare` → `optimize` → `run`(seed 43·44 TRUNK + K2D, 3시드 요약). 1단계는 [source_manifest](provenance/source_manifest.json)의 커밋 코드로 실행했고, 2단계 코드는 그 뒤에 추가했습니다(1단계 경로의 동작은 같음)
-- 가중치: `checkpoints/<센서>_<갈래>_s42/best.pt`·`best_ema.pt`는 Git에, `latest.pt`·`initial.pt`(K2D·K2F는 분해 직후 초기값)는 GitHub Release `weights-experiments-performance-88`에 있고 [manifest.json](manifest.json)의 `release_assets`에 크기·SHA-256이 있습니다. 120에폭 스냅샷은 TRUNK 마지막 상태와 같아 따로 보관하지 않았고, 해시는 `results/<센서>_TRUNK_s42/snapshot_e120.json`에 있습니다
 - 결과: [summary.json](results/summary.json)(갈래별 판정과 짝 비교), [final_timing.json](results/final_timing.json), 실행별 기록·장면별 수치(`results/<센서>_<갈래>_s42/`), [results/controls](results/controls/)(C2MS-SP·Lite·84번 B150 장면별 수치)
 - 실행 기록: [provenance/run_records](provenance/run_records/)(봉인된 실행 설정, 데이터 해시, 환경, 사전 점검, 분해 기록 `init/`), [provenance/source_manifest.json](provenance/source_manifest.json)(서버에 올린 소스 해시), [provenance/server_cleanup.json](provenance/server_cleanup.json)(88번 시작 전 86·87번 실행 폴더 정리)
-- 보관 해시 확인: `python SSA-MRN/common/verify.py --experiment 88 --releases`
 
 </details>

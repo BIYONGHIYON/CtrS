@@ -45,8 +45,6 @@ PAKAN 값은 논문에 보고된 값이며 우리 지표 계산과 공식 코드
 | 분광 손실 대 C2MS 재현 | +0.026 / −0.044° / −0.011 | +0.087 / −0.001° | +0.024 / −0.047° | 0.987 | 13 / **20** | 부분 개선 (모든 보조 판정 통과, 이득은 잡음 문턱 미만) |
 | 분광 손실 + EMA 대 C2MS 재현 | +0.026 / −0.043° / −0.011 | +0.086 / +0.008° | +0.024 / −0.046° | 0.988 | 13 / 20 | 부분 개선 |
 
-53번 대조군의 이번 측정값은 53번 보관 평가와 최대 4.4e-6 차이로 같았고, 두 실행의 일반 가중치 RR 평균은 학습 코드의 기본 평가와 같았습니다.
-
 ### Validation 선택과 학습 시간
 
 | 실행 | 일반 best epoch / validation PSNR | EMA best epoch / validation PSNR | 2배 거친 validation PSNR | 학습 시간 |
@@ -66,7 +64,7 @@ PAKAN 값은 논문에 보고된 값이며 우리 지표 계산과 공식 코드
 - **EMA는 이 학습 일정에서 효과가 없습니다.** cosine 일정으로 학습률이 마지막에 1e-6까지 내려가 가중치가 거의 움직이지 않아서, 평균한 가중치가 일반 가중치와 같아집니다(RR 차이 0.0001 dB, 두 실행 모두 EMA의 best가 150에폭). 26번의 원본 +0.089 dB는 다른 학습 환경의 결과로 보입니다.
 - **한계:** seed 42 한 시드이며 QB만 확인했습니다. 분광 손실 계수는 0.01 하나입니다. 대조군은 별도 실행입니다. test는 이 연구에서 반복 사용한 공개 test입니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선(seed 42)**입니다. 분광 손실은 RR 세 지표를 모두 개선했고 특히 SAM을 20/20장에서 낮췄지만, PSNR 이득이 단일 시드 잡음 문턱보다 작고 53번 대조군 대비 RR2·관측 일치는 실행 간 변동 때문에 허용 폭을 넘었습니다. EMA는 이 학습 일정에서 효과가 없어 후보에서 뺍니다. 기준 모델은 그대로 C2MS입니다.
 
@@ -89,8 +87,8 @@ C2MS는 QB에서 현재 최고 모델 U2Net + PAKAN(논문값 RR PSNR 38.520 dB,
 
 | 후보 | 실행 | 가중치 | 학습 손실 | 에폭 |
 |---|---|---|---|---:|
-| C2MS 재현 | C2MS | 일반 (`best.pt`) | 원래 쌍 MSE + 1.0 × 2배 거친 쌍 MSE (53번과 같음) | 150 |
-| C2MS + EMA | C2MS | EMA (`best_ema.pt`) | 같음 | 150 |
+| C2MS 재현 | C2MS | 일반 | 원래 쌍 MSE + 1.0 × 2배 거친 쌍 MSE (53번과 같음) | 150 |
+| C2MS + EMA | C2MS | EMA | 같음 | 150 |
 | **C2MS + 분광 손실** | C2MS_SAM | 일반 | 위 + 0.01 × 평균(1 − cos(예측 밴드 벡터, 정답 밴드 벡터)) | 150 |
 | C2MS + 분광 손실 + EMA | C2MS_SAM | EMA | 같음 | 150 |
 | 학습 연장 (중단) | C2MS_L300 | - | C2MS와 같음 | 300 중 4에서 중단 |
@@ -182,18 +180,12 @@ QB RR test 고정 6장면(seed 42)에서 현재 기준 C2MS(53번)와 분광 손
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 <a id="evidence"></a>
 
 - 코드: [설정·사전 판정](config.json), [모델](model.py), [센서 연산](prepare.py)(54번 그대로 사용), [학습](train.py)(54번 학습 틀에 EMA·군별 에폭·분광 손실 추가), [실행 제어](run.py), [평가](evaluate.py)
 - 학습·평가 당시 소스·설정: [provenance/code](provenance/code/)(현재 파일과 같음), 실행 기록: [provenance/run_records](provenance/run_records/)
-- 가중치: checkpoints의 `C2MS_QB_s42/`·`C2MS_SAM_QB_s42/`에 `best.pt`(일반)와 `best_ema.pt`(EMA). 재개용 `latest.pt`와 초기 `initial.pt`는 Release `weights-experiments-performance-57`에 있습니다. 중단한 300에폭 실행은 가중치를 보관하지 않고 기록만 [results/C2MS_L300_QB_s42_stopped](results/C2MS_L300_QB_s42_stopped/)에 남겼습니다.
 - 결과: [v2.3 판정·장면별 수치](results/evaluation_v2_3.json), 실행별 학습 기록·기본 평가([results](results/)), [파일 manifest](manifest.json)
-
-```bash
-python SSA-MRN/common/verify.py --experiment 57 --research-track performance --releases
-python SSA-MRN/experiments/performance/57_c2ms_training_conditions/evaluate.py --data <QuickBird_H5_폴더>
-```
 
 </details>

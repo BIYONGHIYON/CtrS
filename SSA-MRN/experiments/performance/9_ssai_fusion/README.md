@@ -14,8 +14,6 @@
 
 ## 결과
 
-각 행은 20장 평균이며 가중치·H5 해시와 장면별 지표는 [평가 원본](results/test_evaluation)에 있습니다.
-
 | 모델 | 센서 | best 저장 epoch | RR PSNR ↑ | SAM ↓ | ERGAS ↓ | SCC ↑ | Q2n ↑ | FR Dλ ↓ | Ds ↓ | 잠정 QNR ↑ |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | A0 | QB | 99 | 37.447601 | 4.914212 | 4.108637 | 0.977233 | 0.923369 | 0.050370 | 0.044747 | 0.907367 |
@@ -43,7 +41,7 @@ A3은 20장 중 PSNR 2장, SAM 1장, 잠정 QNR 16장에서 개선됐습니다.
 
 지표의 방향과 장면별 차이를 함께 판단합니다. 단일 시드의 작은 차이를 통계적으로 확정된 개선으로 해석하지 않습니다. 기존 test는 탐색에 사용됐으므로 독립 최종 holdout으로 주장하지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **판정: 부분 개선.** 후보별·지표별 방향을 위 표로 구분합니다. 기존 A0를 대체하는 최종 채택은 반복 시드와 현재 K4 기준선의 독립 비교 이후 판단합니다.
 
@@ -54,7 +52,7 @@ A3은 20장 중 PSNR 2장, SAM 1장, 잠정 QNR 16장에서 개선됐습니다.
 
 ### 목적과 상태
 
-SSAI의 정렬·정규화·국소 융합 연산을 네 구조로 비교했습니다. 보관된 validation 최적 가중치로 2026-10-12 전체 test 평가를 완료했습니다. 새 학습이나 가중치 변경 없이 같은 CPU FP32 코드로 비교했습니다.
+SSAI의 정렬·정규화·국소 융합 연산을 네 구조로 비교했습니다. 새 학습이나 가중치 변경 없이 같은 CPU FP32 코드로 비교했습니다.
 
 ### 변경한 구조와 비교 조건
 
@@ -156,9 +154,9 @@ PSNR은 공통 평가 코드의 밴드별 평균·peak 2047 정의입니다. GF2
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
-가중치 · [학습 실행 코드](run.py) · [평가 원본](results/test_evaluation) · [학습 당시 소스](provenance) · [파일 해시](manifest.json)
+[학습 실행 코드](run.py) · [평가 원본](results/test_evaluation) · [학습 당시 소스](provenance) · [보관 목록](manifest.json)
 
 공식 submodule을 초기화하고 아래 명령으로 원본 테스트 H5가 있는 폴더를 지정합니다. 완료 JSON은 덮어쓰지 않고 건너뜁니다. 다시 평가하려면 기존 결과를 보관하고 별도 checkout에서 실행합니다.
 
@@ -166,6 +164,6 @@ PSNR은 공통 평가 코드의 밴드별 평균·peak 2047 정의입니다. GF2
 python SSA-MRN/common/evaluate_retained.py --experiment 9 --data /path/to/test_h5
 ```
 
-공통 모델·지표·평가 코드 해시는 `results/test_evaluation/evaluation_source.json`에 보관했습니다. 체크포인트 내부 설정과 원본 best/latest는 변경하지 않았습니다.
+공통 모델·지표·평가 코드 해시는 `results/test_evaluation/evaluation_source.json`에 보관했습니다.
 
 </details>

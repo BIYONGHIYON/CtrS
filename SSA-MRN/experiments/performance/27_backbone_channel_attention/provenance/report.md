@@ -61,15 +61,6 @@ Selection was fixed before training: [selection.json](selection.json). MS panels
 
 ## 7. Weights and evidence
 
-| Model | Weight | Epoch | SHA-256 |
-|---|---|---:|---|
-| E0 | [best](E0/best.pt) | 97 | f589a60f7291ac3ca42355a59113c94e8bcad124c9795674cec3ed877494aa8c |
-| E0 | [latest](E0/latest.pt) | 100 | 466881fe7565ab33cc5d965e358e42d77d2ffc25cff0b898f2286fc77907360f |
-| E1 | [best](E1/best.pt) | 98 | 2b1e73b8a28365b4f9b5b96b50654cf29df01573ff6a70875bc8e292d8e334d0 |
-| E1 | [latest](E1/latest.pt) | 100 | a16e53cd3eefe6702f6f1b6ad1299517bba37cab622718dcb87e71a3a7f5053d |
-
-Original best/latest include optimizer, scaler, RNG, batch cursor and measured history. artifact_manifest.json records artifact bytes/hashes; ZIP CRC and archive SHA-256 are verified locally. Preserve Saved Output and verify remote re-download/recovery before declaring archival complete.
-
 ## 8. Limitations and next decision
 
 FR has no high-resolution GT. QNR/D_s use scikit-image bicubic rather than MATLAB-bit-exact resizing; Q2n/SCC parity also remains limited. Improvements are not guaranteed. Seed43 was not launched; decide after reviewing RR/FR differences and measured cost.

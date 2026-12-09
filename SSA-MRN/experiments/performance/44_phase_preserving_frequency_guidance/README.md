@@ -16,7 +16,7 @@
 
 ## 결과
 
-### Validation으로 선택한 checkpoint
+### Validation으로 선택한 에폭
 
 | 군 | best epoch | validation MSE ↓ | PSNR ↑ | SAM ↓ |
 |---|---:|---:|---:|---:|
@@ -67,7 +67,7 @@ F2는 동일 용량 C0보다 SAM이 −0.022731° 좋아졌지만 PSNR −0.0681
 
 이 결과는 고정Gaussian 대역·게이트·전체 해상도 SSA 한 위치·QB 단일 시드의 결과입니다. 모든 주파수 접근이나 위상 학습의 가능성을 부정하는 결과로 확대하지 않습니다. 기존43번 등과 학습량·정밀도·스케줄이 달라 이번 B0를 대신하는 대조군으로 합치지 않습니다.
 
-### 판정과 다음 단계
+### 판정과 한계
 
 **부분 개선·후보 채택 보류**입니다. F2의 RR 소폭 개선과 분광각 개선은 확인됐지만 잠정 FR 왜곡이 증가했고 동일 용량 대조군 대비 우위를 확보하지 못했습니다. 기존 원본 기준 모델을 유지합니다. 단일 QB seed42·기존 탐색 benchmark·독립 holdout 부재·MATLAB parity 미검증의 한계가 있습니다. 다음에는 대역별 게이트와 FR 왜곡 장면을 분석해 새 가설을 정한 뒤 반복 시드·추가 센서·관측 일치 제약을 검토합니다. 학습 cutoff·위상 손실·unrolling은 이번에 실행하지 않았습니다.
 
@@ -163,16 +163,11 @@ flowchart LR
 <a id="evidence"></a>
 
 <details>
-<summary><b>재현 자료</b> · 코드, 가중치, 설정, 실행 기록</summary>
+<summary><b>재현 자료</b> · 코드, 설정, 실행 기록</summary>
 
 [모델](model.py) · [실제 학습·평가 실행기](train.py) · [2슬롯 제어기](run.py) · [설정](config.json) · [검증·그래프 재생성](prepare.py) · [요약](results/summary.json) · [장면별 차이](results/paired_scene_deltas.json) · [검증 결과](results/verification.json) · 원본 가중치 · [실제 서버 소스](provenance/training_source) · [원본 실행 설정](provenance/runtime_config.json) · [데이터 manifest](provenance/data_manifest.json) · [서버 export manifest](provenance/server_export_manifest.json) · [보존 manifest](manifest.json)
 
-네 군의 initial·best·latest 총12개 checkpoint를 원본 바이트 그대로 보존했습니다. 서버 export76개 파일의 해시,12개 strict load·CPU FP32 합성 유한 추론, optimizer step53,600회, latest의 best 상태와 실제 best,100개 epoch 샘플 순서와 validation 최소 선택,8개 평가 JSON의 전체20장 집계·가중치 해시,20개 고정 이미지 존재를 검증했습니다. 새 H5 전체 추론이나 MATLAB 수치 정합을 다시 수행한 검증은 아닙니다.
-
-```bash
-python SSA-MRN/experiments/performance/44_phase_preserving_frequency_guidance/prepare.py --verify-only
-python SSA-MRN/common/verify.py --research-track performance --experiment 44
-```
+새 H5 전체 추론이나 MATLAB 수치 정합을 다시 수행한 검증은 아닙니다.
 
 `prepare.py`를 옵션 없이 실행하면 기록된 결과에서 그래프·요약·manifest를 재생성합니다. 실제 학습 당시 코드·설정은 provenance에 동결했으며 원본 서버 경로·해시는 해당 자료에 보존했습니다. 같은 runtime으로 새 실험을 덮어쓰지 않습니다.
 
